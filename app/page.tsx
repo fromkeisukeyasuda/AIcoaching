@@ -42,7 +42,6 @@ export default function HomePage() {
   }, []);
 
   const inTutorial = tutorialStep !== null && tutorialStep !== "done";
-  const once = credits?.period === "once";
 
   return (
     <main className="screen-minh" style={{ padding: "0 16px 56px" }}>
@@ -94,25 +93,6 @@ export default function HomePage() {
           })}
         </div>
 
-        {/* ═══ 残り回数 ═══ */}
-        {credits && (
-          <>
-            <div style={secHead}>
-              <h2 className="en" style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>{once ? "Free trial" : "This month"}</h2>
-              <span style={{ fontSize: 12, color: "var(--ink3)" }}>{once ? "お試しの残り回数" : "今月の残り回数"}</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 10, maxWidth: 640 }}>
-              {(["interview", "essay", "transcript"] as CreditKind[]).map((k) => (
-                <div key={k} style={{ background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)", borderRadius: 16, padding: 12, textAlign: "center" }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>{{ interview: "面接採点", essay: "論述評価", transcript: "逐語録" }[k]}</div>
-                  <div className="en tnum" style={{ fontSize: 24, fontWeight: 800, color: remaining(credits, k) > 0 ? "var(--ink)" : "var(--c1)" }}>
-                    {remaining(credits, k)}/{credits.limits[k]}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </>
-        )}
       </div>
     </main>
   );

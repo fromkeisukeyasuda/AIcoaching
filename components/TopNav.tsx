@@ -55,10 +55,10 @@ function UserIcon({ active }: { active: boolean }) {
 }
 const NAV_ITEMS: { href: string; label: string; shortLabel?: string; Icon: (p: { active: boolean }) => React.JSX.Element; exact: boolean }[] = [
   { href: "/",         label: "ホーム",     Icon: HomeIcon,     exact: true  },
-  { href: "/session",  label: "練習",       Icon: ChatIcon,     exact: false },
+  { href: "/session",  label: "面接練習",   Icon: ChatIcon,     exact: false },
   ...(TALK_ENABLED ? [{ href: "/talk", label: "相談", Icon: ChatIcon, exact: false }] : []),
-  { href: "/essay",    label: "論述",       Icon: EssayIcon,    exact: false },
-  { href: "/transcript", label: "逐語録",    Icon: TranscriptIcon, exact: false },
+  { href: "/essay",    label: "論述練習",       Icon: EssayIcon,    exact: false },
+  { href: "/transcript", label: "逐語録作成",    Icon: TranscriptIcon, exact: false },
   { href: "/history",  label: "ふりかえり", Icon: ChartIcon,    exact: false },
   { href: "/mypage",   label: "マイページ", Icon: UserIcon,     exact: false },
 ];

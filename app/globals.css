@@ -377,3 +377,6 @@ body > * { position: relative; z-index: 1; }
 
 /* 採点結果: 区分ごとのアドバイスは、スマホでは、区分名を上に積む */
 @media (max-width: 560px) { .score-advice { grid-template-columns: 1fr !important; } }
+
+/* 下のメニュー: 幅の狭いスマホ（380px以下）では、文字を少し小さくして、「逐語録作成」などを収める */
+@media (max-width: 380px) { .bottom-tab { font-size: 11px !important; letter-spacing: -0.03em; } }

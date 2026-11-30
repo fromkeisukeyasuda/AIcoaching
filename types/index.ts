@@ -22,6 +22,8 @@ export interface EvaluationScore {
   score: number;
   maxScore: number;
   feedback: string;
+  advice?: string;    // 今後に向けたアドバイス（以前の記録には、ない）
+  example?: string;   // この区分を伸ばす、CCの言い方の例（以前の記録には、ない）
 }
 
 export interface ImprovementReview {

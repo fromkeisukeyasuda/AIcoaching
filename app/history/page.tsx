@@ -6,6 +6,7 @@ import { OralResult, ReflectionNotes, SessionRecord } from "@/types";
 import { ORAL_QUESTIONS } from "@/lib/oral";
 import { usePlan } from "@/lib/usePlan";
 import SkillDiagnosis from "@/components/SkillDiagnosis";
+import ScoreReport from "@/components/ScoreReport";
 
 /* ══════════════════════════════════════════════════════════════════════
    デザイントークン（v3）
@@ -77,32 +78,13 @@ function Sparkline({ scores }: { scores: number[] }) {
   );
 }
 
-/* ── スコアミニバー ── */
-function MiniBar({ score, maxScore }: { score: number; maxScore: number }) {
-  const pct = (score / maxScore) * 100;
-  const color = pct >= 80 ? V.green : pct >= 60 ? V.navy : V.amber;
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{ flex: 1, height: 4, background: V.borderSoft, borderRadius: 2, overflow: "hidden" }}>
-        <div style={{ width: `${pct}%`, height: "100%", background: color, borderRadius: 2 }} />
-      </div>
-      <span style={{ fontFamily: V.round, fontSize: 11, color: V.ink2, fontWeight: 600, width: 36, textAlign: "right" }}>
-        {score.toFixed(0)}/{maxScore}
-      </span>
-    </div>
-  );
-}
-
-/* ══════════════════════════════════════════════════════════════════════
-   メインページ
-══════════════════════════════════════════════════════════════════════ */
 /* ══════════════════════════════════════════════
    振り返りシート（展開パネル）の部品
 ══════════════════════════════════════════════ */
 const SHEET_BOX: React.CSSProperties = {
   borderRadius: 16,
-  background: "rgba(27,26,31,0.04)",
-  boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.06)",
+  background: "#FFFFFF",
+  boxShadow: "inset 0 0 0 1px #E4DFD6",
 };
 
 function SheetTitle({ badge, title, sub }: { badge: string; title: string; sub?: string }) {
@@ -410,6 +392,9 @@ function ReflectionSheetView({
         </div>
       </section>
 
+      {/* ── 面接採点の結果（点数の輪・区分ごとの棒・総評・区分ごとのアドバイス） ── */}
+      {ev.scores.length > 0 && <ScoreReport ev={ev} />}
+
       {/* ── 口頭試問と面接官評価（受けた場合） ── */}
       {record.oral && <OralResultView oral={record.oral} basic={basic} />}
 
@@ -564,16 +549,7 @@ function ReflectionSheetView({
             <TextArea value={notes.memo ?? ""} onChange={(v) => setNotes({ memo: v })} placeholder="気づき、口頭試問で話したいこと など" rows={2} />
           </div>
 
-          {ev.scores.length > 0 && (
-            <div style={{ marginTop: 18, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px 18px" }}>
-              {ev.scores.map((s) => (
-                <div key={s.category}>
-                  <div style={{ fontSize: 11.5, color: V.ink2, marginBottom: 4 }}>{s.category}</div>
-                  <MiniBar score={s.score} maxScore={s.maxScore} />
-                </div>
-              ))}
-            </div>
-          )}
+
         </div>
       </section>}
 

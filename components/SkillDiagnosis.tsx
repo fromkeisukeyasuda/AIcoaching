@@ -35,7 +35,7 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
       aria-label="面談スキルの診断"
       className="skill-card"
       style={{
-        background: "rgba(27,26,31,0.045)", border: `1px solid ${T.border}`, borderRadius: 22, padding: "16px 24px 10px", marginBottom: 18,
+        background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 22, padding: "16px 24px 10px", marginBottom: 18,
         boxShadow: "none", backdropFilter: "blur(14px)",
       }}
     >

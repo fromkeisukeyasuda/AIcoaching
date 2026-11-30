@@ -374,3 +374,6 @@ body > * { position: relative; z-index: 1; }
     linear-gradient(180deg, #ECE6DB 0%, #DCD3C4 100%);
 }
 @media (prefers-reduced-motion: reduce) { .rm-stage * { animation: none !important; } }
+
+/* 採点結果: 区分ごとのアドバイスは、スマホでは、区分名を上に積む */
+@media (max-width: 560px) { .score-advice { grid-template-columns: 1fr !important; } }

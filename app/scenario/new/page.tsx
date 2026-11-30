@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Scenario } from "@/types";
 import { AVATAR_OPTIONS, DEFAULT_AVATAR } from "@/lib/avatars";
-import { getSettings, planOf } from "@/lib/settings";
+import { usePlan } from "@/lib/usePlan";
 
 interface FormData {
   title: string;
@@ -78,9 +78,10 @@ export default function NewScenarioPage() {
   const [saved, setSaved] = useState(false);
 
   // シナリオの作成は、Pro だけ。Free は、練習の画面へ戻す
+  const { plan, loaded } = usePlan();
   useEffect(() => {
-    if (planOf(getSettings().historyView) === "free") router.replace("/session");
-  }, [router]);
+    if (loaded && plan === "free") router.replace("/session");
+  }, [loaded, plan, router]);
 
   const set =
     (field: keyof FormData) =>

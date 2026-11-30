@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { OralResult, ReflectionNotes, SessionRecord } from "@/types";
 import { ORAL_QUESTIONS } from "@/lib/oral";
-import { getSettings, HistoryView } from "@/lib/settings";
+import { usePlan } from "@/lib/usePlan";
 import SkillDiagnosis from "@/components/SkillDiagnosis";
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -604,11 +604,10 @@ export default function HistoryPage() {
   const [records, setRecords] = useState<SessionRecord[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [loaded, setLoaded] = useState(false);
-  const [view, setView] = useState<HistoryView>("standard"); // プランの切り替えは、マイページで行う
+  const { plan } = usePlan();   // ログイン中は、アカウントのプラン。ログインしていなければ、端末の設定（切り替えは、マイページ）
 
 
   useEffect(() => {
-    setView(getSettings().historyView);
     const raw = localStorage.getItem("sessionHistory");
     if (raw) setRecords(JSON.parse(raw));
     // 面談の終了後は、できたばかりの記録を開いた状態で表示する
@@ -795,7 +794,7 @@ export default function HistoryPage() {
                       record={record}
                       onUpdate={(patch) => updateRecord(record.id, patch)}
                       onDelete={() => deleteRecord(record.id)}
-                      basic={view === "basic"}
+                      basic={plan === "free"}
                     />
                   )}
                 </div>

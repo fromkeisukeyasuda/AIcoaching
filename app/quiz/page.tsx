@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { QUIZ_GROUPS, QuizGroup, QuizQuestion } from "@/lib/quiz";
 import { trackQuiz } from "@/lib/track";
-import { getSettings, planOf, Plan } from "@/lib/settings";
+import { usePlan } from "@/lib/usePlan";
 import { loadDefaultJapaneseParser } from "budoux";
 
 /* 1問1答クイズ。グループを選ぶ → 4択で答える → すぐに○×と考え方 → 結果 */
@@ -111,7 +111,7 @@ const runTitle = (r: Run) => `${r.group.title}${r.band !== null ? `・${r.group.
 
 export default function QuizPage() {
   const [progress, setProgress] = useState<ProgressMap>({});
-  const [plan, setPlan] = useState<Plan>("pro");
+  const { plan } = usePlan();   // ログイン中は、アカウントのプラン。ログインしていなければ、端末の設定
   const [lockedNote, setLockedNote] = useState<string | null>(null); // Free で、Pro の難易度を押したときの案内（グループID）
   const [run, setRun] = useState<Run | null>(null);
   const [idx, setIdx] = useState(0);
@@ -122,7 +122,6 @@ export default function QuizPage() {
 
   useEffect(() => {
     setProgress(readProgress());
-    setPlan(planOf(getSettings().historyView));
     // 保存された、途中のクイズ。グループや問題が、いまのデータにないときは、捨てる
     const saved = readInProgress();
     const g = saved ? QUIZ_GROUPS.find((x) => x.id === saved.groupId) : undefined;
@@ -146,7 +145,7 @@ export default function QuizPage() {
     setPicked(null);
     setResults([]);
     setResume(null);
-    writeInProgress({ groupId: group.id, band, key, review: !!only, ids: questions.map((q) => q.id), results: [] });
+    // 1問も答えていないうちは、途中保存しない（最初の問題に答えたときから、保存する。それまでは、前の途中の記録が、そのまま残る）
     window.scrollTo({ top: 0 });
   };
 

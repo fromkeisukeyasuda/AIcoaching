@@ -1,6 +1,8 @@
 import { completeJson } from "@/lib/json";
 import { Message, Scenario, EvaluationResult } from "@/types";
 import { sheetInstructions, SHEET_JSON_EXAMPLE, normalizeSheet } from "@/lib/sheet";
+import { refundCredit, useCredit } from "@/lib/credits";
+import { whoAmI } from "@/lib/auth/who";
 
 
 export const maxDuration = 120; // 評価は、長い会話だと1分近くかかる
@@ -10,8 +12,22 @@ export async function POST(req: Request) {
     messages,
     scenario,
     previousImprovements = [],
-  }: { messages: Message[]; scenario: Scenario; previousImprovements?: string[] } =
+    uid,
+    plan: clientPlan,
+    sessionId,
+    tutorial = false,
+  }: { messages: Message[]; scenario: Scenario; previousImprovements?: string[]; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean } =
     await req.json();
+
+  // 面接採点のクレジットを、1回使う（同じ練習のやり直しは、数えない。チュートリアルの面談は、数えない）
+  const me = tutorial ? null : await whoAmI(uid, clientPlan);
+  const ref = typeof sessionId === "string" ? sessionId.slice(0, 64) : undefined;
+  if (!tutorial) {
+    if (!me) return Response.json({ error: "利用者を確認できませんでした。ページを、再読み込みしてください。" }, { status: 400 });
+    if (!(await useCredit(me.subject, me.plan, "interview", ref))) {
+      return Response.json({ error: "面接採点の回数を、使い切りました。", code: "no_credit" }, { status: 402 });
+    }
+  }
 
   const conversation = messages
     .map((m) => `${m.role === "user" ? "コーチ" : scenario.clientName}: ${m.content}`)
@@ -73,6 +89,7 @@ ${sheetInstructions(scenario)}
 
     return Response.json(result);
   } catch (error) {
+    if (me) await refundCredit(me.subject, me.plan, "interview", ref);   // 採点できなかったときは、1回を戻す
     let message = "評価の取得に失敗しました";
     if (error instanceof Error) {
       const raw = error.message;

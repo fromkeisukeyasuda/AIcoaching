@@ -2,6 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView } from "@/lib/settings";
+import { usePlan } from "@/lib/usePlan";
+import { fetchCredits, remaining } from "@/lib/creditsClient";
+import { CREDIT_KINDS, type CreditStatus } from "@/lib/creditDefs";
 import { getUid } from "@/lib/track";
 import { usedVoiceNames, voiceCredit, VOICEVOX_SITE } from "@/lib/voiceCredit";
 
@@ -66,6 +69,39 @@ export default function MyPage() {
   const [plan, setPlan] = useState<HistoryView>("standard");   // basic = Free / standard = Pro
   const [uid, setUid] = useState("");
 
+  // 今月の利用回数（クレジット）。ログインの状態が変わったら、取り直す
+  const [credits, setCredits] = useState<CreditStatus | null>(null);
+
+  // ログイン（メールのリンク）
+  const { me, loggedIn, plan: effectivePlan, refresh } = usePlan();
+  useEffect(() => { void fetchCredits().then(setCredits); }, [loggedIn, me?.email]);
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+  const [loginMsg, setLoginMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [devLink, setDevLink] = useState<string | null>(null);
+  useEffect(() => {
+    // メールのリンクを開いて、戻ってきたとき
+    const r = new URLSearchParams(window.location.search).get("login");
+    if (r === "ok") { setLoginMsg({ ok: true, text: "ログインしました。" }); void refresh(); }
+    if (r === "error") setLoginMsg({ ok: false, text: "ログイン用のリンクが、無効か、期限切れです。もう一度、リンクを送ってください。" });
+    if (r) window.history.replaceState(null, "", "/mypage");
+  }, [refresh]);
+  const sendLink = async () => {
+    setSending(true); setLoginMsg(null); setDevLink(null);
+    try {
+      const res = await fetch("/api/auth/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
+      else { setLoginMsg({ ok: true, text: "ログイン用のリンクを、メールで送りました。メールのリンクを開いてください（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
+    } finally { setSending(false); }
+  };
+  const logout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    try { localStorage.removeItem("rm_account"); } catch { /* noop */ }
+    setLoginMsg(null);
+    void refresh();
+  };
+
   useEffect(() => {
     const st = getSettings();
     setHint(st.hint);
@@ -94,30 +130,115 @@ export default function MyPage() {
           マイページ
         </h1>
 
-        {/* 料金プラン（お試し期間中は、ここで、Free と Pro を切り替えられる） */}
+        {/* ログイン（メールのリンク）。サーバーでログインが使えるときだけ出す */}
+        {me?.enabled && (
+          <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>
+            <div style={cardTitle}>ログイン</div>
+            {loggedIn ? (
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <div style={{ fontSize: 12, color: V.ink3 }}>ログイン中</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: V.ink, wordBreak: "break-all" }}>{me?.email}</div>
+                </div>
+                <button onClick={logout} style={{ fontSize: 12, color: V.ink3, background: "transparent", border: `1px solid ${V.border}`, borderRadius: 999, padding: "7px 16px", cursor: "pointer", fontFamily: V.sans }}>ログアウト</button>
+              </div>
+            ) : (
+              <>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder="メールアドレス"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(255,255,255,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                  />
+                  <button
+                    onClick={sendLink}
+                    disabled={sending || !email.trim()}
+                    style={{ fontSize: 13, fontWeight: 700, color: "#1d1a2e", background: "rgba(255,255,255,0.92)", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() ? "default" : "pointer", opacity: sending || !email.trim() ? 0.5 : 1, fontFamily: V.sans }}
+                  >
+                    {sending ? "送信中…" : "ログインリンクを送る"}
+                  </button>
+                </div>
+                <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
+                  ログインしなくても、使えます。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
+                </p>
+              </>
+            )}
+            {loginMsg && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: loginMsg.ok ? V.green : V.coral, lineHeight: 1.7 }}>{loginMsg.text}</p>}
+            {devLink && (
+              <p style={{ margin: "8px 0 0", fontSize: 11.5, color: V.ink3, wordBreak: "break-all" }}>開発用（メール送信が未設定）: <a href={devLink} style={{ color: "#F9A8D4" }}>ログインする</a></p>
+            )}
+          </section>
+        )}
+
+        {/* 料金プラン。Free / Pro の切り替えは、いつも表示する（Pro があることが、一目で分かるように）。
+            ログインが使える環境では、操作はできず、表示だけ（ログイン中は、アカウントのプラン。ログインしていなければ、Free）。
+            ログインが使えない環境（設定前）では、お試しとして、ここで切り替えられる */}
         <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>
           <div style={cardTitle}>料金プラン</div>
-          <div role="radiogroup" aria-label="料金プラン" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "rgba(255,255,255,0.06)", border: `1px solid ${V.border}` }}>
-            {([["basic", "Free"], ["standard", "Pro"]] as const).map(([value, label]) => {
-              const on = plan === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  onClick={() => changePlan(value)}
-                  style={{ border: "none", cursor: "pointer", fontFamily: V.sans, fontSize: 12.5, fontWeight: 700, padding: "6px 20px", borderRadius: 999, background: on ? "rgba(255,255,255,0.92)" : "transparent", color: on ? "#1d1a2e" : V.ink2 }}
-                >
-                  {value === "standard" && plan === "basic" ? "🔒 " : ""}{label}
-                </button>
-              );
-            })}
-          </div>
-          <p style={{ margin: "12px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
-            お試し期間中は、ここで、FreeとProを切り替えられます。Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。Proは、すべての機能が使えます。
-          </p>
+          {(() => {
+            const managed = !!me?.enabled;                                   // プランが、アカウントで決まる環境
+            const shown: HistoryView = managed ? (effectivePlan === "pro" ? "standard" : "basic") : plan;
+            return (
+              <>
+                <div role="radiogroup" aria-label="料金プラン" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "rgba(255,255,255,0.06)", border: `1px solid ${V.border}` }}>
+                  {([["basic", "Free"], ["standard", "Pro"]] as const).map(([value, label]) => {
+                    const on = shown === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={on}
+                        aria-disabled={managed}
+                        onClick={() => { if (!managed) changePlan(value); }}
+                        style={{ border: "none", cursor: managed ? "default" : "pointer", fontFamily: V.sans, fontSize: 12.5, fontWeight: 700, padding: "6px 20px", borderRadius: 999, background: on ? "rgba(255,255,255,0.92)" : "transparent", color: on ? "#1d1a2e" : V.ink2 }}
+                      >
+                        {value === "standard" && shown === "basic" ? "🔒 " : ""}{label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p style={{ margin: "12px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
+                  {managed
+                    ? loggedIn
+                      ? `ログイン中のアカウントの、プランです（管理者が設定します）。${effectivePlan === "free" ? "Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。" : "Proは、すべての機能が使えます。"}`
+                      : "ログインしていないときは、Freeです。Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。Proを使うには、上の「ログイン」から、ログインしてください。"
+                    : "お試し期間中は、ここで、FreeとProを切り替えられます。Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。Proは、すべての機能が使えます。"}
+                </p>
+              </>
+            );
+          })()}
         </section>
+
+        {/* 今月の利用回数（クレジット） */}
+        {credits && (
+          <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>
+            <div style={cardTitle}>{credits.period === "once" ? "利用回数（お試し）" : "今月の利用回数"}</div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+              {CREDIT_KINDS.map(({ kind, label }) => {
+                const left = remaining(credits, kind);
+                return (
+                  <div key={kind} style={{ borderRadius: 12, padding: "10px 8px", background: V.bg, border: `1px solid ${V.border}`, textAlign: "center" }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: V.ink3 }}>{label}</div>
+                    <div className="tnum" style={{ marginTop: 2, fontSize: 20, fontWeight: 800, color: left > 0 ? V.ink : V.coral }}>
+                      {left}<span style={{ fontSize: 11, fontWeight: 600, color: V.ink3 }}> / {credits.limits[kind]}回</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
+              残りの回数です。{credits.period === "once"
+                ? "Freeは、各1回のお試しです（月が変わっても、戻りません）。Proは、各4回で、毎月1日（日本時間）に戻ります。"
+                : "毎月1日（日本時間）に、元に戻ります。Freeは各1回のお試し、Proは各4回です。"}
+              ロープレの練習そのものは、回数に数えません。
+            </p>
+          </section>
+        )}
 
         {/* サポート設定 */}
         <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>

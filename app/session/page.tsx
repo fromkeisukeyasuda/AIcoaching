@@ -11,7 +11,9 @@ import CharacterAvatar from "@/components/CharacterAvatar";
 import { clients } from "@/lib/coaches";
 import { voiceCredit } from "@/lib/voiceCredit";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
-import { getSettings, planOf, Plan } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
+import { usePlan } from "@/lib/usePlan";
+import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { avatarSrc, avatarVoicePrefs } from "@/lib/avatars";
 import { track } from "@/lib/track";
 import { useOralExam } from "@/hooks/useOralExam";
@@ -94,11 +96,10 @@ export default function SessionPage() {
   const sendWithTextRef = useRef<(text: string) => void>(() => {});
   const oralRef = useRef<{ phase: string; submitAnswer: (t: string) => void } | null>(null);
 
-  const [plan, setPlan] = useState<Plan>("pro");
+  const { plan } = usePlan();   // ログイン中は、アカウントのプラン。ログインしていなければ、端末の設定
   const [lockedNote, setLockedNote] = useState<string | null>(null);   // Free で、Pro のものを押したときの案内
   useEffect(() => {
     setHintEnabled(getSettings().hint);
-    setPlan(planOf(getSettings().historyView));
   }, []);
 
   /* 練習の途中の状態を、タブを閉じるまで、保持する（ほかのタブへ移って戻っても、続きから） */
@@ -389,10 +390,24 @@ export default function SessionPage() {
   const shownMessages = inOral ? oral.dialog : messages;
 
   /* 評価に必要な会話があるときだけ、口頭試問を勧める。足りないときは、これまでどおり */
-  const onEndClick = () => {
-    if (tutorial) { if (userMsgCount >= MIN_EVAL_USER_MESSAGES) oral.accept(); return; } // チュートリアルは、確認なしで、口頭試問へ
-    if (userMsgCount >= MIN_EVAL_USER_MESSAGES) oral.openConfirm();
-    else endWithoutOral();
+  /* 面接採点の残りがないときの案内（今月の上限の回数）。null なら、出さない */
+  const [noCredit, setNoCredit] = useState<{ limit: number; once: boolean } | null>(null);
+
+  const onEndClick = async () => {
+    if (tutorial) { if (userMsgCount >= MIN_EVAL_USER_MESSAGES) oral.accept(); return; } // チュートリアルは、確認なしで、口頭試問へ（採点の回数は、数えない）
+    if (userMsgCount < MIN_EVAL_USER_MESSAGES) { endWithoutOral(); return; }
+    // 面接採点は、クレジットを1回使う。残りがなければ、採点せずに終えるかを、たずねる
+    const c = await fetchCredits();
+    if (c && remaining(c, "interview") === 0) { setNoCredit({ limit: c.limits.interview, once: c.period === "once" }); return; }
+    oral.openConfirm();
+  };
+
+  /** 採点せずに、練習を終える（ホームへ） */
+  const endWithoutScoring = () => {
+    tts.stop();
+    try { sessionStorage.removeItem(IN_PROGRESS_KEY); } catch { /* noop */ }
+    setNoCredit(null);
+    router.push("/");
   };
 
   /* 口頭試問の評価まで終わったら、途中の保存は、いらない（口頭試問の途中は、練習の終わりから、やり直す） */
@@ -777,6 +792,25 @@ export default function SessionPage() {
           </div>
         </div>
       </div>
+
+      {/* ── 面接採点の回数を使い切ったとき ── */}
+      {noCredit !== null && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-6" role="dialog" aria-modal="true" aria-labelledby="nocredit-title">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1d1a2e] p-6 shadow-2xl">
+            <p id="nocredit-title" className="text-base font-bold text-white">{noCredit.once ? "Freeの面接採点は、使い切りました" : "今月の面接採点は、使い切りました"}</p>
+            <p className="mt-2 text-xs leading-relaxed text-white/60">
+              {noCredit.once
+                ? `Freeの面接採点は、お試しの${noCredit.limit}回だけです。Proでは、ひと月に4回、採点を受けられます。`
+                : `面接採点は、ひと月に${noCredit.limit}回までです。`}
+              採点をせずに、練習を終えることはできます（この練習の記録は、残りません）。
+            </p>
+            <div className="mt-5 flex gap-3">
+              <button onClick={() => setNoCredit(null)} className="flex-1 rounded-xl bg-white/10 py-3 text-sm font-semibold text-white/80 hover:bg-white/15">練習を続ける</button>
+              <button onClick={endWithoutScoring} className="flex-1 rounded-xl bg-white py-3 text-sm font-bold text-black hover:bg-white/90">採点せずに終える</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── 口頭試問を受けるかの確認 ── */}
       {oral.phase === "confirm" && (

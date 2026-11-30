@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { deleteUser, readUsage } from "@/lib/usage";
+import { deleteAccount, isEmail, listAccounts, normalizeEmail, setAccountPlan } from "@/lib/auth/store";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "利用状況", robots: { index: false, follow: false } };
@@ -34,9 +35,73 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     revalidatePath("/admin");
   }
 
+  // アカウント（メールでログインする人）のプラン管理
+  async function addAccount(formData: FormData) {
+    "use server";
+    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
+    const email = normalizeEmail(String(formData.get("email") ?? ""));
+    if (isEmail(email)) await setAccountPlan(email, "pro");   // 登録したメールは、Pro の利用者
+    revalidatePath("/admin");
+  }
+  async function removeAccount(formData: FormData) {
+    "use server";
+    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
+    await deleteAccount(normalizeEmail(String(formData.get("email") ?? "")));
+    revalidatePath("/admin");
+  }
+  const accounts = await listAccounts();
+
+  const accountsSection = (
+    <section style={card}>
+      <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>Proの利用者（メールでログインする人）</h2>
+      <p style={{ fontSize: 12, color: "#8F8AA8", margin: "0 0 10px", lineHeight: 1.7 }}>
+        ここに登録したメールだけが、ログインして、Proを使えます。ログインしていない人は、Freeです。登録を削除すると、その人は、Freeに戻ります。
+      </p>
+      <form action={addAccount} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        <input type="hidden" name="key" value={key} />
+        <input name="email" type="email" placeholder="メールアドレス" required style={{ flex: "1 1 220px", fontSize: 13, color: "#fff", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 10, padding: "8px 12px" }} />
+        <button type="submit" style={{ fontSize: 12, color: "#fff", background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>Proとして登録</button>
+      </form>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th style={{ ...th, textAlign: "left" }}>メール</th>
+            <th style={th}>登録</th>
+            <th style={th}>最後のログイン</th>
+            <th style={th}></th>
+          </tr>
+        </thead>
+        <tbody>
+          {accounts.length === 0 && (
+            <tr><td style={{ ...td, textAlign: "left" }} colSpan={4}>まだ、登録がありません。</td></tr>
+          )}
+          {accounts.map((a) => (
+            <tr key={a.email}>
+              <td style={{ ...td, textAlign: "left" }}>{a.email}</td>
+              <td style={td}>{fmt(a.created)}</td>
+              <td style={td}>{fmt(a.last)}</td>
+              <td style={td}>
+                <form action={removeAccount}>
+                  <input type="hidden" name="key" value={key} />
+                  <input type="hidden" name="email" value={a.email} />
+                  <button type="submit" style={{ fontSize: 11, color: "#8F8AA8", background: "transparent", border: "1px solid rgba(255,255,255,0.14)", borderRadius: 999, padding: "3px 10px", cursor: "pointer" }}>削除</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+
   const data = await readUsage(14);
   if (!data) {
-    return <main style={{ padding: 32 }}>Redis に接続できません（REDIS_URL を確認してください）。</main>;
+    return (
+      <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 20px 80px", display: "flex", flexDirection: "column", gap: 18 }}>
+        <p style={{ margin: 0 }}>Redis に接続できません（REDIS_URL を確認してください）。</p>
+        {accountsSection}
+      </main>
+    );
   }
 
   const { users, daily } = data;
@@ -118,6 +183,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </tbody>
         </table>
       </section>
+
+      {accountsSection}
 
       <section style={card}>
         <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 8px" }}>日ごと（直近14日、日本時間）</h2>

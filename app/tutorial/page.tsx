@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { QUIZ_GROUPS } from "@/lib/quiz";
 import { SessionRecord } from "@/types";
 import { getChallenge, getOverall } from "@/lib/skills";
-import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, TUTORIAL_QUIZ_COUNT, MISSIONS } from "@/lib/tutorial";
+import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS } from "@/lib/tutorial";
 import OverallBar from "@/components/OverallBar";
 import { saveSettings } from "@/lib/settings";
 
 /* チュートリアル: 1画面に1つのことだけを示して、順番に進める。
-   はじめに / 面談の型 / 主訴クイズ / 面談（練習画面で、ミッションつき）/ 結果 */
+   はじめに / 面談の型 / 面談（練習画面で、ミッションつき）/ 結果 */
 
 const LAYERS = [
   { name: "行動層", hint: "やりがい・達成感", color: "#7EE0B5" },
@@ -74,7 +73,7 @@ export default function TutorialPage() {
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
           約15分で、面談の型を知り、佐藤 美咲さんと1回面談して、振り返りまでを体験します。画面の案内に沿って、1つずつ進めてください。
         </p>
-        <NumberedList items={["面談の型を知る", "主訴クイズ（3問）", "佐藤さんと面談（ミッションつき）", "口頭試問と、結果の確認"]} />
+        <NumberedList items={["面談の型を知る", "佐藤さんと面談（ミッションつき）", "口頭試問と、結果の確認"]} />
         <Primary onClick={() => go("model")}>はじめる</Primary>
       </Shell>
     );
@@ -98,12 +97,10 @@ export default function TutorialPage() {
             </div>
           ))}
         </div>
-        <Primary onClick={() => go("quiz")}>次へ</Primary>
+        <Primary onClick={() => go("practice")}>次へ</Primary>
       </Shell>
     );
   }
-
-  if (step === "quiz") return <QuizStep index={index} onDone={() => go("practice")} />;
 
   if (step === "practice") {
     return (
@@ -121,51 +118,6 @@ export default function TutorialPage() {
   }
 
   return <ResultStep index={index} onFinish={() => { saveTutorial({ step: "done" }); router.push("/"); }} />;
-}
-
-/* ── 主訴クイズ（3問） ── */
-function QuizStep({ index, onDone }: { index: number; onDone: () => void }) {
-  const questions = useMemo(() => QUIZ_GROUPS.find((g) => g.id === "complaint")?.questions.slice(0, TUTORIAL_QUIZ_COUNT) ?? [], []);
-  const [i, setI] = useState(0);
-  const [picked, setPicked] = useState<number | null>(null);
-  const q = questions[i];
-  if (!q) return null;
-  const answered = picked !== null;
-  const ok = picked === q.answer;
-
-  return (
-    <Shell index={index}>
-      <h1 className="text-grad text-[24px] font-extrabold leading-tight tracking-tight">主訴クイズ　{i + 1} / {questions.length}</h1>
-      <p className="mt-1 text-[12.5px] text-white/55">相談者の「主訴」として、最も適切なものを選んでください。</p>
-      <section className="glass mt-4 rounded-2xl p-4">
-        <p className="text-[10px] font-bold tracking-wider text-white/45">相談者の語り</p>
-        <p className="mt-1 text-[14px] leading-[1.75] text-white/90">{q.scene}</p>
-      </section>
-      <div className="mt-3 space-y-2">
-        {q.choices.map((c, k) => {
-          let style = "bg-white/[0.06] hover:bg-white/10 text-white/85";
-          if (answered) style = k === q.answer ? "bg-[#5FD3A0]/15 text-white ring-2 ring-[#5FD3A0]" : k === picked ? "bg-[#FF8A80]/15 text-white ring-2 ring-[#FF8A80]" : "bg-white/[0.04] text-white/45";
-          return (
-            <button key={k} disabled={answered} onClick={() => setPicked(k)} className={`flex w-full items-start gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] leading-[1.6] ${style}`}>
-              <span className="mt-px flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-bold">{"ABCD"[k]}</span>
-              <span className="min-w-0 flex-1">{c}</span>
-            </button>
-          );
-        })}
-      </div>
-      {answered && (
-        <div className="mt-4">
-          <p className={`text-[16px] font-extrabold ${ok ? "text-[#7EE0B5]" : "text-[#FF8A80]"}`}>{ok ? "○ 正解です" : "× 不正解です"}</p>
-          <ol className="mt-2 space-y-1.5 text-[13px] leading-[1.7] text-white/80">
-            {q.steps.map((s, k) => <li key={k} className="flex gap-2"><span className="tnum text-white/45">{k + 1}</span><span>{s}</span></li>)}
-          </ol>
-          <Primary onClick={() => { if (i + 1 >= questions.length) onDone(); else { setI(i + 1); setPicked(null); window.scrollTo({ top: 0 }); } }}>
-            {i + 1 >= questions.length ? "面談へ進む" : "次の問題へ"}
-          </Primary>
-        </div>
-      )}
-    </Shell>
-  );
 }
 
 /* ── 結果 ── */

@@ -3,7 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Message, OralItem, OralResult, Scenario, SessionData } from "@/types";
-import { INTERVIEWER_VOICE_PREFS, oralIntro, ORAL_OUTRO, ORAL_QUESTIONS, spokenQuestion } from "@/lib/oral";
+import { INTERVIEWER_VOICE_PREFS, oralIntro, ORAL_OUTRO, oralQuestions, spokenQuestion } from "@/lib/oral";
+import { getSettings } from "@/lib/settings";
 import { cacheEvaluation, cacheOral, fetchEvaluation, readHistory } from "@/lib/evalClient";
 
 export type OralPhase = "idle" | "confirm" | "oral" | "finishing" | "result";
@@ -34,7 +35,7 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 /** 面談の終了後の、口頭試問と面接官評価。
-   面接官が、5つの質問を順にする → 答えるたびに、裏で採点 → 最後に総評 → 評価の待ち画面へ。
+   面接官が、団体（キャリ協3問 / JCDA 6問）の質問を順にする → 答えるたびに、裏で採点 → 最後に総評 → 評価の待ち画面へ。
    口頭試問をしている間に、面談そのものの評価（振り返りシートなど）も、先に作っておく */
 export function useOralExam(opts: {
   tts: TtsLike;
@@ -43,11 +44,14 @@ export function useOralExam(opts: {
   startedAt: string | null;
   /** 口頭試問を受けないとき（「いいえ」・やめる）の、いつもの終了処理 */
   onSkip: () => void;
-  /** 質問の数（チュートリアルは、短く2問。指定がなければ、5問） */
+  /** 質問の数（チュートリアルは、短く2問。指定がなければ、団体の質問ぜんぶ） */
   questionCount?: number;
 }) {
   const { tts, scenario, messages, startedAt, onSkip } = opts;
-  const QUESTIONS = ORAL_QUESTIONS.slice(0, opts.questionCount ?? ORAL_QUESTIONS.length);
+  // 質問は、マイページで選んだ団体（キャリ協 / JCDA）に合わせる
+  const [examBody] = useState(() => (typeof window === "undefined" ? "council" : getSettings().examBody));
+  const ALL = oralQuestions(examBody);
+  const QUESTIONS = ALL.slice(0, opts.questionCount ?? ALL.length);
   const router = useRouter();
 
   const [phase, setPhase] = useState<OralPhase>("idle");
@@ -96,7 +100,7 @@ export function useOralExam(opts: {
     setReady(false);
 
     const intro = oralIntro(QUESTIONS.length);
-    const first = spokenQuestion(0, QUESTIONS.length);
+    const first = spokenQuestion(0, QUESTIONS);
     setDialog([
       { role: "assistant", content: intro },
       { role: "assistant", content: first },
@@ -169,11 +173,11 @@ export function useOralExam(opts: {
 
     // 答えを、裏で採点しておく（試問が続く間に、終わる）
     feedbackRef.current[idx] = withRetry(() =>
-      postJson<Feedback>("/api/oral", { scenario: session.scenario, messages: session.messages, key: q.key, question: q.text, answer })
+      postJson<Feedback>("/api/oral", { scenario: session.scenario, messages: session.messages, key: q.key, question: q.text, answer, examBody })
     ).catch(() => ({ score: undefined, headline: undefined, good: undefined, improve: undefined }) as Feedback);
 
     if (idx < QUESTIONS.length - 1) {
-      const reply = "ありがとうございます。" + spokenQuestion(idx + 1, QUESTIONS.length);
+      const reply = "ありがとうございます。" + spokenQuestion(idx + 1, QUESTIONS);
       setDialog((d) => [...d, { role: "user", content: answer }, { role: "assistant", content: reply }]);
       setStep(idx + 1);
       speak(reply);

@@ -71,8 +71,7 @@ export default function HomePage() {
             </div>
 
             <p className="reveal" style={{ ...stagger(2), fontSize: 17, lineHeight: 1.9, color: V.ink2, margin: "28px 0 0", maxWidth: 460 }}>
-              AIの相談者を相手に面談を練習して、<br className="sm:hidden" />すぐに評価をもらえる。<br className="hidden sm:inline" />
-              クイズで、主訴の捉え方や見立ての考え方も学べます。
+              AIの相談者を相手に面談を練習して、<br className="sm:hidden" />すぐに評価をもらえる。
             </p>
 
             {/* 今日のチャレンジ（意識することを一言で決めてから、練習をはじめる） */}

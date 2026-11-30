@@ -75,7 +75,7 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
                 className="btn-primary"
                 style={{ display: "inline-flex", alignItems: "center", padding: "9px 20px", background: T.accent, color: "white", borderRadius: 999, fontWeight: 700, fontSize: 12.5, textDecoration: "none", boxShadow: T.accentShadow }}
               >
-                {advice.cta.href === "/quiz" ? "クイズに挑戦する" : "練習をはじめる"}
+                練習をはじめる
               </Link>
             </div>
           )}

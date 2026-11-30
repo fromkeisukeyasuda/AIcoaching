@@ -1,18 +1,16 @@
 /* チュートリアル（佐藤 美咲さん・第1回）。1本道のコースで、途中の状態を localStorage に保存する */
 
-export type TutorialStep = "welcome" | "model" | "quiz" | "practice" | "result" | "done";
+export type TutorialStep = "welcome" | "model" | "practice" | "result" | "done";
 
 export const TUTORIAL_STEPS: { key: TutorialStep; label: string }[] = [
   { key: "welcome", label: "はじめに" },
   { key: "model", label: "面談の型" },
-  { key: "quiz", label: "主訴クイズ" },
   { key: "practice", label: "面談" },
   { key: "result", label: "結果" },
 ];
 
 export const TUTORIAL_SCENARIO_ID = "career-change";   // 佐藤 美咲さん
 export const TUTORIAL_ORAL_QUESTIONS = 2;              // チュートリアルの口頭試問は、短く2問
-export const TUTORIAL_QUIZ_COUNT = 3;                  // 主訴クイズは3問
 
 /** 面談の中で、1つずつ出すミッション。あなたが1回話すたびに、次へ進む（例は、そのまま使える言い方） */
 export const MISSIONS = [
@@ -34,6 +32,7 @@ const STEP_KEYS: string[] = [...TUTORIAL_STEPS.map((s) => s.key), "done"];
 export function getTutorial(): TutorialProgress {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (raw && raw.step === "quiz") raw.step = "practice";   // 以前の「主訴クイズ」の途中だった人は、面談へ進める（クイズは、なくした）
     if (raw && STEP_KEYS.includes(raw.step)) {
       return { step: raw.step, mission: Number.isInteger(raw.mission) ? raw.mission : 0, session: typeof raw.session === "string" ? raw.session : undefined };
     }

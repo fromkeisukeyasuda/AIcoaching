@@ -4,7 +4,17 @@ export interface AppSettings {
   voice: boolean;          // 返答を音声で読み上げる
   voiceWait: VoiceWait;    // 音声入力で、話し終えたとみなす無音の長さ
   historyView: HistoryView; // ふりかえりの表示（basic: 基本情報と面接官評価だけ / standard: すべて）
+  examBody: ExamBody;      // 受験する団体（面接採点の区分と、口頭試問の質問が変わる）
 }
+
+/** 受験する団体。council: キャリアコンサルティング協議会（キャリ協） / jcda: 日本キャリア開発協会（JCDA） */
+export type ExamBody = "council" | "jcda";
+export const EXAM_BODY_OPTIONS: { value: ExamBody; label: string }[] = [
+  { value: "council", label: "キャリ協" },
+  { value: "jcda", label: "JCDA" },
+];
+export const examBodyLabel = (b: ExamBody) => EXAM_BODY_OPTIONS.find((o) => o.value === b)?.label ?? "キャリ協";
+export const toExamBody = (v: unknown): ExamBody => (v === "jcda" ? "jcda" : "council");
 
 export type HistoryView = "basic" | "standard";
 
@@ -29,6 +39,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   voice: true,
   voiceWait: "normal",
   historyView: "standard",   // 初期状態は Pro（お試し期間）
+  examBody: "council",
 };
 
 export function getSettings(): AppSettings {
@@ -38,6 +49,7 @@ export function getSettings(): AppSettings {
       hint: typeof s.hint === "boolean" ? s.hint : DEFAULT_SETTINGS.hint,
       voice: typeof s.voice === "boolean" ? s.voice : DEFAULT_SETTINGS.voice,
       historyView: s.historyView === "basic" ? "basic" : "standard",
+      examBody: toExamBody(s.examBody),
       voiceWait: s.voiceWait === "short" || s.voiceWait === "long" || s.voiceWait === "manual" ? s.voiceWait : "normal",
     };
   } catch {

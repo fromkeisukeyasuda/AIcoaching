@@ -1,5 +1,6 @@
 import { completeJson } from "@/lib/json";
-import { ORAL_RUBRIC } from "@/lib/oral";
+import { isOralKey, oralRubric } from "@/lib/oral";
+import { toExamBody, examBodyLabel } from "@/lib/settings";
 import { Message, OralKey, Scenario } from "@/types";
 
 export const maxDuration = 90;
@@ -9,11 +10,12 @@ const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
 /** 口頭試問の、1問ぶんの答えを、面接官として採点・講評する（答えが出るたびに、裏で呼ぶ） */
 export async function POST(req: Request) {
-  const { scenario, messages, key, question, answer }: {
-    scenario: Scenario; messages: Message[]; key: OralKey; question: string; answer: string;
+  const { scenario, messages, key, question, answer, examBody }: {
+    scenario: Scenario; messages: Message[]; key: OralKey; question: string; answer: string; examBody?: string;
   } = await req.json();
+  const body = toExamBody(examBody);
 
-  if (!scenario || !Array.isArray(messages) || !(key in ORAL_RUBRIC) || typeof answer !== "string") {
+  if (!scenario || !Array.isArray(messages) || !isOralKey(key) || typeof answer !== "string") {
     return Response.json({ error: "入力が正しくありません。" }, { status: 400 });
   }
 
@@ -23,7 +25,7 @@ export async function POST(req: Request) {
     .join("\n")
     .slice(-7000);
 
-  const prompt = `あなたは、キャリアコンサルティングの面接試験の面接官です。受験者（CC）が行った面談のロールプレイについて、口頭試問を行っています。
+  const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、面接試験の面接官です。受験者（CC）が行った面談のロールプレイについて、口頭試問を行っています。
 次の質問に対する、受験者の答えを、評価してください。
 
 【面談の相談者】${scenario.clientName}（${scenario.clientRole}）／${scenario.description}
@@ -36,7 +38,7 @@ ${log}
 ${answer.trim() || "（無回答）"}
 
 【この質問の評価の観点】
-${ORAL_RUBRIC[key]}
+${oralRubric(body, key)}
 
 【評価のしかた】
 - 答えが、実際の面談の記録と合っているかを確認する。記録にない出来事を述べていたら、減点する

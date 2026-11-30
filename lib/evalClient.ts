@@ -31,6 +31,7 @@ export async function fetchEvaluation(session: SessionData, history: SessionReco
       plan: planOf(getSettings().historyView),
       sessionId: session.startedAt,
       tutorial: getTutorial().session === session.startedAt,
+      examBody: getSettings().examBody,   // 評価区分は、受験する団体に合わせる
     }),
   });
   if (!res.ok) {

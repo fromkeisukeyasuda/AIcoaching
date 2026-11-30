@@ -11,7 +11,7 @@ import CharacterAvatar from "@/components/CharacterAvatar";
 import { clients } from "@/lib/coaches";
 import { voiceCredit } from "@/lib/voiceCredit";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
-import { getSettings } from "@/lib/settings";
+import { getSettings, examBodyLabel } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { avatarSrc, avatarVoicePrefs } from "@/lib/avatars";
@@ -818,7 +818,7 @@ export default function SessionPage() {
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1d1a2e] p-6 shadow-2xl">
             <p id="oral-title" className="text-base font-bold text-white">口頭試問と面接官評価をもらいますか？</p>
             <p className="mt-2 text-xs leading-relaxed text-white/55">
-              「はい」を選ぶと、面接官が、5つの質問をします。答えたあとに、面接官からの評価が届きます。
+              「はい」を選ぶと、面接官が、{oral.total}つの質問をします（{examBodyLabel(getSettings().examBody)}の口頭試問）。答えたあとに、面接官からの評価が届きます。
             </p>
             <div className="mt-5 flex gap-3">
               <button onClick={oral.decline} className="flex-1 rounded-xl bg-white/10 py-3 text-sm font-semibold text-white/80 hover:bg-white/15">

@@ -7,7 +7,7 @@ interface Raw { summary?: string; strengths?: unknown; improvements?: unknown; c
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const list = (v: unknown) => (Array.isArray(v) ? v.map(str).filter(Boolean).slice(0, 3) : []);
 
-/** 5問の答えと各問の講評を、まとめて、面接官の総評にする */
+/** 口頭試問の答えと各問の講評を、まとめて、面接官の総評にする */
 export async function POST(req: Request) {
   const { scenario, items }: { scenario: Scenario; items: OralItem[] } = await req.json();
 
@@ -30,7 +30,7 @@ ${body}
 - summary: 総評（3〜4文）。まず、良かった点を認め、そのあとに、課題を伝える
 - strengths: 強み（2〜3個。各1文）
 - improvements: 次に向けた課題（2〜3個。各1文。具体的に）
-- consistency: 答えが、一つの筋として、整合していたかの所見（1〜2文）。問いは、できたこと／改善点／主訴／見立て／今後の面談方針のうち、上の記録にあるものだけ
+- consistency: 答えが、一つの筋として、整合していたかの所見（1〜2文）。上の記録にある問いだけで判断する
 - すべて日本語。Markdownは使わない
 
 次のJSON形式のみで返答してください（他のテキストは一切含めないこと）:

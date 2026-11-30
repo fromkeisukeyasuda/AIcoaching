@@ -179,7 +179,7 @@ function OralResultView({ oral, basic = false }: { oral: OralResult; basic?: boo
 
   return (
     <section>
-      <SheetTitle badge="面接官" title="口頭試問と面接官評価" sub="面接官の5つの質問への答えを、評価しました" />
+      <SheetTitle badge="面接官" title="口頭試問と面接官評価" sub={`面接官の${oral.items.length}つの質問への答えを、評価しました`} />
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{ ...SHEET_BOX, padding: "16px 18px" }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 8 }}>

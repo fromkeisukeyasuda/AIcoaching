@@ -3,6 +3,8 @@ import { Message, Scenario, EvaluationResult } from "@/types";
 import { sheetInstructions, SHEET_JSON_EXAMPLE, normalizeSheet } from "@/lib/sheet";
 import { refundCredit, useCredit } from "@/lib/credits";
 import { whoAmI } from "@/lib/auth/who";
+import { examCategories } from "@/lib/exam";
+import { examBodyLabel, toExamBody } from "@/lib/settings";
 
 
 export const maxDuration = 120; // 評価は、長い会話だと1分近くかかる
@@ -16,7 +18,8 @@ export async function POST(req: Request) {
     plan: clientPlan,
     sessionId,
     tutorial = false,
-  }: { messages: Message[]; scenario: Scenario; previousImprovements?: string[]; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean } =
+    examBody,
+  }: { messages: Message[]; scenario: Scenario; previousImprovements?: string[]; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean; examBody?: string } =
     await req.json();
 
   // 面接採点のクレジットを、1回使う（同じ練習のやり直しは、数えない。チュートリアルの面談は、数えない）
@@ -50,32 +53,34 @@ export async function POST(req: Request) {
         .join(",\n")}\n  ]`
     : "";
 
-  const prompt = `以下のコーチングセッションの会話を分析し、コーチのスキルを評価してください。
+  // 評価区分は、受験する団体（キャリ協 / JCDA）に合わせる
+  const body = toExamBody(examBody);
+  const cats = examCategories(body);
+
+  const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、実技（面接）試験の評価者です。
+以下の面談（ロールプレイ）を、${examBodyLabel(body)}の評価区分に沿って採点してください。受験者（ユーザー）を「CC」、相談者を「CL」と呼びます。
 
 【セッション情報】
-クライアント: ${scenario.clientName}（${scenario.clientRole}）
-シナリオ: ${scenario.description}
+相談者: ${scenario.clientName}（${scenario.clientRole}）
+事例: ${scenario.description}
 ${prevSection}
 【会話内容】
 ${conversation}
 
-【評価基準】
-1. 傾聴力: クライアントの言葉をしっかり聞き、理解を示せているか
-2. 質問力: オープンクエスチョンや深掘り質問を効果的に使えているか
-3. 共感力: クライアントの感情に寄り添い、安心感を与えられているか
-4. 目標設定支援: クライアントが自分の目標を明確にする手助けができているか
-5. アクション促進: 具体的な行動につながる対話ができているか
+【評価区分（${examBodyLabel(body)}の実技・面接に合わせる）】
+${cats.map((c, i) => `${i + 1}. ${c.name}: ${c.rubric}`).join("\n")}
+${body === "council" ? "（キャリ協の評価区分「自己評価」は、口頭試問の答えで別に採点するので、ここでは採点しない）\n" : ""}
+【採点のしかた】
+- 各区分 10点満点。甘くしすぎず、会話の事実に基づいて差をつける。区分ごとの feedback には、会話の発言を「」で引用して、根拠を示す
+- overallScore は、各区分の合計を100点に換算した値（合格の目安は、60点以上）
+- 強み・改善点も、評価区分の言葉で書く
 ${sheetInstructions(scenario)}
 以下のJSON形式のみで返答してください（他のテキストは一切含めないこと）:
 {
-  "overallScore": 75,
-  "summary": "全体的な評価の要約（2〜3文）",
+  "overallScore": 65,
+  "summary": "全体的な評価の要約（2〜3文。合格の目安に届いているかを含める）",
   "scores": [
-    { "category": "傾聴力", "score": 8, "maxScore": 10, "feedback": "具体的なフィードバック" },
-    { "category": "質問力", "score": 7, "maxScore": 10, "feedback": "具体的なフィードバック" },
-    { "category": "共感力", "score": 8, "maxScore": 10, "feedback": "具体的なフィードバック" },
-    { "category": "目標設定支援", "score": 6, "maxScore": 10, "feedback": "具体的なフィードバック" },
-    { "category": "アクション促進", "score": 6, "maxScore": 10, "feedback": "具体的なフィードバック" }
+${cats.map((c) => `    { "category": "${c.name}", "score": 6, "maxScore": 10, "feedback": "具体的なフィードバック" }`).join(",\n")}
   ],
   "strengths": ["強みの具体例1", "強みの具体例2", "強みの具体例3"],
   "improvements": ["改善点の具体例1", "改善点の具体例2"],

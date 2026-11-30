@@ -100,8 +100,8 @@ export interface SessionRecord {
   oral?: OralResult;            // 口頭試問と面接官評価（受けた場合）
 }
 
-/** 口頭試問の項目（振り返りシートの口頭試問と同じ5項目） */
-export type OralKey = "done" | "improve" | "complaint" | "view" | "plan";
+/** 口頭試問の項目。JCDA: done〜plan と career（資格の活用）、キャリ協: concern（一番気になった事）・reason（その理由）・plan */
+export type OralKey = "done" | "improve" | "complaint" | "view" | "plan" | "career" | "concern" | "reason";
 
 /** 口頭試問の、1問ぶんの結果（質問・あなたの答え・面接官の採点と講評） */
 export interface OralItem {

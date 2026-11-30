@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView } from "@/lib/settings";
+import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView, ExamBody, EXAM_BODY_OPTIONS } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { CREDIT_KINDS, type CreditStatus } from "@/lib/creditDefs";
@@ -66,6 +66,7 @@ export default function MyPage() {
   const [hint, setHint] = useState(true);
   const [voice, setVoice] = useState(true);
   const [voiceWait, setVoiceWait] = useState<VoiceWait>("normal");
+  const [examBody, setExamBody] = useState<ExamBody>("council");
   const [plan, setPlan] = useState<HistoryView>("standard");   // basic = Free / standard = Pro
   const [uid, setUid] = useState("");
 
@@ -107,6 +108,7 @@ export default function MyPage() {
     setHint(st.hint);
     setVoice(st.voice);
     setVoiceWait(st.voiceWait);
+    setExamBody(st.examBody);
     setPlan(st.historyView);
     setUid(getUid());
   }, []);
@@ -116,6 +118,7 @@ export default function MyPage() {
   const changeVoice = (v: boolean) => { setVoice(v); saveSettings({ voice: v }); };
   const changePlan = (v: HistoryView) => { setPlan(v); saveSettings({ historyView: v }); };
   const changeVoiceWait = (v: VoiceWait) => { setVoiceWait(v); saveSettings({ voiceWait: v }); };
+  const changeExamBody = (v: ExamBody) => { setExamBody(v); saveSettings({ examBody: v }); };
 
   const items = [
     { icon: "💡", label: "AIヒント表示", desc: "練習中に「ヒント」ボタンを表示し、押すと、次の一手のヒントをAIが出します。", checked: hint, onChange: changeHint },
@@ -205,9 +208,9 @@ export default function MyPage() {
                 <p style={{ margin: "12px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
                   {managed
                     ? loggedIn
-                      ? `ログイン中のアカウントの、プランです（管理者が設定します）。${effectivePlan === "free" ? "Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。" : "Proは、すべての機能が使えます。"}`
-                      : "ログインしていないときは、Freeです。Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。Proを使うには、上の「ログイン」から、ログインしてください。"
-                    : "お試し期間中は、ここで、FreeとProを切り替えられます。Freeは、チュートリアル・クイズ（初級）・練習（田中さん）が使えます。Proは、すべての機能が使えます。"}
+                      ? `ログイン中のアカウントの、プランです（管理者が設定します）。${effectivePlan === "free" ? "Freeは、チュートリアル・練習（田中さん）が使えます。" : "Proは、すべての機能が使えます。"}`
+                      : "ログインしていないときは、Freeです。Freeは、チュートリアル・練習（田中さん）が使えます。Proを使うには、上の「ログイン」から、ログインしてください。"
+                    : "お試し期間中は、ここで、FreeとProを切り替えられます。Freeは、チュートリアル・練習（田中さん）が使えます。Proは、すべての機能が使えます。"}
                 </p>
               </>
             );
@@ -265,6 +268,37 @@ export default function MyPage() {
                 <Toggle checked={item.checked} onChange={item.onChange} label={item.label} />
               </div>
             ))}
+            <div style={{ padding: "15px 0 15px", borderTop: `1px solid ${V.border}` }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <div style={{ width: 40, height: 40, background: V.bg, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>📝</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 600, fontSize: 14, color: V.ink, marginBottom: 2 }}>受験する団体</div>
+                  <div style={{ fontSize: 12, color: V.ink3 }}>面接採点の評価区分と、口頭試問の質問を、選んだ団体の試験に合わせます。</div>
+                </div>
+              </div>
+              <div role="radiogroup" aria-label="受験する団体" style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                {EXAM_BODY_OPTIONS.map((o) => {
+                  const on = examBody === o.value;
+                  return (
+                    <button
+                      key={o.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => changeExamBody(o.value)}
+                      style={{
+                        flex: 1, padding: "10px 4px", borderRadius: 12, cursor: "pointer", fontFamily: V.sans,
+                        border: on ? `1.5px solid ${V.green}` : `1px solid ${V.border}`,
+                        background: on ? "rgba(95,211,160,0.14)" : V.bg,
+                        color: on ? V.ink : V.ink2,
+                      }}
+                    >
+                      <div style={{ fontSize: 13.5, fontWeight: 700 }}>{o.label}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
             <div style={{ padding: "15px 0 2px", borderTop: `1px solid ${V.border}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
                 <div style={{ width: 40, height: 40, background: V.bg, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>🎙</div>

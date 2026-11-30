@@ -645,7 +645,7 @@ export default function HistoryPage() {
         <div style={{ maxWidth: 1000, margin: "0 auto" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "8px 0" }}>
             <h1 className="text-grad" style={{ fontSize: "clamp(30px, 4.4vw, 46px)", fontWeight: 800, margin: 0, letterSpacing: "-0.035em", lineHeight: 1.1 }}>
-              ふりかえり
+              評価結果
             </h1>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               {streak > 0 && (

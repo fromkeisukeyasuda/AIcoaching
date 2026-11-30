@@ -59,7 +59,7 @@ const NAV_ITEMS: { href: string; label: string; shortLabel?: string; Icon: (p: {
   ...(TALK_ENABLED ? [{ href: "/talk", label: "相談", Icon: ChatIcon, exact: false }] : []),
   { href: "/essay",    label: "論述練習",       Icon: EssayIcon,    exact: false },
   { href: "/transcript", label: "逐語録作成",    Icon: TranscriptIcon, exact: false },
-  { href: "/history",  label: "ふりかえり", Icon: ChartIcon,    exact: false },
+  { href: "/history",  label: "評価結果",   Icon: ChartIcon,    exact: false },
   { href: "/mypage",   label: "マイページ", Icon: UserIcon,     exact: false },
 ];
 

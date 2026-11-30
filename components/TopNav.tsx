@@ -43,6 +43,9 @@ function EssayIcon({ active }: { active: boolean }) {
     </svg>
   );
 }
+function TranscriptIcon({ active }: { active: boolean }) {
+  return <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke={active ? C.navy : C.ink3} strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 3h12v18H4V3h4m0 5h2m4 0h3M8 12h2m4 0h3m-9 4h2m4 0h3" /></svg>;
+}
 function UserIcon({ active }: { active: boolean }) {
   return (
     <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke={active ? C.navy : C.ink3} strokeWidth={2}>
@@ -55,6 +58,7 @@ const NAV_ITEMS: { href: string; label: string; shortLabel?: string; Icon: (p: {
   { href: "/session",  label: "練習",       Icon: ChatIcon,     exact: false },
   ...(TALK_ENABLED ? [{ href: "/talk", label: "相談", Icon: ChatIcon, exact: false }] : []),
   { href: "/essay",    label: "論述",       Icon: EssayIcon,    exact: false },
+  { href: "/transcript", label: "逐語録",    Icon: TranscriptIcon, exact: false },
   { href: "/history",  label: "ふりかえり", Icon: ChartIcon,    exact: false },
   { href: "/mypage",   label: "マイページ", Icon: UserIcon,     exact: false },
 ];

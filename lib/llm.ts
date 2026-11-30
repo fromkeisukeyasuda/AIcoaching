@@ -73,7 +73,7 @@ interface GeminiChunk {
   promptFeedback?: { blockReason?: string };
 }
 
-type GeminiOpts = { model: string; role: LlmRole; system?: string; messages: LlmMessage[]; maxTokens: number; json?: boolean; dropThinking?: boolean };
+type GeminiOpts = { model: string; role: LlmRole; system?: string; messages: LlmMessage[]; maxTokens: number; json?: boolean; dropThinking?: boolean; audio?: { mimeType: string; data: string } };
 
 function geminiBody(opts: GeminiOpts) {
   const generationConfig: Record<string, unknown> = {};
@@ -89,7 +89,7 @@ function geminiBody(opts: GeminiOpts) {
   if (opts.json) generationConfig.responseMimeType = "application/json";
   return {
     ...(opts.system ? { systemInstruction: { parts: [{ text: opts.system }] } } : {}),
-    contents: opts.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] })),
+    contents: opts.messages.map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [...(opts.audio ? [{ inline_data: { mime_type: opts.audio.mimeType, data: opts.audio.data } }] : []), { text: m.content }] })),
     generationConfig,
   };
 }
@@ -181,6 +181,15 @@ async function geminiComplete(opts: GeminiOpts): Promise<string> {
     throw new Error(`AI が内容をブロックしました（${chunk.promptFeedback.blockReason}）。`);
   }
   return text;
+}
+
+/** 音声の文字起こし。既存のモデル切り替え処理を共有する。 */
+export async function transcribeAudio(opts: { audio: Buffer; mimeType: string; prompt: string; maxTokens: number }): Promise<string> {
+  if (!process.env.GEMINI_API_KEY?.trim() && !process.env.GOOGLE_API_KEY?.trim()) throw new Error("文字起こしの設定（GEMINI_API_KEY）がありません。");
+  const raw = process.env.AI_TRANSCRIBE_MODEL?.trim() || "gemini:gemini-3.8-flash";
+  const model = raw === "gemini" ? "gemini-3.8-flash" : raw.replace(/^gemini:/, "");
+  if (!/^gemini-[A-Za-z0-9._-]+$/.test(model)) throw new Error("AI_TRANSCRIBE_MODELには、Geminiを指定してください。");
+  return geminiComplete({ model, role: "eval", messages: [{ role: "user", content: opts.prompt }], maxTokens: opts.maxTokens, json: true, audio: { mimeType: opts.mimeType, data: opts.audio.toString("base64") } });
 }
 
 /* ───────── 共通の入口 ───────── */

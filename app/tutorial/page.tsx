@@ -71,7 +71,7 @@ export default function TutorialPage() {
       <Shell index={index}>
         <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面談を、一緒に</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          約15分で、面談の型を知り、佐藤 美咲さんと1回面談して、振り返りまでを体験します。画面の案内に沿って、1つずつ進めてください。
+          約15分で、面談の型を知り、佐藤 美咲さんと1回面談して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
         </p>
         <NumberedList items={["面談の型を知る", "佐藤さんと面談（ミッションつき）", "口頭試問と、結果の確認"]} />
         <Primary onClick={() => go("model")}>はじめる</Primary>
@@ -142,7 +142,7 @@ function ResultStep({ index, onFinish }: { index: number; onFinish: () => void }
       </div>
       {latest && (
         <Link href={`/history?open=${encodeURIComponent(latest.id)}`} onClick={() => { saveTutorial({ step: "done" }); saveSettings({ historyView: "basic" }); }} /* チュートリアルのあとは、Free */ className="mt-4 block rounded-xl bg-white/10 py-3 text-center text-[13.5px] font-semibold text-white/85 hover:bg-white/15">
-          振り返りシートを見る
+          評価結果を見る
         </Link>
       )}
       <Primary onClick={onFinish}>ホームへ</Primary>

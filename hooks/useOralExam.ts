@@ -146,7 +146,7 @@ export function useOralExam(opts: {
     cacheOral(session.startedAt, result);
 
     // 面接官が、総合の評価を、読み上げる。振り返りシートへは、ボタンで進む（読み上げを、途中で切らないため）
-    const body = result.summary || "各質問の講評は、振り返りシートで、ご確認ください。";
+    const body = result.summary || "各質問の講評は、評価結果で、ご確認ください。";
     const message = `面接官評価をお伝えします。総合は、${result.overall}点です。${body}`;
     setResult(result);
     setDialog((d) => [...d, { role: "assistant", content: message }]);

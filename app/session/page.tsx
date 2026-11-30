@@ -735,16 +735,11 @@ export default function SessionPage() {
             <span className="hidden sm:inline"><SoundWave active={tts.speaking && !isStarting} /></span>
           </div>
 
-          {/* 右上: あなた（PCだけ） */}
-          <div className="absolute right-3 top-3 hidden h-[92px] w-[150px] flex-col items-center justify-center rounded-xl border-2 border-black/80 bg-[#2A2830] text-black shadow-lg md:flex">
-            <span className="en text-[28px] font-extrabold leading-none">CC</span>
-            <span className="mt-1 text-[11px] font-bold">{voice.status === "recording" ? "🎙 話しています" : "あなた"}</span>
-          </div>
 
           {/* 会話の吹き出し（スクロールで、前の会話も見られる） */}
           <div
             ref={messagesContainerRef}
-            className="scrollbar-hide absolute inset-x-3 bottom-3 max-h-[46%] overflow-y-auto md:inset-x-auto md:right-3 md:top-[112px] md:max-h-none md:w-[380px]"
+            className="scrollbar-hide absolute inset-x-3 bottom-3 max-h-[46%] overflow-y-auto md:inset-x-auto md:right-3 md:top-3 md:max-h-none md:w-[380px]"
           >
             <div className="flex min-h-full flex-col justify-end space-y-2">
               {shownMessages.length === 0 && !isLoading && !isStarting && (
@@ -768,9 +763,9 @@ export default function SessionPage() {
                     disabled={!oral.ready}
                     className="mt-3 w-full rounded-xl bg-white py-3 text-sm font-bold text-black hover:bg-white/90 disabled:opacity-50"
                   >
-                    {oral.ready ? "振り返りシートを見る" : "振り返りシートを準備中…"}
+                    {oral.ready ? "評価結果を見る" : "評価結果を準備中…"}
                   </button>
-                  <p className="mt-2 text-[11px] text-white/45">問ごとの点数と講評は、振り返りシートに出ます。</p>
+                  <p className="mt-2 text-[11px] text-white/45">問ごとの点数と講評は、評価結果に出ます。</p>
                 </div>
               )}
               {stageResult && (

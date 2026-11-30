@@ -90,7 +90,7 @@ export default function EvaluationPage() {
     <div className="screen-minh flex items-center justify-center">
       <div className="text-center">
         <div className="mx-auto mb-5 h-[52px] w-[52px] animate-spin rounded-full border-[3px] border-white/10 border-t-pink-300" />
-        <p className="text-[15px] font-bold text-white">振り返りを作成中…</p>
+        <p className="text-[15px] font-bold text-white">評価結果を作成中…</p>
         <p className="mt-1.5 text-xs text-white/50">AIが評価をまとめています（1分ほどかかります）</p>
       </div>
     </div>

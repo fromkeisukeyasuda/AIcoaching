@@ -369,10 +369,10 @@ function ReflectionSheetView({
         body: JSON.stringify({ messages: record.session.messages, scenario: sc }),
       });
       const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error ?? "シートを作成できませんでした");
+      if (!res.ok || data.error) throw new Error(data.error ?? "評価結果を作成できませんでした");
       onUpdate({ evaluation: { ...ev, sheet: data } });
     } catch (e) {
-      setGenError(e instanceof Error ? e.message : "シートを作成できませんでした");
+      setGenError(e instanceof Error ? e.message : "評価結果を作成できませんでした");
     } finally {
       setGenerating(false);
     }
@@ -400,7 +400,7 @@ function ReflectionSheetView({
 
       {basic && !record.oral && (
         <p style={{ margin: 0, fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>
-          このセッションは、口頭試問と面接官評価を受けていません。🔒 マイページで Pro に切り替えると、発言ごとの評価や振り返りシートを見られます。
+          このセッションは、口頭試問と面接官評価を受けていません。🔒 マイページで Pro に切り替えると、発言ごとの評価など、詳しい評価結果を見られます。
         </p>
       )}
 
@@ -409,7 +409,7 @@ function ReflectionSheetView({
 
       {basic ? null : !sheet ? (
         <section style={{ ...SHEET_BOX, padding: "22px", textAlign: "center" }}>
-          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>このセッションの振り返りシートは、まだ作成されていません</div>
+          <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>このセッションの詳しい評価結果は、まだ作成されていません</div>
           <p style={{ margin: "0 0 14px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>会話の記録から、面談プロセス・口頭試問の整合性・キークエスチョンを自動でまとめます。</p>
           <button
             onClick={generate}
@@ -417,7 +417,7 @@ function ReflectionSheetView({
             className="btn-primary"
             style={{ border: "none", cursor: generating ? "default" : "pointer", background: V.accent, color: "white", fontWeight: 700, fontSize: 13, padding: "11px 24px", borderRadius: 999, opacity: generating || record.session.messages.length === 0 ? 0.5 : 1, fontFamily: V.sans }}
           >
-            {generating ? "作成中…（1分ほどかかります）" : "シートを作成する"}
+            {generating ? "作成中…（1分ほどかかります）" : "作成する"}
           </button>
           {record.session.messages.length === 0 && <p style={{ margin: "10px 0 0", fontSize: 11.5, color: V.ink3 }}>会話の記録が残っていないため、作成できません。</p>}
           {genError && <p style={{ margin: "10px 0 0", fontSize: 12, color: V.coral }}>{genError}</p>}
@@ -559,7 +559,7 @@ function ReflectionSheetView({
             {/* 左に、削除ボタンと同じ幅の見えない枠を置いて、文を行の中央に揃える */}
             <span aria-hidden style={{ visibility: "hidden", fontSize: 11, border: "1px solid transparent", padding: "7px 14px" }}>削除</span>
             <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 13.5, fontWeight: 700, color: "#D9381E", lineHeight: 1.6 }}>
-              🔒 面談プロセス・発言ごとの評価・振り返りシートは、Pro で確認できます
+              🔒 面談プロセス・発言ごとの評価などの詳しい評価結果は、Pro で確認できます
             </span>
           </>
         ) : (

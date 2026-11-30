@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { SessionRecord } from "@/types";
-import { getChallenge, getOverall, Challenge } from "@/lib/skills";
 import { getTutorial, TutorialStep } from "@/lib/tutorial";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import type { CreditKind, CreditStatus } from "@/lib/creditDefs";
@@ -23,8 +22,6 @@ const CREDIT_LABEL: Record<CreditKind, string> = { interview: "採点", essay: "
 export default function HomePage() {
   const stagger = (n: number) => ({ ["--i" as string]: n } as React.CSSProperties);
 
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
-  const [overall, setOverall] = useState<number | null>(null);
   const [count, setCount] = useState(0);
   const [tutorialStep, setTutorialStep] = useState<TutorialStep | null>(null);
   const [credits, setCredits] = useState<CreditStatus | null>(null);
@@ -34,15 +31,11 @@ export default function HomePage() {
     try {
       const records: SessionRecord[] = JSON.parse(localStorage.getItem("sessionHistory") ?? "[]");
       const list = Array.isArray(records) ? records : [];
-      setChallenge(getChallenge(list));
-      setOverall(getOverall(list));
       setCount(list.length);
       // すでに練習した人（チュートリアルを始めていない）は、チュートリアルを済んだものとして扱う
       const tp = getTutorial().step;
       setTutorialStep(tp === "welcome" && list.length > 0 ? "done" : tp);
-    } catch {
-      setChallenge(getChallenge([]));
-    }
+    } catch { /* 読めなければ、記録なしとして表示する */ }
     setExamBody(getSettings().examBody);
     fetchCredits().then(setCredits).catch(() => {});
   }, []);
@@ -58,32 +51,20 @@ export default function HomePage() {
         <section style={{ padding: "4px 0 8px" }}>
           <h1 className="sr-only">RoleMate ホーム</h1>
 
-          {/* 今日のチャレンジ（チュートリアル中は、チュートリアルへ） */}
-          <div className="reveal" style={{ ...stagger(2), marginTop: 24, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>
-            {inTutorial ? (
-              <>
-                <div>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>はじめての方へ ・ 約15分</div>
-                  <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>面談の型を知って、1回練習する</div>
-                </div>
-                <Link href="/tutorial" className="btn-primary" style={btn}>{tutorialStep === "welcome" ? "はじめる →" : "続きから →"}</Link>
-              </>
-            ) : (
-              <>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>
-                    今日のチャレンジ{overall !== null ? ` ・ 総合 ${overall}点` : ""}
-                  </div>
-                  <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>{challenge?.title ?? "まずは1回、面談してみる"}</div>
-                </div>
-                <Link href="/session" className="btn-primary" style={btn}>はじめる →</Link>
-              </>
-            )}
-          </div>
+          {/* はじめての方へ（チュートリアルが済むまで、出す） */}
+          {inTutorial && (
+            <div className="reveal" style={{ ...stagger(2), marginTop: 24, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>
+              <div>
+                <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>はじめての方へ ・ 約15分</div>
+                <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>面談の型を知って、1回練習する</div>
+              </div>
+              <Link href="/tutorial" className="btn-primary" style={btn}>{tutorialStep === "welcome" ? "はじめる →" : "続きから →"}</Link>
+            </div>
+          )}
         </section>
 
         {/* ═══ メニュー ═══ */}
-        <div style={secHead}>
+        <div style={{ ...secHead, marginTop: inTutorial ? 34 : 14 }}>
           <h2 className="en" style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>Menu</h2>
           <span style={{ fontSize: 12, color: "var(--ink3)" }}>{examBodyLabel(examBody)}の試験に合わせています</span>
         </div>

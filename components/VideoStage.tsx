@@ -92,6 +92,13 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
             loop={clip !== "nod"}
             preload="auto"
             onEnded={() => { if (clip === "nod") setNodding(false); }}
+            // 長さの指定（lib/videoAvatars.ts の seconds）があれば、その秒数で、ループに戻す（うなずきは、終える）
+            onTimeUpdate={(e) => {
+              const limit = clip ? avatar.seconds?.[clip] : undefined;
+              const el = e.currentTarget;
+              if (!limit || el.currentTime < limit) return;
+              if (clip === "nod") { el.pause(); setNodding(false); } else el.currentTime = 0;
+            }}
             className="absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: "50% 20%", opacity: visible ? 1 : 0, transition: `opacity ${FADE_MS}ms ease`, zIndex: i === front ? 1 : 2 }}
           />

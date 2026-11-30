@@ -22,6 +22,9 @@ export interface VideoAvatar {
   ext?: "mp4" | "webm";
   /** ファイル名の頭につける文字（例: "tanaka_" → tanaka_idle.mp4）。なければ idle.mp4 */
   prefix?: string;
+  /** 動画の前半だけを使う秒数（例: { nod: 3 } → うなずきは最初の3秒だけ）。
+      動画生成AIは、長さをプロンプトでは決められず、5秒・10秒などで出てくるため */
+  seconds?: Partial<Record<VideoClip, number>>;
 }
 
 /** キャラクター（tanaka / sato / suzuki / interviewer / HINA など） → 動画 */

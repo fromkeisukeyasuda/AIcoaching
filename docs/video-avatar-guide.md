@@ -58,7 +58,9 @@
 
 面接官:
 
-> Pixar-style 3D animated character, Japanese woman in her 50s, exam interviewer, short dark-grey bob, thin glasses, black jacket, calm and professional expression, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred quiet meeting-room background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man in his early 50s, exam interviewer, short black hair with grey streaks neatly combed, navy suit, white shirt, navy striped tie, calm and professional expression with a slight gentle smile, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred quiet meeting-room background, high quality 3D render, 9:16
+
+（今の面接官の絵 `public/characters/interviewer.webp` と同じ人物です。画像生成AIに、この絵を参考画像として渡すと、似た人物になります）
 
 ### 動画（画像から動画）
 

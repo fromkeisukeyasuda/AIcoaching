@@ -10,16 +10,16 @@ import { usedVoiceNames, voiceCredit, VOICEVOX_SITE } from "@/lib/voiceCredit";
 
 /* ── デザイントークン ── */
 const V = {
-  navy:    "#F5F1FF",
-  green:   "#5FD3A0",
-  coral:   "#FF8A80",
-  coralLt: "rgba(255,138,128,0.14)",
-  bg:      "rgba(255,255,255,0.05)",
-  surface: "rgba(255,255,255,0.045)",
-  ink:     "#FFFFFF",
-  ink2:    "#CFC9E4",
-  ink3:    "#8F8AA8",
-  border:  "rgba(255,255,255,0.07)",
+  navy:    "#1B1A1F",
+  green:   "#13A86B",
+  coral:   "#E5482A",
+  coralLt: "rgba(229,72,42,0.14)",
+  bg:      "rgba(27,26,31,0.05)",
+  surface: "#FFFFFF",
+  ink:     "#1B1A1F",
+  ink2:    "#55525C",
+  ink3:    "#8A8691",
+  border:  "#E4DFD6",
   sans:    '"Plus Jakarta Sans","Noto Sans JP","Hiragino Sans",system-ui,sans-serif',
 } as const;
 
@@ -28,7 +28,7 @@ const card: React.CSSProperties = {
   border: `1px solid ${V.border}`,
   borderRadius: 22,
   padding: "28px 30px",
-  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 24px 40px -28px rgba(8,4,24,0.9)",
+  boxShadow: "none",
   backdropFilter: "blur(14px)",
 };
 
@@ -45,7 +45,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
       onClick={() => onChange(!checked)}
       style={{
         width: 46, height: 26, borderRadius: 13, border: "none", padding: 0,
-        background: checked ? V.green : "rgba(255,255,255,0.18)",
+        background: checked ? V.green : "rgba(27,26,31,0.18)",
         cursor: "pointer", position: "relative", transition: "background 0.2s", flexShrink: 0,
       }}
     >
@@ -155,12 +155,12 @@ export default function MyPage() {
                     placeholder="メールアドレス"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(255,255,255,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                    style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
                   />
                   <button
                     onClick={sendLink}
                     disabled={sending || !email.trim()}
-                    style={{ fontSize: 13, fontWeight: 700, color: "#1d1a2e", background: "rgba(255,255,255,0.92)", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() ? "default" : "pointer", opacity: sending || !email.trim() ? 0.5 : 1, fontFamily: V.sans }}
+                    style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "rgba(27,26,31,0.92)", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() ? "default" : "pointer", opacity: sending || !email.trim() ? 0.5 : 1, fontFamily: V.sans }}
                   >
                     {sending ? "送信中…" : "ログインリンクを送る"}
                   </button>
@@ -172,7 +172,7 @@ export default function MyPage() {
             )}
             {loginMsg && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: loginMsg.ok ? V.green : V.coral, lineHeight: 1.7 }}>{loginMsg.text}</p>}
             {devLink && (
-              <p style={{ margin: "8px 0 0", fontSize: 11.5, color: V.ink3, wordBreak: "break-all" }}>開発用（メール送信が未設定）: <a href={devLink} style={{ color: "#F9A8D4" }}>ログインする</a></p>
+              <p style={{ margin: "8px 0 0", fontSize: 11.5, color: V.ink3, wordBreak: "break-all" }}>開発用（メール送信が未設定）: <a href={devLink} style={{ color: "#D9381E" }}>ログインする</a></p>
             )}
           </section>
         )}
@@ -187,7 +187,7 @@ export default function MyPage() {
             const shown: HistoryView = managed ? (effectivePlan === "pro" ? "standard" : "basic") : plan;
             return (
               <>
-                <div role="radiogroup" aria-label="料金プラン" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "rgba(255,255,255,0.06)", border: `1px solid ${V.border}` }}>
+                <div role="radiogroup" aria-label="料金プラン" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}` }}>
                   {([["basic", "Free"], ["standard", "Pro"]] as const).map(([value, label]) => {
                     const on = shown === value;
                     return (
@@ -198,7 +198,7 @@ export default function MyPage() {
                         aria-checked={on}
                         aria-disabled={managed}
                         onClick={() => { if (!managed) changePlan(value); }}
-                        style={{ border: "none", cursor: managed ? "default" : "pointer", fontFamily: V.sans, fontSize: 12.5, fontWeight: 700, padding: "6px 20px", borderRadius: 999, background: on ? "rgba(255,255,255,0.92)" : "transparent", color: on ? "#1d1a2e" : V.ink2 }}
+                        style={{ border: "none", cursor: managed ? "default" : "pointer", fontFamily: V.sans, fontSize: 12.5, fontWeight: 700, padding: "6px 20px", borderRadius: 999, background: on ? "rgba(27,26,31,0.92)" : "transparent", color: on ? "#FFFFFF" : V.ink2 }}
                       >
                         {value === "standard" && shown === "basic" ? "🔒 " : ""}{label}
                       </button>
@@ -289,7 +289,7 @@ export default function MyPage() {
                       style={{
                         flex: 1, padding: "10px 4px", borderRadius: 12, cursor: "pointer", fontFamily: V.sans,
                         border: on ? `1.5px solid ${V.green}` : `1px solid ${V.border}`,
-                        background: on ? "rgba(95,211,160,0.14)" : V.bg,
+                        background: on ? "rgba(19,168,107,0.14)" : V.bg,
                         color: on ? V.ink : V.ink2,
                       }}
                     >
@@ -320,7 +320,7 @@ export default function MyPage() {
                       style={{
                         flex: 1, padding: "10px 4px", borderRadius: 12, cursor: "pointer", fontFamily: V.sans,
                         border: on ? `1.5px solid ${V.green}` : `1px solid ${V.border}`,
-                        background: on ? "rgba(95,211,160,0.14)" : V.bg,
+                        background: on ? "rgba(19,168,107,0.14)" : V.bg,
                         color: on ? V.ink : V.ink2,
                       }}
                     >
@@ -340,18 +340,18 @@ export default function MyPage() {
           <p style={{ margin: "0 0 10px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>
             感想や不具合を連絡するときに、このIDを添えてもらえると、状況を確認しやすくなります。名前や連絡先とは、結びついていません。
           </p>
-          <span style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 700, color: V.ink, background: "rgba(255,255,255,0.06)", borderRadius: 10, padding: "6px 14px", letterSpacing: "0.08em" }}>{uid || "—"}</span>
+          <span style={{ fontFamily: "monospace", fontSize: 18, fontWeight: 700, color: V.ink, background: "rgba(27,26,31,0.06)", borderRadius: 10, padding: "6px 14px", letterSpacing: "0.08em" }}>{uid || "—"}</span>
         </section>
 
         {/* クレジット */}
         <section className="reveal" style={{ ...card, ["--i" as string]: 2 } as React.CSSProperties}>
           <div style={cardTitle}>クレジット</div>
           <p style={{ margin: "0 0 10px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>
-            音声の合成に、<a href={VOICEVOX_SITE} target="_blank" rel="noopener noreferrer" style={{ color: "#F9A8D4", textDecoration: "none", fontWeight: 600 }}>VOICEVOX</a> を使っています。
+            音声の合成に、<a href={VOICEVOX_SITE} target="_blank" rel="noopener noreferrer" style={{ color: "#D9381E", textDecoration: "none", fontWeight: 600 }}>VOICEVOX</a> を使っています。
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {usedVoiceNames().map((n) => (
-              <span key={n} style={{ fontSize: 12, color: V.ink2, background: "rgba(255,255,255,0.06)", borderRadius: 999, padding: "5px 12px" }}>{voiceCredit(n)}</span>
+              <span key={n} style={{ fontSize: 12, color: V.ink2, background: "rgba(27,26,31,0.06)", borderRadius: 999, padding: "5px 12px" }}>{voiceCredit(n)}</span>
             ))}
           </div>
         </section>

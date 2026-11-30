@@ -8,16 +8,16 @@ import OverallBar from "@/components/OverallBar";
 import SkillRadar from "@/components/SkillRadar";
 
 const T = {
-  navy: "#F5F1FF",
-  green: "#7EE0B5",
-  coral: "#FF8A80",
-  ink: "#FFFFFF",
-  ink2: "#CFC9E4",
-  ink3: "#8F8AA8",
-  pink: "#F9A8D4",
-  border: "rgba(255,255,255,0.07)",
-  accent: "linear-gradient(135deg, #F472B6 0%, #D946EF 100%)",
-  accentShadow: "0 8px 20px -8px rgba(217,70,239,0.6)",
+  navy: "#1B1A1F",
+  green: "#0F8A57",
+  coral: "#E5482A",
+  ink: "#1B1A1F",
+  ink2: "#55525C",
+  ink3: "#8A8691",
+  pink: "#D9381E",
+  border: "#E4DFD6",
+  accent: "#1B1A1F",
+  accentShadow: "0 10px 22px -14px rgba(27,26,31,0.6)",
 };
 
 /** 面談スキルの診断カード。レーダー、強みと伸びしろ、次の一手を出す */
@@ -35,8 +35,8 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
       aria-label="面談スキルの診断"
       className="skill-card"
       style={{
-        background: "rgba(255,255,255,0.045)", border: `1px solid ${T.border}`, borderRadius: 22, padding: "16px 24px 10px", marginBottom: 18,
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 24px 40px -28px rgba(8,4,24,0.9)", backdropFilter: "blur(14px)",
+        background: "rgba(27,26,31,0.045)", border: `1px solid ${T.border}`, borderRadius: 22, padding: "16px 24px 10px", marginBottom: 18,
+        boxShadow: "none", backdropFilter: "blur(14px)",
       }}
     >
       {/* 2列の格子。左: 総合スキルのバー・レーダー、右: 強み・伸びしろ・今日のチャレンジ・スキルの一覧。右の列は、同じ左端・右端にそろえる */}
@@ -44,12 +44,12 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
         <div className="skill-bar" style={{ gridArea: "bar", minWidth: 0 }}><OverallBar overall={overall} /></div>
 
         <div className="skill-sw" style={{ gridArea: "sw", minWidth: 0, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-          <div style={{ borderRadius: 14, padding: "8px 12px", background: "rgba(95,211,160,0.12)" }}>
+          <div style={{ borderRadius: 14, padding: "8px 12px", background: "rgba(19,168,107,0.12)" }}>
             <div style={{ fontSize: 10.5, fontWeight: 700, color: T.green, marginBottom: 2 }}>強み</div>
             <div style={{ fontSize: 14, fontWeight: 800, color: T.ink }}>{strongest.label}<span style={{ marginLeft: 6, fontSize: 12, color: T.ink2, fontWeight: 600 }}>{strongest.value}</span></div>
           </div>
           {advice && (
-            <div style={{ borderRadius: 14, padding: "8px 12px", background: "rgba(255,138,128,0.12)" }}>
+            <div style={{ borderRadius: 14, padding: "8px 12px", background: "rgba(229,72,42,0.12)" }}>
               <div style={{ fontSize: 10.5, fontWeight: 700, color: T.coral, marginBottom: 2 }}>伸びしろ</div>
               <div style={{ fontSize: 14, fontWeight: 800, color: T.ink }}>{advice.label}<span style={{ marginLeft: 6, fontSize: 12, color: T.ink2, fontWeight: 600 }}>{measured.find((m) => m.key === advice.key)?.value}</span></div>
             </div>
@@ -59,14 +59,14 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
         <div style={{ gridArea: "radar", minWidth: 0 }}>
           <SkillRadar axes={axes} />
           <div style={{ display: "flex", justifyContent: "center", gap: 16, marginTop: 2, fontSize: 11, color: T.ink3 }}>
-            <span><span aria-hidden style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: "#F472B6", marginRight: 6, verticalAlign: "middle" }} />今回</span>
-            {hasAverage && <span><span aria-hidden style={{ display: "inline-block", width: 14, borderTop: "2px dashed rgba(255,255,255,0.55)", marginRight: 6, verticalAlign: "middle" }} />これまでの平均</span>}
+            <span><span aria-hidden style={{ display: "inline-block", width: 14, height: 3, borderRadius: 2, background: "#FF5A36", marginRight: 6, verticalAlign: "middle" }} />今回</span>
+            {hasAverage && <span><span aria-hidden style={{ display: "inline-block", width: 14, borderTop: "2px dashed rgba(27,26,31,0.55)", marginRight: 6, verticalAlign: "middle" }} />これまでの平均</span>}
           </div>
         </div>
 
         <div style={{ gridArea: "side", minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>
           {advice && (
-            <div style={{ borderRadius: 16, padding: "10px 16px", background: "rgba(244,114,182,0.12)", border: "1px solid rgba(244,114,182,0.25)" }}>
+            <div style={{ borderRadius: 16, padding: "10px 16px", background: "rgba(255,90,54,0.12)", border: "1px solid rgba(255,90,54,0.25)" }}>
               <div style={{ fontSize: 11, fontWeight: 700, color: T.pink, marginBottom: 2 }}>次回のチャレンジ</div>
               <div style={{ fontSize: 16, fontWeight: 800, color: T.navy, marginBottom: 4 }}>{advice.cta.label}</div>
               <p className="skill-tip" style={{ margin: "0 0 8px", fontSize: 12.5, color: T.ink2, lineHeight: 1.8 }}>{advice.tip}</p>

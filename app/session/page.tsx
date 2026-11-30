@@ -38,7 +38,7 @@ function SoundWave({ active }: { active: boolean }) {
       {heights.map((h, i) => (
         <div
           key={i}
-          className="w-0.5 rounded-full bg-pink-400"
+          className="w-0.5 rounded-full bg-[#FF5A36]"
           style={{
             height: `${h * 24}px`,
             transformOrigin: "center",
@@ -440,14 +440,14 @@ export default function SessionPage() {
                 <button
                   type="button"
                   onClick={() => setLockedNote("create")}
-                  className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white/55"
-                  style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.16)" }}
+                  className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white/70"
+                  style={{ boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.16)" }}
                 >
                   シナリオを作成
-                  <span className="text-[12px] font-bold text-pink-200/90">🔒 Pro</span>
+                  <span className="text-[12px] font-bold text-[#D9381E]/90">🔒 Pro</span>
                 </button>
               ) : (
-                <Link href="/scenario/new" className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white/80" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.16)" }}>
+                <Link href="/scenario/new" className="btn-ghost inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white/80" style={{ boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.16)" }}>
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                   </svg>
@@ -458,7 +458,7 @@ export default function SessionPage() {
           </div>
 
           {lockedNote && (
-            <p className="mt-3 text-[13px] leading-relaxed text-pink-200">
+            <p className="mt-3 text-[13px] leading-relaxed text-[#D9381E]">
               {lockedNote === "create" ? "シナリオの作成は、Pro で利用できます。" : "Free で練習できるのは、田中 誠さんです。佐藤さん・鈴木さんは、Pro で練習できます。"}
             </p>
           )}
@@ -475,38 +475,36 @@ export default function SessionPage() {
                     aria-disabled={locked}
                     className="glass lift group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[28px] text-left"
                   >
-                    <div className="relative aspect-[4/4.2] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1">
+                    {/* 案A: 相談者ごとに、色の帯を背景にする */}
+                    <div className="relative aspect-[4/3.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
                       {portrait ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: "50% 15%" }} />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center text-7xl" style={{ background: "radial-gradient(closest-side, rgba(217,70,239,0.3), transparent 80%)" }}>
+                        <div className="flex h-full w-full items-center justify-center text-7xl">
                           {scenario.icon}
                         </div>
                       )}
-                      <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#14121f] via-[#14121f]/60 to-transparent" />
-                      <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-br from-pink-400 to-fuchsia-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-fuchsia-500/30">
+                      <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-black">
                         {scenario.title}
                       </div>
                       {locked && (
                         <>
-                          <div className="absolute inset-0 bg-[#14121f]/45" />
-                          <div className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-bold text-pink-200 backdrop-blur">
+                          <div className="absolute inset-0 bg-black/55" />
+                          <div className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-black">
                             🔒 Pro
                           </div>
                         </>
                       )}
-                      <div className="absolute inset-x-5 bottom-3">
-                        <p className="text-2xl font-extrabold tracking-tight">{scenario.clientName}</p>
-                        <p className="mt-0.5 text-xs text-white/65">{scenario.clientRole}</p>
-                      </div>
                     </div>
 
                     <div className="flex-shrink-0 p-5 pt-4">
-                      <p className="line-clamp-2 text-[13px] leading-relaxed text-white/60">{scenario.description}</p>
+                      <p className="text-[22px] font-black tracking-tight">{scenario.clientName}</p>
+                      <p className="mt-0.5 text-xs text-white/60">{scenario.clientRole}</p>
+                      <p className="mt-2 line-clamp-2 text-[13px] leading-relaxed text-white/70">{scenario.description}</p>
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {scenario.tags.slice(0, 3).map((tag) => (
-                          <span key={tag} className="rounded-md bg-white/[0.07] px-2 py-1 text-[11px] font-medium text-white/65">{tag}</span>
+                          <span key={tag} className="rounded-md bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-white/70">{tag}</span>
                         ))}
                       </div>
                     </div>
@@ -535,10 +533,10 @@ export default function SessionPage() {
      セッション画面 — HeyGen 風 2カラムレイアウト
   ══════════════════════════════ */
   return (
-    <main className="screen-h flex flex-col bg-[#1d1a2e] overflow-hidden">
+    <main className="screen-h flex flex-col bg-[#FFFFFF] overflow-hidden">
 
       {/* ── ヘッダー ── */}
-      <div className="flex-shrink-0 border-b border-white/10 bg-[#1d1a2e] px-5 py-3 flex items-center justify-between shadow-sm">
+      <div className="flex-shrink-0 border-b border-white/10 bg-[#FFFFFF] px-5 py-3 flex items-center justify-between shadow-sm">
 
         {/* 左：クライアント情報 */}
         <div className="flex items-center gap-3 min-w-0">
@@ -561,7 +559,7 @@ export default function SessionPage() {
             title={tts.enabled ? "読み上げをオフ" : "読み上げをオン"}
             className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all ${
               tts.enabled
-                ? "bg-pink-400/15 text-pink-300 border border-pink-300/50"
+                ? "bg-[#FF5A36]/15 text-[#D9381E] border border-[#FF5A36]/50"
                 : "bg-white/10 text-white/45 border border-white/10 hover:text-white"
             }`}
           >
@@ -583,7 +581,7 @@ export default function SessionPage() {
             oral.phase === "oral" && (
               <button
                 onClick={oral.cancel}
-                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 text-white/60 hover:bg-red-400/10 hover:text-red-300 border border-white/10 hover:border-red-300/40 transition-all"
+                className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 text-white/60 hover:bg-red-400/10 hover:text-red-700 border border-white/10 hover:border-red-500/40 transition-all"
               >
                 やめる
               </button>
@@ -592,7 +590,7 @@ export default function SessionPage() {
             <button
               onClick={onEndClick}
               disabled={messages.length === 0 || isStarting || isLoading}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 text-white/60 hover:bg-red-400/10 hover:text-red-300 border border-white/10 hover:border-red-300/40 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 text-white/60 hover:bg-red-400/10 hover:text-red-700 border border-white/10 hover:border-red-500/40 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               終了
             </button>
@@ -602,10 +600,10 @@ export default function SessionPage() {
 
       {/* ── チュートリアルのミッション。あなたが1回話すたびに、次のミッションへ進む ── */}
       {tutorial && !inOral && (
-        <div className="flex-shrink-0 border-b border-pink-300/20 bg-pink-400/10 px-4 py-2.5 md:px-5">
+        <div className="flex-shrink-0 border-b border-[#FF5A36]/20 bg-[#FF5A36]/10 px-4 py-2.5 md:px-5">
           {spoken < MISSIONS.length ? (
             <div className="min-w-0">
-              <p className="tnum text-[10.5px] font-bold text-pink-200">ミッション {spoken + 1} / {MISSIONS.length}</p>
+              <p className="tnum text-[10.5px] font-bold text-[#D9381E]">ミッション {spoken + 1} / {MISSIONS.length}</p>
               <p className="text-[14px] font-extrabold leading-snug text-white">{MISSIONS[spoken].title}</p>
               <p className="hidden text-[12px] leading-snug text-white/70 sm:block">{MISSIONS[spoken].detail}</p>
               <p className="mt-0.5 text-[12px] leading-snug text-pink-100/90">例）{MISSIONS[spoken].example}</p>
@@ -650,7 +648,7 @@ export default function SessionPage() {
         </div>
 
         {/* ═══ 右パネル：チャット ═══ */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-[#14121f]">
+        <div className="flex-1 flex flex-col overflow-hidden bg-[#FFFFFF]">
 
           {/* メッセージ一覧 */}
           <div ref={messagesContainerRef} className="flex-1 overflow-y-auto scrollbar-hide px-5 py-5">
@@ -680,19 +678,19 @@ export default function SessionPage() {
                 </div>
               )}
               {!inOral && (hintParts || hintError) && (
-                <div className="relative rounded-xl border border-amber-300/30 bg-amber-400/10 py-3 pl-4 pr-8 text-[12.5px] leading-[1.35] text-amber-100">
+                <div className="relative rounded-xl border border-amber-500/30 bg-amber-400/10 py-3 pl-4 pr-8 text-[12.5px] leading-[1.35] text-amber-700">
                   <button onClick={() => { setHintParts(null); setHintError(null); }} className="absolute right-2.5 top-2 text-xs text-white/50 hover:text-white" aria-label="ヒントを閉じる">✕</button>
                   {hintParts ? (
                     <ul className="space-y-1">
                       {hintParts.map((p) => (
                         <li key={p.label} className="flex gap-2">
-                          <span className="w-[4.6em] flex-shrink-0 whitespace-nowrap pt-px text-[11px] font-bold leading-[1.45] text-amber-300">{p.label}</span>
+                          <span className="w-[4.6em] flex-shrink-0 whitespace-nowrap pt-px text-[11px] font-bold leading-[1.45] text-amber-700">{p.label}</span>
                           <span className="min-w-0 flex-1">{p.text}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <span className="text-red-300">{hintError}</span>
+                    <span className="text-red-700">{hintError}</span>
                   )}
                 </div>
               )}
@@ -700,7 +698,7 @@ export default function SessionPage() {
           </div>
 
           {/* ── 入力バー ── */}
-          <div className={`flex-shrink-0 border-t border-white/10 bg-[#1d1a2e] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" ? "hidden" : ""}`}>
+          <div className={`flex-shrink-0 border-t border-white/10 bg-[#FFFFFF] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" ? "hidden" : ""}`}>
             <div className="max-w-2xl mx-auto">
               <div className="flex items-end gap-2">
 
@@ -720,8 +718,8 @@ export default function SessionPage() {
                 {/* テキスト入力 */}
                 <div className={`flex flex-1 items-end rounded-xl border transition-colors [-webkit-tap-highlight-color:transparent] ${
                   voice.status === "recording"
-                    ? "bg-red-400/10 border-red-300/40"
-                    : "bg-[#14121f] border-white/10 focus-within:border-pink-300 focus-within:bg-[#241f3a]"
+                    ? "bg-red-400/10 border-red-500/40"
+                    : "bg-[#FFFFFF] border-white/10 focus-within:border-[#FF5A36] focus-within:bg-[#FFFFFF]"
                 }`}>
                   <textarea
                     ref={textareaRef}
@@ -769,7 +767,7 @@ export default function SessionPage() {
                   onClick={voice.status === "recording" && voice.manualMode ? voice.finish : sendMessage}
                   disabled={!input.trim() || locked || (voice.status === "recording" && !voice.manualMode)}
                   className="flex-shrink-0 w-[46px] h-[46px] disabled:bg-white/10 disabled:text-white/30 text-white rounded-xl flex items-center justify-center transition-all shadow-sm"
-                  style={{ background: !input.trim() || locked || (voice.status === "recording" && !voice.manualMode) ? undefined : "linear-gradient(135deg, #F472B6 0%, #D946EF 100%)" }}
+                  style={{ background: !input.trim() || locked || (voice.status === "recording" && !voice.manualMode) ? undefined : "#1B1A1F" }}
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
@@ -778,7 +776,7 @@ export default function SessionPage() {
               </div>
 
               {voice.errorMsg ? (
-                <p className="text-xs text-red-300 mt-2 px-1 leading-relaxed whitespace-pre-line">{voice.errorMsg}</p>
+                <p className="text-xs text-red-700 mt-2 px-1 leading-relaxed whitespace-pre-line">{voice.errorMsg}</p>
               ) : (
                 <p className={`text-xs text-white/45 mt-2 px-1 ${voice.status === "recording" ? "" : "hidden md:block"}`}>
                   {voice.status === "recording"
@@ -796,7 +794,7 @@ export default function SessionPage() {
       {/* ── 面接採点の回数を使い切ったとき ── */}
       {noCredit !== null && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-6" role="dialog" aria-modal="true" aria-labelledby="nocredit-title">
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1d1a2e] p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#FFFFFF] p-6 shadow-2xl">
             <p id="nocredit-title" className="text-base font-bold text-white">{noCredit.once ? "Freeの面接採点は、使い切りました" : "今月の面接採点は、使い切りました"}</p>
             <p className="mt-2 text-xs leading-relaxed text-white/60">
               {noCredit.once
@@ -815,7 +813,7 @@ export default function SessionPage() {
       {/* ── 口頭試問を受けるかの確認 ── */}
       {oral.phase === "confirm" && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-6" role="dialog" aria-modal="true" aria-labelledby="oral-title">
-          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#1d1a2e] p-6 shadow-2xl">
+          <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#FFFFFF] p-6 shadow-2xl">
             <p id="oral-title" className="text-base font-bold text-white">口頭試問と面接官評価をもらいますか？</p>
             <p className="mt-2 text-xs leading-relaxed text-white/55">
               「はい」を選ぶと、面接官が、{oral.total}つの質問をします（{examBodyLabel(getSettings().examBody)}の口頭試問）。答えたあとに、面接官からの評価が届きます。

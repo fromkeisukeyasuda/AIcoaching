@@ -144,8 +144,8 @@ export default function TranscriptPage() {
       {retry && <p className="mt-2 text-xs leading-6 text-white/60">この画面での再試行は、同じ作成IDを使います。追加の回数は、使いません。完了するまで、画面を閉じずにお待ちください。</p>}
     </section>
     <p className="mt-4 text-xs leading-6 text-white/55">音声は、文字起こしのためだけに、AI（Google Gemini）に送ります。サーバーには、音声も、逐語録も、保存しません。逐語録は、このブラウザだけに保存します。録音は、相談者の同意を得たものだけを使ってください。</p>
-    <p role="status" aria-live="polite" className="mt-4 text-sm leading-7 text-pink-200">{progress}</p>
-    {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-200">{error}</p>}
+    <p role="status" aria-live="polite" className="mt-4 text-sm leading-7 text-[#D9381E]">{progress}</p>
+    {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-700">{error}</p>}
     <p role="status" className="mt-3 text-xs leading-6 text-white/60">{saveMessage}</p>
     {job && <section className="mt-7" aria-label="逐語録の編集">
       <h2 className="break-words text-lg font-bold">{job.fileName}</h2>
@@ -154,8 +154,8 @@ export default function TranscriptPage() {
       <ol className="glass mt-4 divide-y divide-white/10 overflow-hidden rounded-2xl">{job.lines.map((line, i) => <li id={`line-${line.no}`} key={line.no} className="scroll-mt-20 px-3 py-4 sm:px-5">
         <div className="grid grid-cols-[1.5rem_2.75rem_minmax(0,1fr)] items-start gap-2 sm:gap-3">
           <span className="pt-3 text-right text-xs tabular-nums text-white/50">{line.no}</span>
-          <button disabled={busy || !!job.result} aria-label={`${line.no}行の${line.speaker}を、入れ替える`} onClick={() => changeLines(job.lines.map((l, index) => index === i ? { ...l, speaker: l.speaker === "CL" ? "CC" : "CL" } : l))} className={`min-h-11 rounded px-1 text-center text-xs font-bold disabled:opacity-60 ${line.speaker === "CL" ? "bg-pink-400/15 text-pink-200" : "bg-emerald-300/10 text-emerald-200"}`}>{line.speaker}</button>
-          {job.result ? <p className="whitespace-pre-wrap break-words pt-2 text-sm leading-7 text-white/90">{line.text}</p> : <textarea aria-label={`${line.no}行の発言`} rows={Math.min(6, Math.max(2, Math.ceil(line.text.length / 40)))} disabled={busy} value={line.text} onChange={(e) => changeLines(job.lines.map((l, index) => index === i ? { ...l, text: e.target.value } : l))} className="w-full min-w-0 resize-y rounded-xl border border-white/20 bg-black/20 p-2 text-base leading-7 text-white outline-none focus:border-pink-300" />}
+          <button disabled={busy || !!job.result} aria-label={`${line.no}行の${line.speaker}を、入れ替える`} onClick={() => changeLines(job.lines.map((l, index) => index === i ? { ...l, speaker: l.speaker === "CL" ? "CC" : "CL" } : l))} className={`min-h-11 rounded px-1 text-center text-xs font-bold disabled:opacity-60 ${line.speaker === "CL" ? "bg-[#FF5A36]/15 text-[#D9381E]" : "bg-emerald-300/10 text-emerald-700"}`}>{line.speaker}</button>
+          {job.result ? <p className="whitespace-pre-wrap break-words pt-2 text-sm leading-7 text-white/90">{line.text}</p> : <textarea aria-label={`${line.no}行の発言`} rows={Math.min(6, Math.max(2, Math.ceil(line.text.length / 40)))} disabled={busy} value={line.text} onChange={(e) => changeLines(job.lines.map((l, index) => index === i ? { ...l, text: e.target.value } : l))} className="w-full min-w-0 resize-y rounded-xl border border-white/20 bg-black/20 p-2 text-base leading-7 text-white outline-none focus:border-[#FF5A36]" />}
         </div>
         {!job.result && <div className="mt-2 text-right"><button disabled={busy} aria-label={`${line.no}行を、削除する`} onClick={() => changeLines(job.lines.filter((_, index) => index !== i))} className="min-h-11 rounded-xl px-4 text-xs text-white/65 transition hover:bg-white/10">行を、削除する</button></div>}
       </li>)}</ol>
@@ -164,7 +164,7 @@ export default function TranscriptPage() {
       <TranscriptResultView job={job} />
     </section>}
     <section className="mt-10"><h2 className="text-xl font-bold">これまでの逐語録</h2><p className="mt-2 text-xs leading-6 text-white/55">このブラウザに、最新20件を保存します。ブラウザのデータを消すと、記録も消えます。</p>
-      {!history.length ? <p className="mt-4 text-sm text-white/65">作成した逐語録が、ここに並びます。</p> : <ul className="mt-4 space-y-3">{history.map((record) => <li key={record.id}><button disabled={busy} onClick={() => open(record)} className="glass flex w-full items-center justify-between gap-3 rounded-xl p-4 text-left transition hover:bg-white/10"><span className="min-w-0"><span className="block text-xs text-white/55">{new Date(record.createdAt).toLocaleString("ja-JP")}</span><span className="mt-1 block break-words text-sm font-bold">{record.fileName}</span><span className="text-xs text-white/60">{record.lines.length}行</span></span><span className="shrink-0 font-bold text-pink-200">{record.result ? `${record.result.overallScore} / 100点` : "未評価"}</span></button></li>)}</ul>}
+      {!history.length ? <p className="mt-4 text-sm text-white/65">作成した逐語録が、ここに並びます。</p> : <ul className="mt-4 space-y-3">{history.map((record) => <li key={record.id}><button disabled={busy} onClick={() => open(record)} className="glass flex w-full items-center justify-between gap-3 rounded-xl p-4 text-left transition hover:bg-white/10"><span className="min-w-0"><span className="block text-xs text-white/55">{new Date(record.createdAt).toLocaleString("ja-JP")}</span><span className="mt-1 block break-words text-sm font-bold">{record.fileName}</span><span className="text-xs text-white/60">{record.lines.length}行</span></span><span className="shrink-0 font-bold text-[#D9381E]">{record.result ? `${record.result.overallScore} / 100点` : "未評価"}</span></button></li>)}</ul>}
     </section>
     <dialog ref={dialog} aria-labelledby="credit-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#211b30] p-6 text-white backdrop:bg-black/70"><h2 id="credit-title" className="text-lg font-bold">逐語録作成の回数を、使い切りました</h2><p className="mt-4 text-sm leading-7 text-white/80">Freeは、お試しの1回だけです。月が変わっても、回数は戻りません。Proは、ひと月4回です。日本時間の、翌月1日に戻ります。</p><button autoFocus className={`${buttonClass} mt-5 w-full`} onClick={() => dialog.current?.close()}>閉じる</button></dialog>
   </div></main>;

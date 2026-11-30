@@ -11,26 +11,26 @@ import SkillDiagnosis from "@/components/SkillDiagnosis";
    デザイントークン（v3）
 ══════════════════════════════════════════════════════════════════════ */
 const V = {
-  navy:    "#F5F1FF",
-  navyLt:  "rgba(244,114,182,0.14)",
-  green:   "#5FD3A0",
-  greenLt: "rgba(95,211,160,0.14)",
-  greenDk: "#7EE0B5",
-  coral:   "#FF8A80",
-  coralLt: "rgba(255,138,128,0.14)",
-  amber:   "#FBBF24",
-  amberLt: "rgba(251,191,36,0.14)",
-  bg:      "rgba(255,255,255,0.05)",
-  surface: "rgba(255,255,255,0.045)",
-  ink:     "#FFFFFF",
-  ink2:    "#CFC9E4",
-  ink3:    "#8F8AA8",
-  border:  "rgba(255,255,255,0.07)",
-  borderSoft: "rgba(255,255,255,0.06)",
+  navy:    "#1B1A1F",
+  navyLt:  "rgba(255,90,54,0.14)",
+  green:   "#13A86B",
+  greenLt: "rgba(19,168,107,0.14)",
+  greenDk: "#0F8A57",
+  coral:   "#E5482A",
+  coralLt: "rgba(229,72,42,0.14)",
+  amber:   "#C99500",
+  amberLt: "rgba(242,183,5,0.14)",
+  bg:      "rgba(27,26,31,0.05)",
+  surface: "#FFFFFF",
+  ink:     "#1B1A1F",
+  ink2:    "#55525C",
+  ink3:    "#8A8691",
+  border:  "#E4DFD6",
+  borderSoft: "rgba(27,26,31,0.06)",
   sans:  '"Plus Jakarta Sans","Noto Sans JP","Hiragino Sans",system-ui,sans-serif',
   round: '"Plus Jakarta Sans","Noto Sans JP","Hiragino Sans",system-ui,sans-serif',
-  accent:  "linear-gradient(135deg, #F472B6 0%, #D946EF 100%)",
-  accentShadow: "0 8px 20px -8px rgba(217,70,239,0.6)",
+  accent:  "#1B1A1F",
+  accentShadow: "0 10px 22px -14px rgba(27,26,31,0.6)",
 } as const;
 
 /* ── ユーティリティ ── */
@@ -101,8 +101,8 @@ function MiniBar({ score, maxScore }: { score: number; maxScore: number }) {
 ══════════════════════════════════════════════ */
 const SHEET_BOX: React.CSSProperties = {
   borderRadius: 16,
-  background: "rgba(255,255,255,0.04)",
-  boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
+  background: "rgba(27,26,31,0.04)",
+  boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.06)",
 };
 
 function SheetTitle({ badge, title, sub }: { badge: string; title: string; sub?: string }) {
@@ -127,7 +127,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 const LAYER_META = [
   { key: "action" as const, name: "行動層", hint: "やりがい・達成感", color: V.amber },
   { key: "role" as const, name: "役割層", hint: "役割・責任", color: V.coral },
-  { key: "being" as const, name: "存在層", hint: "生きがい・価値観", color: "#F472B6" },
+  { key: "being" as const, name: "存在層", hint: "生きがい・価値観", color: "#FF5A36" },
 ];
 
 function dimmed(v: string) {
@@ -148,7 +148,7 @@ function NumberInput({ value, onChange, placeholder }: { value?: number; onChang
         onChange(n);
       }}
       className="tnum"
-      style={{ width: 84, borderRadius: 12, border: "none", outline: "none", background: "rgba(255,255,255,0.07)", color: V.ink, fontSize: 18, fontWeight: 800, padding: "9px 12px", fontFamily: V.sans }}
+      style={{ width: 84, borderRadius: 12, border: "none", outline: "none", background: "rgba(27,26,31,0.07)", color: V.ink, fontSize: 18, fontWeight: 800, padding: "9px 12px", fontFamily: V.sans }}
     />
   );
 }
@@ -160,7 +160,7 @@ function TextArea({ value, onChange, placeholder, rows = 3 }: { value: string; o
       rows={rows}
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
-      style={{ width: "100%", resize: "vertical", borderRadius: 14, border: "none", outline: "none", background: "rgba(255,255,255,0.07)", color: V.ink, fontSize: 13, lineHeight: 1.8, padding: "11px 14px", fontFamily: V.sans }}
+      style={{ width: "100%", resize: "vertical", borderRadius: 14, border: "none", outline: "none", background: "rgba(27,26,31,0.07)", color: V.ink, fontSize: 13, lineHeight: 1.8, padding: "11px 14px", fontFamily: V.sans }}
     />
   );
 }
@@ -202,7 +202,7 @@ function OralResultView({ oral, basic = false }: { oral: OralResult; basic?: boo
           )}
           {oral.consistency && (
             <div style={{ borderRadius: 12, background: V.navyLt, padding: "9px 12px" }}>
-              <span style={{ fontSize: 11, fontWeight: 700, color: "#F9A8D4", marginRight: 8 }}>整合性</span>
+              <span style={{ fontSize: 11, fontWeight: 700, color: "#D9381E", marginRight: 8 }}>整合性</span>
               <span style={{ fontSize: 12.5, color: V.ink, lineHeight: 1.8 }}>{oral.consistency}</span>
             </div>
           )}
@@ -216,7 +216,7 @@ function OralResultView({ oral, basic = false }: { oral: OralResult; basic?: boo
               <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 14, marginBottom: 8 }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px" }}>
-                    <span style={{ fontSize: 13, fontWeight: 800 }}><span style={{ color: "#F9A8D4", marginRight: 6 }}>{m?.n}</span>{m?.title}</span>
+                    <span style={{ fontSize: 13, fontWeight: 800 }}><span style={{ color: "#D9381E", marginRight: 6 }}>{m?.n}</span>{m?.title}</span>
                     <span style={{ fontSize: 10.5, color: V.ink3 }}>{m?.hint}</span>
                   </div>
                 </div>
@@ -347,7 +347,7 @@ function UtteranceFeedbackView({
               onClick={generate}
               disabled={generating}
               className="btn-ghost"
-              style={{ border: "none", cursor: generating ? "default" : "pointer", background: "transparent", color: "#F9A8D4", fontSize: 11.5, fontWeight: 700, padding: "6px 12px", borderRadius: 999, boxShadow: "inset 0 0 0 1px rgba(244,114,182,0.35)", fontFamily: V.sans, opacity: generating ? 0.5 : 1 }}
+              style={{ border: "none", cursor: generating ? "default" : "pointer", background: "transparent", color: "#D9381E", fontSize: 11.5, fontWeight: 700, padding: "6px 12px", borderRadius: 999, boxShadow: "inset 0 0 0 1px rgba(255,90,54,0.35)", fontFamily: V.sans, opacity: generating ? 0.5 : 1 }}
             >
               {generating ? "評価中…（1分ほどかかります）" : "評価をやり直す"}
             </button>
@@ -463,7 +463,7 @@ function ReflectionSheetView({
               </div>
               {sheet.phases.map((p, i) => (
                 <div key={p.phase} className="sheet-row" style={{ opacity: dimmed(p.change) ? 0.55 : 1 }}>
-                  <div className="sheet-phase"><span className="tnum" style={{ color: "#F9A8D4", marginRight: 6 }}>{i + 1}</span>{p.phase.replace("（役割・行動層）", "").replace("（価値観）", "")}</div>
+                  <div className="sheet-phase"><span className="tnum" style={{ color: "#D9381E", marginRight: 6 }}>{i + 1}</span>{p.phase.replace("（役割・行動層）", "").replace("（価値観）", "")}</div>
                   <div><span className="sheet-lab">クライエントの状態・発言の要点</span>{p.client}</div>
                   <div><span className="sheet-lab">CCの意図的な関わり・発問</span>{p.cc}</div>
                   <div><span className="sheet-lab">変化・内省の深化度</span>{p.change}</div>
@@ -485,7 +485,7 @@ function ReflectionSheetView({
               ].map((o) => (
                 <div key={o.n} style={{ ...SHEET_BOX, padding: "13px 16px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", marginBottom: 6 }}>
-                    <span style={{ fontSize: 13, fontWeight: 800 }}><span style={{ color: "#F9A8D4", marginRight: 6 }}>{o.n}</span>{o.title}</span>
+                    <span style={{ fontSize: 13, fontWeight: 800 }}><span style={{ color: "#D9381E", marginRight: 6 }}>{o.n}</span>{o.title}</span>
                     <span style={{ fontSize: 10.5, color: V.ink3 }}>{o.hint}</span>
                   </div>
                   <p style={{ margin: 0, fontSize: 13, color: V.ink2, lineHeight: 1.85 }}>{o.body || "—"}</p>
@@ -493,7 +493,7 @@ function ReflectionSheetView({
               ))}
               {sheet.consistency && (
                 <div style={{ borderRadius: 14, background: V.navyLt, padding: "11px 14px" }}>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: "#F9A8D4", marginRight: 8 }}>整合性</span>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "#D9381E", marginRight: 8 }}>整合性</span>
                   <span style={{ fontSize: 12.5, color: V.ink, lineHeight: 1.8 }}>{sheet.consistency}</span>
                 </div>
               )}
@@ -511,7 +511,7 @@ function ReflectionSheetView({
                   <div key={i} style={{ ...SHEET_BOX, padding: "13px 16px", position: "relative" }}>
                     <span aria-hidden style={{ position: "absolute", left: 0, top: 14, bottom: 14, width: 3, borderRadius: 3, background: V.accent }} />
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
-                      <span className="tnum" style={{ fontSize: 11, fontWeight: 800, color: "#F9A8D4" }}>問い{i + 1}</span>
+                      <span className="tnum" style={{ fontSize: 11, fontWeight: 800, color: "#D9381E" }}>問い{i + 1}</span>
                       {k.label && <span style={{ fontSize: 11, color: V.ink3 }}>（{k.label}）</span>}
                     </div>
                     <p style={{ margin: 0, fontSize: 14, fontWeight: 700, lineHeight: 1.7 }}>「{k.question}」</p>
@@ -547,7 +547,7 @@ function ReflectionSheetView({
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 6 }}>
               <span style={{ fontSize: 12, fontWeight: 700 }}>次回ケースへ持ち越す実践テーマ</span>
               {sheet?.nextTheme && !notes.nextTheme && (
-                <button onClick={() => setNotes({ nextTheme: sheet.nextTheme })} className="btn-ghost" style={{ border: "none", cursor: "pointer", background: "transparent", color: "#F9A8D4", fontSize: 11.5, fontWeight: 700, padding: "4px 10px", borderRadius: 999, boxShadow: "inset 0 0 0 1px rgba(244,114,182,0.35)", fontFamily: V.sans }}>
+                <button onClick={() => setNotes({ nextTheme: sheet.nextTheme })} className="btn-ghost" style={{ border: "none", cursor: "pointer", background: "transparent", color: "#D9381E", fontSize: 11.5, fontWeight: 700, padding: "4px 10px", borderRadius: 999, boxShadow: "inset 0 0 0 1px rgba(255,90,54,0.35)", fontFamily: V.sans }}>
                   AIの提案を入れる
                 </button>
               )}
@@ -582,7 +582,7 @@ function ReflectionSheetView({
           <>
             {/* 左に、削除ボタンと同じ幅の見えない枠を置いて、文を行の中央に揃える */}
             <span aria-hidden style={{ visibility: "hidden", fontSize: 11, border: "1px solid transparent", padding: "7px 14px" }}>削除</span>
-            <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 13.5, fontWeight: 700, color: "#F9A8D4", lineHeight: 1.6 }}>
+            <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 13.5, fontWeight: 700, color: "#D9381E", lineHeight: 1.6 }}>
               🔒 面談プロセス・発言ごとの評価・振り返りシートは、Pro で確認できます
             </span>
           </>
@@ -658,7 +658,7 @@ export default function HistoryPage() {
     background: V.surface,
     border: `1px solid ${V.border}`,
     borderRadius: 22,
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.06), 0 24px 40px -28px rgba(8,4,24,0.9)", backdropFilter: "blur(14px)",
+    boxShadow: "none", backdropFilter: "blur(14px)",
   };
 
   return (

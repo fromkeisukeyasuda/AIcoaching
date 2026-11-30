@@ -9,6 +9,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        /* ── 案A（明るい地）: 暗い地のときの white / black を、文字色（墨）と地の色（生成り）に入れ替える。
+           text-white は墨の文字、bg-white/10 は薄い墨の面、bg-white text-black は墨のボタンになる ── */
+        white: "rgb(var(--rm-ink) / <alpha-value>)",
+        black: "rgb(var(--rm-paper) / <alpha-value>)",
         /* ── v3 デザインシステム ── */
         "navy":  { DEFAULT: "#1C2B4A", light: "#2D3F61" },
         "sage":  { DEFAULT: "#4DB689", light: "#EBF8F3", dark: "#2E8B63" },
@@ -52,7 +56,9 @@ const config: Config = {
           "Hiragino Maru Gothic ProN",
           "sans-serif",
         ],
+        en: ["Bricolage Grotesque", "Zen Kaku Gothic New", "sans-serif"],
         sans: [
+          "Zen Kaku Gothic New",
           "Noto Sans JP",
           "Hiragino Sans",
           "Yu Gothic",

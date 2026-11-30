@@ -223,9 +223,9 @@ export default function CharacterAvatar({
         {/* Speaking glow rings (% ベース) */}
         {speaking && (
           <>
-            <div className="absolute -inset-3 rounded-[22px] border border-indigo-400/15"
+            <div className="absolute -inset-3 rounded-[22px] border border-blue-600/15"
               style={{ animation: "ping 2s cubic-bezier(0,0,0.2,1) infinite" }} />
-            <div className="absolute -inset-1.5 rounded-[21px] border border-indigo-400/20"
+            <div className="absolute -inset-1.5 rounded-[21px] border border-blue-600/20"
               style={{ animation: "ping 2s cubic-bezier(0,0,0.2,1) 0.5s infinite" }} />
           </>
         )}
@@ -271,7 +271,7 @@ export default function CharacterAvatar({
       {speaking && (
         <>
           <div
-            className="absolute rounded-full border border-indigo-400/15"
+            className="absolute rounded-full border border-blue-600/15"
             style={{
               width: ring1, height: ring1,
               top: "50%", left: "50%",
@@ -280,7 +280,7 @@ export default function CharacterAvatar({
             }}
           />
           <div
-            className="absolute rounded-full border border-indigo-400/20"
+            className="absolute rounded-full border border-blue-600/20"
             style={{
               width: ring2, height: ring2,
               top: "50%", left: "50%",

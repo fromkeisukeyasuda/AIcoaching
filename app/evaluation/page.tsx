@@ -77,7 +77,7 @@ export default function EvaluationPage() {
             <button onClick={() => window.location.reload()} className="btn-primary rounded-full px-7 py-3 text-sm font-bold text-white">
               もう一度評価する
             </button>
-            <Link href="/session" className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-white/70" style={{ boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.14)" }}>
+            <Link href="/session" className="rounded-full px-5 py-2.5 text-[13px] font-semibold text-white/70" style={{ boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.14)" }}>
               練習に戻る
             </Link>
           </div>

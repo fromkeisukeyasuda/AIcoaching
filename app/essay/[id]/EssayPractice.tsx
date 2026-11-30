@@ -105,7 +105,7 @@ export default function EssayPractice({ problem }: { problem: EssayProblem }) {
     <main className="screen-minh px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
       <div className="mx-auto max-w-[860px]">
         <Link href="/essay" className="inline-block py-3 text-sm text-white/65 hover:text-white">← 論述問題の一覧へ</Link>
-        <p className="mt-3 text-xs font-bold text-pink-200">{problem.level}　・　オリジナル練習問題</p>
+        <p className="mt-3 text-xs font-bold text-[#D9381E]">{problem.level}　・　オリジナル練習問題</p>
         <h1 className="text-grad mt-2 text-2xl font-extrabold sm:text-3xl">{problem.title}</h1>
         <section className="glass mt-6 rounded-2xl p-5 sm:p-7">
           <h2 className="font-bold">相談者の概要</h2>
@@ -117,7 +117,7 @@ export default function EssayPractice({ problem }: { problem: EssayProblem }) {
           <ol className="glass mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl">
             {problem.transcript.map((line) => <li key={line.no} className="grid grid-cols-[1.25rem_2rem_minmax(0,1fr)] items-baseline gap-2 px-3 py-4 sm:gap-3 sm:px-5">
               <span className="text-right text-xs tabular-nums text-white/50">{line.no}</span>
-              <span className={`rounded px-1 py-0.5 text-center text-xs font-bold ${line.speaker === "CL" ? "bg-pink-400/15 text-pink-200" : "bg-emerald-300/10 text-emerald-200"}`}>{line.speaker}</span>
+              <span className={`rounded px-1 py-0.5 text-center text-xs font-bold ${line.speaker === "CL" ? "bg-[#FF5A36]/15 text-[#D9381E]" : "bg-emerald-300/10 text-emerald-700"}`}>{line.speaker}</span>
               <p className="break-words text-sm leading-7 text-white/90">{line.text}</p>
             </li>)}
           </ol>
@@ -133,18 +133,18 @@ export default function EssayPractice({ problem }: { problem: EssayProblem }) {
             const value = draft?.answers[q.id] ?? "";
             const count = countChars(value);
             return <section key={q.id} className="glass rounded-2xl p-5 sm:p-7">
-              <h3 className="font-bold">設問{index + 1}　<span className="text-sm text-pink-200">{q.points}点</span></h3>
+              <h3 className="font-bold">設問{index + 1}　<span className="text-sm text-[#D9381E]">{q.points}点</span></h3>
               <label htmlFor={q.id} className="mt-3 block text-sm leading-7">{q.prompt}</label>
-              <textarea id={q.id} rows={5} value={value} disabled={!draft || busy} aria-describedby={`${q.id}-count`} aria-invalid={count > q.maxChars} onChange={(e) => changeAnswer(q.id, e.target.value)} className="mt-3 block w-full resize-y rounded-xl border border-white/20 bg-black/20 p-3 text-base leading-7 text-white outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 disabled:opacity-60" />
-              <p id={`${q.id}-count`} className={`mt-2 text-right text-xs ${count > q.maxChars ? "text-red-300" : "text-white/60"}`}>{count} / {q.maxChars}字{count > q.maxChars ? "　字数を、減らしてください。" : "以内"}</p>
+              <textarea id={q.id} rows={5} value={value} disabled={!draft || busy} aria-describedby={`${q.id}-count`} aria-invalid={count > q.maxChars} onChange={(e) => changeAnswer(q.id, e.target.value)} className="mt-3 block w-full resize-y rounded-xl border border-white/20 bg-black/20 p-3 text-base leading-7 text-white outline-none focus:border-[#FF5A36] focus:ring-1 focus:ring-[#FF5A36] disabled:opacity-60" />
+              <p id={`${q.id}-count`} className={`mt-2 text-right text-xs ${count > q.maxChars ? "text-red-700" : "text-white/60"}`}>{count} / {q.maxChars}字{count > q.maxChars ? "　字数を、減らしてください。" : "以内"}</p>
             </section>;
           })}
           <p className="text-xs leading-6 text-white/60">採点1回で、論述評価を1回使います。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>
-          {draft?.pending && <p className="text-xs leading-6 text-pink-200">前の採点の結果を、再確認できます。同じ答案の再送では、回数を重ねて使いません。答案を変えると、新しい採点になります。</p>}
+          {draft?.pending && <p className="text-xs leading-6 text-[#D9381E]">前の採点の結果を、再確認できます。同じ答案の再送では、回数を重ねて使いません。答案を変えると、新しい採点になります。</p>}
           <button type="submit" disabled={invalid || busy} className={`${buttonClass} w-full`}>{busy ? "採点しています。そのまま、お待ちください。" : draft?.pending ? "同じ答案で、採点を再確認する" : "答案を提出し、採点する"}</button>
         </form>}
         <p role="status" className="mt-4 text-xs leading-6 text-white/60">{saveMessage}</p>
-        {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-200">{error}</p>}
+        {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-700">{error}</p>}
         <dialog ref={dialog} aria-labelledby="credit-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#211b30] p-6 text-white backdrop:bg-black/70">
           <h2 id="credit-title" className="text-lg font-bold">論述評価の回数を、使い切りました</h2>
           <p className="mt-4 text-sm leading-7 text-white/80">Freeは、お試しの1回だけです。月が変わっても、回数は戻りません。Proは、ひと月4回です。日本時間の、翌月1日に戻ります。</p>

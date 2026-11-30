@@ -40,7 +40,7 @@ function SectionHeader({
 }) {
   return (
     <div className="flex items-start gap-4 mb-5">
-      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-fuchsia-500 text-white text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
+      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#FF5A36] to-[#B04BFF] text-white text-sm font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
         {step}
       </div>
       <div>
@@ -64,7 +64,7 @@ function FieldLabel({
     <div className="mb-1.5">
       <label className="text-sm font-medium text-white/90">
         {label}
-        {required && <span className="text-red-300 ml-0.5">*</span>}
+        {required && <span className="text-red-700 ml-0.5">*</span>}
       </label>
       {hint && <p className="text-xs text-white/45 mt-0.5">{hint}</p>}
     </div>
@@ -135,9 +135,9 @@ export default function NewScenarioPage() {
   };
 
   const inputBase =
-    "w-full px-3.5 py-2.5 text-sm rounded-xl border bg-[#1d1a2e] text-white/90 outline-none transition-all placeholder-white/25";
-  const inputNormal = "border-white/10 focus:border-pink-300 focus:ring-2 focus:ring-pink-300/20";
-  const inputError = "border-red-300/40 ring-2 ring-red-300/30";
+    "w-full px-3.5 py-2.5 text-sm rounded-xl border bg-[#FFFFFF] text-white/90 outline-none transition-all placeholder-white/25";
+  const inputNormal = "border-white/10 focus:border-[#FF5A36] focus:ring-2 focus:ring-[#FF5A36]/20";
+  const inputError = "border-red-500/40 ring-2 ring-red-500/30";
 
   const inputClass = (field: keyof FormData) =>
     `${inputBase} ${errors[field] ? inputError : inputNormal}`;
@@ -164,7 +164,7 @@ export default function NewScenarioPage() {
         <div className="space-y-4">
 
           {/* STEP 1: 見た目 */}
-          <div className="bg-[#1d1a2e] rounded-2xl shadow-sm border border-white/5 p-6">
+          <div className="bg-[#FFFFFF] rounded-2xl shadow-sm border border-white/5 p-6">
             <SectionHeader
               step="1"
               title="見た目の設定"
@@ -184,12 +184,12 @@ export default function NewScenarioPage() {
                         aria-checked={selected}
                         onClick={() => setForm((prev) => ({ ...prev, avatar: a.id }))}
                         className={`overflow-hidden rounded-2xl text-left transition-all ${
-                          selected ? "ring-2 ring-pink-300 bg-pink-400/10" : "bg-[#14121f] border border-white/5 hover:bg-white/10"
+                          selected ? "ring-2 ring-[#FF5A36] bg-[#FF5A36]/10" : "bg-[#FFFFFF] border border-white/5 hover:bg-white/10"
                         }`}
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={a.src} alt={a.name} className="aspect-square w-full object-cover" style={{ objectPosition: "50% 20%" }} />
-                        <div className={`px-3 py-2 text-center text-sm font-semibold ${selected ? "text-pink-200" : "text-white/70"}`}>{a.name}</div>
+                        <div className={`px-3 py-2 text-center text-sm font-semibold ${selected ? "text-[#D9381E]" : "text-white/70"}`}>{a.name}</div>
                       </button>
                     );
                   })}
@@ -210,7 +210,7 @@ export default function NewScenarioPage() {
                   className={inputClass("title")}
                 />
                 {errors.title && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -222,7 +222,7 @@ export default function NewScenarioPage() {
           </div>
 
           {/* STEP 2: クライアント情報 */}
-          <div className="bg-[#1d1a2e] rounded-2xl shadow-sm border border-white/5 p-6">
+          <div className="bg-[#FFFFFF] rounded-2xl shadow-sm border border-white/5 p-6">
             <SectionHeader
               step="2"
               title="クライアント情報"
@@ -239,7 +239,7 @@ export default function NewScenarioPage() {
                   className={inputClass("clientName")}
                 />
                 {errors.clientName && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -258,7 +258,7 @@ export default function NewScenarioPage() {
                   className={inputClass("clientRole")}
                 />
                 {errors.clientRole && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -270,7 +270,7 @@ export default function NewScenarioPage() {
           </div>
 
           {/* STEP 3: シナリオの中身 */}
-          <div className="bg-[#1d1a2e] rounded-2xl shadow-sm border border-white/5 p-6">
+          <div className="bg-[#FFFFFF] rounded-2xl shadow-sm border border-white/5 p-6">
             <SectionHeader
               step="3"
               title="シナリオの内容"
@@ -291,7 +291,7 @@ export default function NewScenarioPage() {
                   className={`${inputClass("situation")} resize-none`}
                 />
                 {errors.situation && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -314,7 +314,7 @@ export default function NewScenarioPage() {
                   className={`${inputClass("emotion")} resize-none`}
                 />
                 {errors.emotion && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -326,7 +326,7 @@ export default function NewScenarioPage() {
           </div>
 
           {/* STEP 4: 一覧表示用 */}
-          <div className="bg-[#1d1a2e] rounded-2xl shadow-sm border border-white/5 p-6">
+          <div className="bg-[#FFFFFF] rounded-2xl shadow-sm border border-white/5 p-6">
             <SectionHeader
               step="4"
               title="一覧への表示情報"
@@ -347,7 +347,7 @@ export default function NewScenarioPage() {
                   className={`${inputClass("description")} resize-none`}
                 />
                 {errors.description && (
-                  <p className="text-xs text-red-300 mt-1 flex items-center gap-1">
+                  <p className="text-xs text-red-700 mt-1 flex items-center gap-1">
                     <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -373,7 +373,7 @@ export default function NewScenarioPage() {
                     {form.tags.split(/[,、]/).filter((t) => t.trim()).map((tag, i) => (
                       <span
                         key={i}
-                        className="text-xs text-pink-300 bg-pink-400/10 px-2.5 py-1 rounded-full"
+                        className="text-xs text-[#D9381E] bg-[#FF5A36]/10 px-2.5 py-1 rounded-full"
                       >
                         {tag.trim()}
                       </span>
@@ -390,7 +390,7 @@ export default function NewScenarioPage() {
           <button
             onClick={handleSave}
             disabled={saved}
-            className="flex-1 py-3 bg-gradient-to-br from-pink-400 to-fuchsia-500 hover:opacity-90 disabled:opacity-40 text-white text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
+            className="flex-1 py-3 bg-gradient-to-br from-[#FF5A36] to-[#B04BFF] hover:opacity-90 disabled:opacity-40 text-white text-sm font-medium rounded-xl transition-colors flex items-center justify-center gap-2"
           >
             {saved ? (
               <>
@@ -405,7 +405,7 @@ export default function NewScenarioPage() {
           </button>
           <Link
             href="/session"
-            className="px-5 py-3 bg-[#1d1a2e] text-white/75 text-sm font-medium rounded-xl border border-white/10 hover:bg-white/5 transition-colors"
+            className="px-5 py-3 bg-[#FFFFFF] text-white/75 text-sm font-medium rounded-xl border border-white/10 hover:bg-white/5 transition-colors"
           >
             キャンセル
           </Link>

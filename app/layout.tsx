@@ -16,11 +16,11 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  appleWebApp: { capable: true, title: "RoleMate", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "RoleMate", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14121f",
+  themeColor: "#F7F4EE",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

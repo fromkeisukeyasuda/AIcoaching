@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案A 明るい地と多色の帯</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F4EE; --ink:#1B1A1F; --ink2:#55525C; --ink3:#8A8691; --line:#E4DFD6;
+    --c1:#FF5A36; --c2:#2D6BFF; --c3:#13A86B; --c4:#F2B705; --c5:#B04BFF;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;-webkit-font-smoothing:antialiased}
+  .en{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-0.02em}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-weight:800;font-size:20px}
+  .logo span{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c1);margin-left:3px}
+  .chip{font-size:12px;font-weight:700;border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px}
+  .bands{display:flex;height:10px}
+  .bands i{flex:1}
+  .hero{padding:36px 0 28px}
+  .hero h1{font-size:clamp(52px,14vw,128px);font-weight:800;line-height:.9}
+  .hero p.lead{margin-top:18px;font-size:16px;line-height:1.9;color:var(--ink2);max-width:30em}
+  .today{margin-top:24px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff;border-radius:18px;padding:16px 18px;border:1px solid var(--line)}
+  .today small{font-size:11px;font-weight:700;color:var(--ink3)}
+  .today b{display:block;font-size:19px;margin-top:2px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;border-radius:999px;padding:13px 20px;font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}
+  .sec{display:flex;align-items:baseline;justify-content:space-between;margin:34px 0 14px}
+  .sec h2{font-size:30px;font-weight:800}
+  .sec span{font-size:12px;color:var(--ink3)}
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media(min-width:760px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .card{position:relative;background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);text-decoration:none;color:inherit;display:flex;flex-direction:column}
+  .card .band{height:96px;display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px;color:#fff}
+  .card .band .en{font-size:38px;font-weight:800;line-height:1}
+  .card .band img{height:118px;margin-bottom:-12px;object-fit:contain}
+  .card .body{padding:14px 16px 16px}
+  .card h3{font-size:17px;font-weight:900}
+  .card p{margin-top:4px;font-size:13px;line-height:1.8;color:var(--ink2)}
+  .meta{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .meta em{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--paper);color:var(--ink2)}
+  .meter{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .meter div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+  .meter small{font-size:11px;color:var(--ink3);font-weight:700}
+  .meter b{display:block;font-size:24px}
+  nav{position:sticky;bottom:0;background:rgba(247,244,238,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);margin-top:40px}
+  nav .wrap{display:flex;justify-content:space-around;padding:10px 16px 14px;font-size:11px;font-weight:700;color:var(--ink3)}
+  nav a{color:inherit;text-decoration:none;text-align:center}
+  nav a.on{color:var(--ink)}
+  nav a i{display:block;width:6px;height:6px;border-radius:50%;margin:0 auto 4px;background:currentColor}
+</style>
+</head>
+<body>
+<div class="bands"><i style="background:var(--c1)"></i><i style="background:var(--c4)"></i><i style="background:var(--c3)"></i><i style="background:var(--c2)"></i><i style="background:var(--c5)"></i></div>
+<div class="wrap">
+  <header><div class="logo en">RoleMate<span></span></div><div class="chip">Pro</div></header>
+
+  <section class="hero">
+    <h1 class="en">Practice<br>for the<br>exam.</h1>
+    <p class="lead">キャリアコンサルタント試験の、面接・論述・逐語録を、ひとつのアプリで。練習するほど、自分の伸びが見えます。</p>
+    <div class="today">
+      <div><small>今日のチャレンジ ・ 総合 68点</small><b>気持ちの言葉を拾う</b></div>
+      <a class="btn" href="#">はじめる →</a>
+    </div>
+  </section>
+
+  <div class="sec"><h2 class="en">Menu</h2><span>練習のメニュー</span></div>
+  <div class="grid">
+    <a class="card" href="#"><div class="band" style="background:var(--c1)"><span class="en">Roleplay</span></div>
+      <div class="body"><h3>面接ロープレ</h3><p>AIの相談者と15分の面談。終わったら、口頭試問と採点。</p><div class="meta"><em>キャリ協</em><em>採点 残り3回</em></div></div></a>
+    <a class="card" href="#"><div class="band" style="background:var(--c2)"><span class="en">Essay</span></div>
+      <div class="body"><h3>論述問題</h3><p>逐語記録を読み、設問に文章で答える。AIが採点と添削。</p><div class="meta"><em>3題</em><em>評価 残り4回</em></div></div></a>
+    <a class="card" href="#"><div class="band" style="background:var(--c3)"><span class="en">Transcript</span></div>
+      <div class="body"><h3>逐語録</h3><p>録音した面談を取り込んで、逐語録にし、評価する。</p><div class="meta"><em>30分まで</em><em>作成 残り4回</em></div></div></a>
+    <a class="card" href="#"><div class="band" style="background:var(--c5)"><span class="en">Review</span></div>
+      <div class="body"><h3>ふりかえり</h3><p>スキルの伸びと、次に練習すること。</p><div class="meta"><em>記録 12件</em></div></div></a>
+  </div>
+
+  <div class="sec"><h2 class="en">This month</h2><span>今月の残り回数</span></div>
+  <div class="meter"><div><small>面接採点</small><b class="en">3/4</b></div><div><small>論述評価</small><b class="en">4/4</b></div><div><small>逐語録</small><b class="en">4/4</b></div></div>
+</div>
+<nav><div class="wrap"><a class="on" href="#"><i></i>ホーム</a><a href="#"><i></i>練習</a><a href="#"><i></i>論述</a><a href="#"><i></i>逐語録</a><a href="#"><i></i>ふりかえり</a><a href="#"><i></i>マイページ</a></div></nav>
+</body>
+</html>

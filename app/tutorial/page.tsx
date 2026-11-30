@@ -13,9 +13,9 @@ import { saveSettings } from "@/lib/settings";
    はじめに / 面談の型 / 面談（練習画面で、ミッションつき）/ 結果 */
 
 const LAYERS = [
-  { name: "行動層", hint: "やりがい・達成感", color: "#7EE0B5" },
-  { name: "役割層", hint: "役割・責任", color: "#F9A8D4" },
-  { name: "存在層", hint: "生きがい・価値観", color: "#FBBF24" },
+  { name: "行動層", hint: "やりがい・達成感", color: "#0F8A57" },
+  { name: "役割層", hint: "役割・責任", color: "#D9381E" },
+  { name: "存在層", hint: "生きがい・価値観", color: "#C99500" },
 ];
 
 function Shell({ index, children }: { index: number; children: React.ReactNode }) {
@@ -28,7 +28,7 @@ function Shell({ index, children }: { index: number; children: React.ReactNode }
         </div>
         <div className="mt-2 flex gap-1.5" aria-hidden>
           {TUTORIAL_STEPS.map((s, i) => (
-            <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-gradient-to-r from-pink-400 to-fuchsia-500" : "bg-white/10"}`} />
+            <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-gradient-to-r from-[#FF5A36] to-[#B04BFF]" : "bg-white/10"}`} />
           ))}
         </div>
         <div className="mt-6">{children}</div>

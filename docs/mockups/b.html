@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案B ステップで進む学習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#F3F5F9;--card:#fff;--ink:#14213D;--ink2:#4D5873;--ink3:#8B93A7;--line:#E2E6EE;--accent:#2D6BFF;--accentLt:#E6EEFF;--ok:#13A86B;--warn:#F28C28}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",sans-serif;-webkit-font-smoothing:antialiased}
+  .en{font-family:"Bricolage Grotesque",sans-serif;letter-spacing:-0.02em}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-weight:800;font-size:20px}
+  .hello{font-size:13px;color:var(--ink2)}
+  .top{display:grid;gap:14px}
+  @media(min-width:820px){.top{grid-template-columns:1.2fr 1fr}}
+  .score{background:var(--ink);color:#fff;border-radius:24px;padding:22px;display:flex;gap:18px;align-items:center}
+  .ring{--v:68;width:110px;height:110px;border-radius:50%;background:conic-gradient(#7FB2FF calc(var(--v)*1%),rgba(255,255,255,.12) 0);display:grid;place-items:center;flex-shrink:0}
+  .ring div{width:86px;height:86px;border-radius:50%;background:var(--ink);display:grid;place-items:center;text-align:center}
+  .ring b{font-size:30px;line-height:1}
+  .ring small{font-size:10px;opacity:.7}
+  .score h2{font-size:13px;font-weight:700;opacity:.75}
+  .score p{font-size:20px;font-weight:900;margin-top:4px;line-height:1.5}
+  .score .goal{margin-top:8px;font-size:12px;opacity:.7}
+  .next{background:var(--card);border-radius:24px;padding:18px 20px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+  .next small{font-size:11px;font-weight:700;color:var(--accent)}
+  .next b{font-size:18px}
+  .next p{font-size:13px;color:var(--ink2);line-height:1.8}
+  .btn{display:inline-flex;justify-content:center;background:var(--accent);color:#fff;border-radius:14px;padding:14px;font-weight:700;font-size:15px;text-decoration:none}
+  h2.sec{margin:30px 0 12px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
+  h2.sec .en{font-size:12px;color:var(--ink3);font-weight:600}
+  .steps{display:grid;gap:12px}
+  @media(min-width:820px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
+  @media(min-width:820px){.step{flex-direction:column;align-items:flex-start}}
+  .step .num{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:18px;flex-shrink:0}
+  .step h3{font-size:16px;font-weight:900}
+  .step p{font-size:12.5px;color:var(--ink2);line-height:1.7;margin-top:2px}
+  .bar{height:6px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .people{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+  .person{flex:0 0 150px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit}
+  .person img{width:100%;height:130px;object-fit:cover;object-position:top;background:var(--accentLt)}
+  .person div{padding:10px 12px}
+  .person b{font-size:14px}
+  .person small{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+  .lv{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;margin-top:6px}
+  nav{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);margin-top:36px}
+  nav .wrap{display:flex;justify-content:space-around;padding:10px 16px 14px;font-size:11px;font-weight:700;color:var(--ink3)}
+  nav a{color:inherit;text-decoration:none}
+  nav a.on{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo en">RoleMate</div><div class="hello">キャリ協 ・ 試験まで 41日</div></header>
+
+  <div class="top">
+    <section class="score">
+      <div class="ring" style="--v:68"><div><span><b class="en">68</b><br><small>総合</small></span></div></div>
+      <div><h2>いまの力</h2><p>合格の目安まで、<br>あと12点です</p><div class="goal">弱いところ: 問題把握・見立て</div></div>
+    </section>
+    <section class="next">
+      <small>次の一歩</small>
+      <b>見立てを、言葉にする練習</b>
+      <p>前回は「一番気になった事」の根拠が、相談者の語りと結びついていませんでした。</p>
+      <a class="btn" href="#">面接ロープレをはじめる</a>
+    </section>
+  </div>
+
+  <h2 class="sec">ステップで、合格へ <span class="en">Steps</span></h2>
+  <div class="steps">
+    <a class="step" href="#"><div class="num en" style="background:#E6F7EF;color:var(--ok)">1</div><div><h3>論述問題</h3><p>逐語記録を読み、主訴・見立てを書く</p><div class="bar"><i style="width:66%;background:var(--ok)"></i></div></div></a>
+    <a class="step" href="#"><div class="num en" style="background:var(--accentLt);color:var(--accent)">2</div><div><h3>面接ロープレ</h3><p>AIの相談者と15分。口頭試問と採点つき</p><div class="bar"><i style="width:40%;background:var(--accent)"></i></div></div></a>
+    <a class="step" href="#"><div class="num en" style="background:#FFF1E3;color:var(--warn)">3</div><div><h3>逐語録</h3><p>本物の練習の録音を、逐語録にして評価</p><div class="bar"><i style="width:10%;background:var(--warn)"></i></div></div></a>
+  </div>
+
+  <h2 class="sec">相談者を選ぶ <span class="en">Clients</span></h2>
+  <div class="people">
+    <a class="person" href="#"><img src="/characters/HINA_neutral.webp" alt="相談者"><div><b>佐藤 美咲</b><small>28歳 ・ 会社員</small><span class="lv" style="background:#E6F7EF;color:var(--ok)">やさしい</span></div></a>
+    <a class="person" href="#"><img src="/characters/HARU_neutral.webp" alt="相談者"><div><b>田中 陽太</b><small>22歳 ・ 大学4年</small><span class="lv" style="background:var(--accentLt);color:var(--accent)">ふつう</span></div></a>
+    <a class="person" href="#"><img src="/characters/JO_neutral.webp" alt="相談者"><div><b>山本 譲</b><small>52歳 ・ 管理職</small><span class="lv" style="background:#FFF1E3;color:var(--warn)">むずかしい</span></div></a>
+    <a class="person" href="#"><img src="/characters/MIKA_neutral.webp" alt="相談者"><div><b>中村 美香</b><small>35歳 ・ 復職</small><span class="lv" style="background:var(--accentLt);color:var(--accent)">ふつう</span></div></a>
+  </div>
+</div>
+<nav><div class="wrap"><a class="on" href="#">ホーム</a><a href="#">練習</a><a href="#">論述</a><a href="#">逐語録</a><a href="#">ふりかえり</a><a href="#">マイページ</a></div></nav>
+</body>
+</html>

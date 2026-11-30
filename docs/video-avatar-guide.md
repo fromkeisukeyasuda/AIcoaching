@@ -30,19 +30,33 @@
 | surprised | `tanaka_surprised.mp4` | 驚いて聞いている | なくてもよい |
 
 - ファイル名は「フォルダ名 + `_` + 種類 + `.mp4`」。すべて半角の小文字。
-- 長さは、動画生成AIで出てきたままでかまいません（5秒でも10秒でも）。理由は 3. と 4. を参照。
+- 長さは、動画生成AIで出てきたままでかまいません（5秒でも10秒でも）。理由は 4. と 5. を参照。
 
-## 2. 手順
+## 2. 比率（16:9 にする理由）
+
+- **PC**: 画面の横幅いっぱいに映り、ビデオ通話のように見える（縦長の動画だと、左右が空いてさみしくなる）。
+- **スマホ**: 画面が縦長なので、アプリは、動画の真ん中（横幅の約4割）だけを映す。だから、キャラクターは中央に置く。
+
+```
+┌──────────────── 16:9（1280×720）────────────────┐
+│   背景（ぼかしたオフィス）  │  顔・肩  │  背景（ぼかしたオフィス）   │
+│                          │ ←真ん中3分の1→ │                          │
+└──────────────────────────────────────────────┘
+          スマホで映るのは、この真ん中あたり
+```
+
+## 3. 手順
 
 1. **キャラクターの絵を1枚作る**（画像生成AI。例: ChatGPT、Midjourney、Canva など）
-   - 胸から上、正面、ビデオ通話の画角。縦長（9:16）。
-   - 背景は、ぼかしたオフィス。
+   - **横長（16:9）**。胸から上、正面、ビデオ通話の画角。
+   - キャラクターは**画面の中央**に置き、顔と肩を、横幅の真ん中3分の1に収める。顔は、上から3分の1あたり。
+   - 左右は、ぼかしたオフィスの背景が広がっている（スマホでは、真ん中の約4割だけが映るため。PCでは全体が映る）。
    - 2人目からは、**田中さんの絵（`tanaka.jpg`）を「スタイルの参考画像」として一緒に渡す**と、4人の絵柄・光・背景がそろいます。
 2. **その絵から、動画を作る**（動画生成AIの「画像から動画」。例: Kling、Runway、Google Veo、Hailuo など）
    - 同じ絵を、すべての動画の最初のコマにする（切り替えで、顔や背景がずれない）。
    - ループにする動画（idle・talk・表情）は、「終わりのコマ（end frame）」を指定できるなら、最初と同じ絵を指定する。
    - 長さは、設定の画面で一番短いものを選ぶ（プロンプトでは決められません）。
-3. **書き出し**: mp4（H.264）、720×1280 前後、音声なし。
+3. **書き出し**: mp4（H.264）、**1280×720（横長 16:9）**、音声なし。
    - 1本 **2MB以下**が目安です（スマホで速く読み込むため）。田中さんの動画は1本 約4MB でした。動きますが、スマホの通信では最初の表示が少し遅くなります。
    - 小さくするには: **HandBrake**（無料）で開き、プリセット「Fast 720p30」、「動画」タブの画質（RF）を 26〜28 にして書き出す。2MB前後になります。
 4. **置き場所**:
@@ -64,55 +78,61 @@
    tanaka: { dir: "/characters/video/tanaka", prefix: "tanaka_", clips: ["idle", "talk"] },
    ```
 
-## 3. 生成AIへの指示（そのまま使える例）
+## 4. 生成AIへの指示（そのまま使える例）
 
 ### 絵（画像生成）
 
 田中 誠さん（できあがった絵: 短めの黒髪を軽く流した髪型、黒い四角い眼鏡、やさしい笑顔、紺のスーツ・白いシャツ・紺のネクタイ、夜のオフィスの背景）:
 
-> Pixar-style 3D animated character, Japanese man in his early 30s, team leader, short black hair slightly tousled and swept to the side, black rectangular glasses, gentle friendly closed-mouth smile, navy suit, white shirt, navy tie, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man in his early 30s, team leader, short black hair slightly tousled and swept to the side, black rectangular glasses, gentle friendly closed-mouth smile, navy suit, white shirt, navy tie, chest-up shot facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, wide 16:9 landscape composition, the character centered in the middle third of the frame, head in the upper third, wide blurred background extending on both sides, high quality 3D render
 
 佐藤 美咲さん:
 
-> Pixar-style 3D animated character, Japanese woman, 28 years old, office worker, medium-length brown hair, beige jacket over a light blouse, gentle and slightly worried expression, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese woman, 28 years old, office worker, medium-length brown hair, beige jacket over a light blouse, gentle and slightly worried expression, chest-up shot facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, wide 16:9 landscape composition, the character centered in the middle third of the frame, head in the upper third, wide blurred background extending on both sides, high quality 3D render
 
 鈴木 健一さん:
 
-> Pixar-style 3D animated character, Japanese man, 35 years old, businessperson, short brown hair, grey suit, light-blue shirt without a tie, calm expression, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man, 35 years old, businessperson, short brown hair, grey suit, light-blue shirt without a tie, calm expression, chest-up shot facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, wide 16:9 landscape composition, the character centered in the middle third of the frame, head in the upper third, wide blurred background extending on both sides, high quality 3D render
 
 面接官（今の面接官の絵 `public/characters/interviewer.webp` と同じ人物。この絵も参考画像として渡す）:
 
-> Pixar-style 3D animated character, Japanese man in his early 50s, exam interviewer, short black hair with grey streaks neatly combed, navy suit, white shirt, navy striped tie, calm and professional expression with a slight gentle smile, chest-up portrait facing the camera like a video call, soft warm lighting, blurred quiet meeting-room background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man in his early 50s, exam interviewer, short black hair with grey streaks neatly combed, navy suit, white shirt, navy striped tie, calm and professional expression with a slight gentle smile, chest-up shot facing the camera like a video call, soft warm lighting, blurred quiet meeting-room background, wide 16:9 landscape composition, the character centered in the middle third of the frame, head in the upper third, wide blurred background extending on both sides, high quality 3D render
 
 どの人も、田中さんの絵を参考画像として渡し、`same art style, lighting and background as the reference image` を足すと、絵柄がそろいます。
 
+いまの田中さんの絵は縦長（9:16）です。16:9 で作り直すときは、いまの絵を参考画像として渡し、`same character as the reference image, re-framed as a wide 16:9 shot` を足すと、同じ人物のまま横長にできます。
+
+画像生成AIに「比率」の設定があるときは、**16:9** を選んでください（プロンプトより確実です）。
+
 ### 動画（画像から動画）
+
+**比率は、動画生成AIの設定で 16:9 を選びます**（もとの絵が 16:9 なら、そのままの比率で出てくることが多い）。
 
 **長さは、プロンプトでは決められません。** 動画生成AIは、長さを設定の画面で選びます（Kling は 5秒か10秒、Runway は長さの設定、Google Veo は約8秒で固定など）。「5s」とプロンプトに書いても効きません。設定で、一番短い長さを選んでください。
 
-そのうえで、プロンプトは「動きを、動画の最初のほうで終わらせて、あとは静かに保つ」ように書きます。こうすると、何秒で出てきても、アプリ側で「最初の◯秒だけ使う」と決められます（4. を参照）。
+そのうえで、プロンプトは「動きを、動画の最初のほうで終わらせて、あとは静かに保つ」ように書きます。こうすると、何秒で出てきても、アプリ側で「最初の◯秒だけ使う」と決められます（5. を参照）。
 
 - idle（聞いている。ループ）:
-  `Static camera, locked-off shot. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - talk（話している。ループ）:
-  `Static camera, locked-off shot. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - nod（うなずく。最初の約3秒だけ使う）:
-  `Static camera, locked-off shot. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
 - smile（ほほえんで聞いている。ループ）:
-  `Static camera, locked-off shot. The character listens with a warm, gentle closed-mouth smile, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a warm, gentle closed-mouth smile, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - worried（困った顔で聞いている。ループ）:
-  `Static camera, locked-off shot. The character listens with a slightly worried expression, inner eyebrows raised, mouth closed, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a slightly worried expression, inner eyebrows raised, mouth closed, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - sad（悲しそうに聞いている。ループ）:
-  `Static camera, locked-off shot. The character listens with a quietly sad expression, eyes slightly lowered, mouth closed, slow breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a quietly sad expression, eyes slightly lowered, mouth closed, slow breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - surprised（驚いて聞いている。最初の約3秒だけ使う）:
-  `Static camera, locked-off shot. Within the first second, the character looks mildly surprised, eyebrows up and eyes a little wider, then relaxes back to the starting pose and stays still, only blinking. No camera movement, no zoom, no cuts.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Within the first second, the character looks mildly surprised, eyebrows up and eyes a little wider, then relaxes back to the starting pose and stays still, only blinking. No camera movement, no zoom, no cuts.`
 
 コツ:
 - 「終わりのコマ（end frame / last frame）」を指定できるAIなら、最初の絵を、終わりのコマにも指定する。ループのつなぎ目が、目立たなくなる。
 - 口が動きすぎる・カメラが動くときは、`Static camera, locked-off shot` と `No camera movement` を、プロンプトの最初に置く。
 - ネガティブプロンプトを入れられるAIなら: `camera movement, zoom, pan, cut, text, subtitles, extra people, distorted face, hands`
 
-## 4. 長い動画の、前半だけを使う
+## 5. 長い動画の、前半だけを使う
 
 10秒の動画でも、アプリで「最初の◯秒だけ使う」と決められます。`lib/videoAvatars.ts` に `seconds` を書きます。
 
@@ -127,7 +147,7 @@ tanaka: {
 - nod は、指定の秒数で止めて、「聞いている」に戻ります。
 - そのほかに秒数を書くと、その秒数で最初に戻ってループします。ただし、その位置の絵が最初の絵と違うと、つなぎ目が見えます。idle・talk などのループの動画は、ふつうは秒数を書かずに、動画全体を使ってください（田中さんの idle・talk も、10秒全体を使っています）。
 
-## 5. アプリでの動き
+## 6. アプリでの動き
 
 - ふだんは idle（聞いている）。
 - 相談者が話している間（読み上げ中）は talk。
@@ -136,7 +156,7 @@ tanaka: {
 - 切り替えは、0.25秒で重ねて入れ替えます。
 - 動画がないキャラクターは、これまでの表情ごとの絵で表示します。
 
-## 6. 注意
+## 7. 注意
 
 - 生成AIの利用規約で、作った絵と動画を、商用のアプリで使えるか確かめてください（有料プランで商用可、などの条件があります）。
 - 実在の人物や、既存のキャラクターに似せないでください。

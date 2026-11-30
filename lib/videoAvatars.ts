@@ -1,0 +1,53 @@
+/* 相談者・面接官を、短い動画のループで動かす（参考: ビデオ通話のような、ピクサー風の3Dキャラクター）。
+
+   動画は public/characters/video/{キャラクター}/ に置き、下の VIDEO_AVATARS に、ある動画だけを書く。
+   書いていないキャラクターは、これまでどおり、表情ごとの絵で表示する。
+
+   動画の種類:
+     idle      … 聞いている（待っている）。ループ。必須
+     talk      … 話している。ループ。必須
+     nod       … うなずく（1回）。あなたが話し終えたときに流す。なくてもよい
+     smile / worried / sad / surprised … 表情つきで聞いている。ループ。なくてもよい（なければ idle）
+
+   作り方は docs/video-avatar-guide.md */
+
+export type VideoClip = "idle" | "talk" | "nod" | "smile" | "worried" | "sad" | "surprised";
+
+export interface VideoAvatar {
+  /** 動画の置き場所（public からのパス） */
+  dir: string;
+  /** ある動画（idle と talk は必須） */
+  clips: VideoClip[];
+  /** 拡張子（mp4 を推奨。iPhone でも再生できる） */
+  ext?: "mp4" | "webm";
+}
+
+/** キャラクター（tanaka / sato / suzuki / interviewer / HINA など） → 動画 */
+export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
+  // 例: 動画を置いたら、ここに書く
+  // tanaka: { dir: "/characters/video/tanaka", clips: ["idle", "talk", "nod", "smile", "worried"] },
+};
+
+/** 表情の名前 → 表情つきの動画（なければ idle） */
+const EMOTION_CLIP: Record<string, VideoClip> = {
+  happy: "smile", smile: "smile", warm: "smile", smirk: "smile",
+  worried: "worried", serious: "worried", angry: "worried",
+  sad: "sad",
+  surprised: "surprised",
+};
+
+export function videoAvatarFor(id: string | undefined): VideoAvatar | null {
+  const v = id ? VIDEO_AVATARS[id] : undefined;
+  return v && v.clips.includes("idle") && v.clips.includes("talk") ? v : null;
+}
+
+/** いまの状態で流す動画を決める（話している > うなずき > 表情 > 待つ） */
+export function pickClip(v: VideoAvatar, s: { speaking: boolean; nodding: boolean; emotion?: string }): VideoClip {
+  if (s.speaking) return "talk";
+  if (s.nodding && v.clips.includes("nod")) return "nod";
+  const e = s.emotion ? EMOTION_CLIP[s.emotion] : undefined;
+  if (e && v.clips.includes(e)) return e;
+  return "idle";
+}
+
+export const clipSrc = (v: VideoAvatar, clip: VideoClip) => `${v.dir}/${clip}.${v.ext ?? "mp4"}`;

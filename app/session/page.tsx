@@ -639,6 +639,8 @@ export default function SessionPage() {
                 size="stage"
                 avatarId={inOral ? undefined : selectedScenario.avatar}
                 imageSrc={inOral ? INTERVIEWER_IMAGE : undefined}
+                videoId={inOral ? "interviewer" : undefined}
+                nodKey={userMsgCount}
               />
             </div>
           </div>

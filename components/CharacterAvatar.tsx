@@ -2,6 +2,8 @@
 
 import React from "react";
 import { avatarEmotionMap, isAvatarId } from "@/lib/avatars";
+import { videoAvatarFor } from "@/lib/videoAvatars";
+import VideoStage from "@/components/VideoStage";
 
 interface CharacterAvatarProps {
   clientName: string;
@@ -11,6 +13,8 @@ interface CharacterAvatarProps {
   size?: "md" | "lg" | "xl" | "fill" | "stage"; // md=148px, lg=240px, xl=400px, fill=親要素に合わせる, stage=画面いっぱい（ビデオ通話の形）
   avatarId?: string;  // 作成時に選んだ見た目（lib/avatars.ts の id）。名前による判定より優先する
   imageSrc?: string;  // 表情の差分がない、1枚の画像（面接官など）。いちばん優先する
+  videoId?: string;   // stage のとき: 動画のループで動かすキャラクター（lib/videoAvatars.ts）。動画がなければ、絵
+  nodKey?: number;    // stage の動画: この数字が変わると、1回うなずく
 }
 
 /* ── SVG animation styles — DefaultCharacter のみ使用 ── */
@@ -225,6 +229,8 @@ export default function CharacterAvatar({
   size = "md",
   avatarId,
   imageSrc,
+  videoId,
+  nodKey,
 }: CharacterAvatarProps) {
   const charType = imageSrc
     ? "fixed"
@@ -242,6 +248,18 @@ export default function CharacterAvatar({
 
   /* stage モード: 画面いっぱいに映す。呼吸のようにゆっくり動き、話すときは小さく揺れる */
   if (size === "stage" && isImage) {
+    // 動画があれば、動画のループで動かす（動画そのものが動くので、揺れは付けない）
+    const video = videoAvatarFor(videoId ?? charType);
+    if (video) {
+      return (
+        <div className="relative h-full w-full overflow-hidden">
+          <VideoStage avatar={video} speaking={speaking} emotion={emotion} nodKey={nodKey} alt={clientName} />
+          {loading && (
+            <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-black">考えています…</div>
+          )}
+        </div>
+      );
+    }
     return (
       <div className="relative h-full w-full overflow-hidden" style={{ animation: speaking ? "stageTalk 0.9s ease-in-out infinite" : "stageBreath 5s ease-in-out infinite", transformOrigin: "50% 100%" }}>
         <StageImage charType={charType} emotion={emotion} alt={clientName} fixedSrc={imageSrc} />

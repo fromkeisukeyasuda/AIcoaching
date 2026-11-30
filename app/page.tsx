@@ -55,11 +55,8 @@ export default function HomePage() {
       <div style={{ maxWidth: 1120, margin: "0 auto" }}>
 
         {/* ═══ ヒーロー ═══ */}
-        <section style={{ padding: "28px 0 8px" }}>
+        <section style={{ padding: "4px 0 8px" }}>
           <h1 className="sr-only">RoleMate ホーム</h1>
-          <p className="reveal" style={{ ...stagger(1), margin: 0, maxWidth: "30em", fontSize: 16, lineHeight: 1.9, color: "var(--ink2)" }}>
-            キャリアコンサルタント試験の、面接・論述・逐語録を、ひとつのアプリで。練習するほど、自分の伸びが見えます。
-          </p>
 
           {/* 今日のチャレンジ（チュートリアル中は、チュートリアルへ） */}
           <div className="reveal" style={{ ...stagger(2), marginTop: 24, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>

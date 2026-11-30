@@ -77,7 +77,7 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
   }, [front]);
 
   return (
-    <div className="absolute inset-0" role="img" aria-label={alt}>
+    <div className="absolute inset-0 isolate" role="img" aria-label={alt}>
       {[0, 1].map((i) => {
         const clip = clips[i];
         const visible = i === front || (showBack && i === 1 - front);

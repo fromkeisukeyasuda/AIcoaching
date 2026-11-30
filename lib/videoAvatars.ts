@@ -20,12 +20,14 @@ export interface VideoAvatar {
   clips: VideoClip[];
   /** 拡張子（mp4 を推奨。iPhone でも再生できる） */
   ext?: "mp4" | "webm";
+  /** ファイル名の頭につける文字（例: "tanaka_" → tanaka_idle.mp4）。なければ idle.mp4 */
+  prefix?: string;
 }
 
 /** キャラクター（tanaka / sato / suzuki / interviewer / HINA など） → 動画 */
 export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
-  // 例: 動画を置いたら、ここに書く
-  // tanaka: { dir: "/characters/video/tanaka", clips: ["idle", "talk", "nod", "smile", "worried"] },
+  // 動画を置いたら、ここに書く（あるものだけ）
+  tanaka: { dir: "/characters/video/tanaka", prefix: "tanaka_", clips: ["idle", "talk"] },
 };
 
 /** 表情の名前 → 表情つきの動画（なければ idle） */
@@ -50,4 +52,4 @@ export function pickClip(v: VideoAvatar, s: { speaking: boolean; nodding: boolea
   return "idle";
 }
 
-export const clipSrc = (v: VideoAvatar, clip: VideoClip) => `${v.dir}/${clip}.${v.ext ?? "mp4"}`;
+export const clipSrc = (v: VideoAvatar, clip: VideoClip) => `${v.dir}/${v.prefix ?? ""}${clip}.${v.ext ?? "mp4"}`;

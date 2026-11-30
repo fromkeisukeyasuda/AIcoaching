@@ -360,3 +360,17 @@ body > * { position: relative; z-index: 1; }
 
 /* ホームのメニュー: スマホは1列、広い画面は2列 */
 @media (min-width: 760px) { .home-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 練習画面（ビデオ通話の形）: キャラクターの、呼吸・話すときの揺れ・表情の切り替え */
+@keyframes stageBreath { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.012) translateY(-2px); } }
+@keyframes stageTalk { 0%, 100% { transform: scale(1.006) translateY(0) rotate(0deg); } 30% { transform: scale(1.01) translateY(-3px) rotate(-0.25deg); } 70% { transform: scale(1.008) translateY(-1px) rotate(0.25deg); } }
+@keyframes stageFade { from { opacity: 0; } to { opacity: 1; } }
+/* ぼかしたオフィスのような背景 */
+.rm-stage {
+  background:
+    radial-gradient(40% 50% at 12% 30%, rgba(255, 255, 255, 0.9), transparent 70%),
+    radial-gradient(30% 40% at 88% 22%, rgba(242, 183, 5, 0.18), transparent 70%),
+    radial-gradient(35% 45% at 80% 85%, rgba(45, 107, 255, 0.12), transparent 70%),
+    linear-gradient(180deg, #ECE6DB 0%, #DCD3C4 100%);
+}
+@media (prefers-reduced-motion: reduce) { .rm-stage * { animation: none !important; } }

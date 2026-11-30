@@ -8,7 +8,7 @@ interface CharacterAvatarProps {
   speaking: boolean;
   loading?: boolean;
   emotion?: string;   // idle | neutral | happy | smile | worried | sad | surprised | serious | angry | smirk | warm
-  size?: "md" | "lg" | "xl" | "fill"; // md=148px, lg=240px, xl=400px, fill=親要素に合わせる
+  size?: "md" | "lg" | "xl" | "fill" | "stage"; // md=148px, lg=240px, xl=400px, fill=親要素に合わせる, stage=画面いっぱい（ビデオ通話の形）
   avatarId?: string;  // 作成時に選んだ見た目（lib/avatars.ts の id）。名前による判定より優先する
   imageSrc?: string;  // 表情の差分がない、1枚の画像（面接官など）。いちばん優先する
 }
@@ -86,7 +86,7 @@ function CharacterImage({
   emotion?: string;
   alt: string;
   speaking: boolean;
-  size?: "md" | "lg" | "xl" | "fill";
+  size?: "md" | "lg" | "xl" | "fill" | "stage";
   fixedSrc?: string;
 }) {
   const isFill = size === "fill";
@@ -157,6 +157,30 @@ function CharacterImage({
   );
 }
 
+/* ── stage 用の画像。表情が変わるときは、前の表情に、新しい表情を重ねて、ゆっくり入れ替える ── */
+function StageImage({ charType, emotion = "idle", alt, fixedSrc }: { charType: string; emotion?: string; alt: string; fixedSrc?: string }) {
+  const map = EMOTION_MAPS[charType] ?? (isAvatarId(charType) ? avatarEmotionMap(charType) : {});
+  const target = fixedSrc ?? map[emotion] ?? map["idle"] ?? `/characters/${charType}.webp`;
+  const [layers, setLayers] = React.useState<{ src: string; key: number }[]>([{ src: target, key: 0 }]);
+  React.useEffect(() => {
+    setLayers((ls) => (ls[ls.length - 1]?.src === target ? ls : [...ls.slice(-1), { src: target, key: (ls[ls.length - 1]?.key ?? 0) + 1 }]));
+  }, [target]);
+  return (
+    <>
+      {layers.map((l, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={l.key}
+          src={l.src}
+          alt={i === layers.length - 1 ? alt : ""}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: "50% 12%", animation: i === layers.length - 1 && layers.length > 1 ? "stageFade 0.45s ease both" : undefined }}
+        />
+      ))}
+    </>
+  );
+}
+
 /* ── Default SVG character (名前が不明なシナリオ用) ── */
 function DefaultCharacter({ speaking }: { speaking: boolean }) {
   return (
@@ -215,6 +239,18 @@ export default function CharacterAvatar({
     : "default";
 
   const isImage = charType !== "default";
+
+  /* stage モード: 画面いっぱいに映す。呼吸のようにゆっくり動き、話すときは小さく揺れる */
+  if (size === "stage" && isImage) {
+    return (
+      <div className="relative h-full w-full overflow-hidden" style={{ animation: speaking ? "stageTalk 0.9s ease-in-out infinite" : "stageBreath 5s ease-in-out infinite", transformOrigin: "50% 100%" }}>
+        <StageImage charType={charType} emotion={emotion} alt={clientName} fixedSrc={imageSrc} />
+        {loading && (
+          <div className="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-black">考えています…</div>
+        )}
+      </div>
+    );
+  }
 
   /* fill モード: 親要素全体を使うシンプルなレイアウト */
   if (size === "fill" && isImage) {

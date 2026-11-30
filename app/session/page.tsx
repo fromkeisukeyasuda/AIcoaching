@@ -386,6 +386,16 @@ export default function SessionPage() {
   const oral = useOralExam({ tts, scenario: selectedScenario, messages, startedAt: sessionStartTime, onSkip: endWithoutOral, questionCount: tutorial ? TUTORIAL_ORAL_QUESTIONS : undefined });
   oralRef.current = oral;
   const inOral = oral.phase === "oral" || oral.phase === "finishing" || oral.phase === "result";
+
+  /* 経過時間（面談を始めてから）。1秒ごとに進める */
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!sessionStartTime) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [sessionStartTime]);
+  const elapsedSec = sessionStartTime ? Math.max(0, Math.floor((now - new Date(sessionStartTime).getTime()) / 1000)) : 0;
+  const elapsed = `${String(Math.floor(elapsedSec / 60)).padStart(2, "0")}:${String(elapsedSec % 60).padStart(2, "0")}`;
   const locked = isLoading || isStarting || oral.phase === "finishing" || oral.phase === "result";
   const shownMessages = inOral ? oral.dialog : messages;
 
@@ -614,59 +624,59 @@ export default function SessionPage() {
         </div>
       )}
 
-      {/* ── 2カラム ── */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+      {/* ── ビデオ通話の形: 相談者を大きく映し、会話は右（スマホは下）に吹き出しで重ねる ── */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="rm-stage relative flex-1 min-h-0 overflow-hidden">
 
-        {/* ═══ 左パネル：アバター（ダークネイビー — コーチング集中空間） ═══ */}
-        <div className="w-full h-[24%] min-h-[120px] md:min-h-0 md:h-auto md:w-1/2 flex-shrink-0 flex flex-col bg-[#0f0d1a] overflow-hidden">
-
-          {/* 画像エリア */}
-          <div className="flex-1 min-h-0 p-2 pb-1 md:p-4 md:pb-2">
-            <CharacterAvatar
-              clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName}
-              speaking={tts.speaking && !isStarting}
-              loading={(isStarting || isLoading || oral.phase === "finishing") && !tts.speaking}
-              emotion={isStarting ? "idle" : emotion}
-              size="fill"
-              avatarId={inOral ? undefined : selectedScenario.avatar}
-              imageSrc={inOral ? INTERVIEWER_IMAGE : undefined}
-            />
-          </div>
-
-          {/* 下部バー: 音声波形 + ステータス */}
-          <div className="flex-shrink-0 flex flex-col items-center gap-1 md:gap-1.5 pb-2 md:pb-3 px-4">
-            <div className="hidden md:block"><SoundWave active={tts.speaking && !isStarting} /></div>
-            {tts.voiceBoxAvailable && tts.enabled && voiceName && (
-              <p className="text-[10px] text-white/45">{voiceCredit(voiceName)}</p>
-            )}
-            <div className={`h-4 items-center justify-center ${isStarting ? "flex" : "hidden md:flex"}`}>
-              <p className="text-white/35 text-xs">
-                {isStarting ? "セッションを準備中..." : inOral ? "" : userMsgCount > 0 ? `${userMsgCount}往復` : ""}
-              </p>
+          {/* 相談者（面接官） */}
+          <div className="absolute inset-0 flex justify-center">
+            <div className="h-full w-full max-w-[820px]">
+              <CharacterAvatar
+                clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName}
+                speaking={tts.speaking && !isStarting}
+                loading={(isStarting || isLoading || oral.phase === "finishing") && !tts.speaking}
+                emotion={isStarting ? "idle" : emotion}
+                size="stage"
+                avatarId={inOral ? undefined : selectedScenario.avatar}
+                imageSrc={inOral ? INTERVIEWER_IMAGE : undefined}
+              />
             </div>
           </div>
-        </div>
 
-        {/* ═══ 右パネル：チャット ═══ */}
-        <div className="flex-1 flex flex-col overflow-hidden bg-[#FFFFFF]">
+          {/* 左上: 経過時間と、話しているときの波形 */}
+          <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-bold text-black shadow-sm">
+            <span className="tnum">経過 {elapsed}</span>
+            <span className="hidden sm:inline"><SoundWave active={tts.speaking && !isStarting} /></span>
+          </div>
 
-          {/* メッセージ一覧 */}
-          <div ref={messagesContainerRef} className="flex-1 overflow-y-auto scrollbar-hide px-5 py-5">
-            <div className="max-w-2xl mx-auto space-y-3">
+          {/* 右上: あなた（PCだけ） */}
+          <div className="absolute right-3 top-3 hidden h-[92px] w-[150px] flex-col items-center justify-center rounded-xl border-2 border-black/80 bg-[#2A2830] text-black shadow-lg md:flex">
+            <span className="en text-[28px] font-extrabold leading-none">CC</span>
+            <span className="mt-1 text-[11px] font-bold">{voice.status === "recording" ? "🎙 話しています" : "あなた"}</span>
+          </div>
+
+          {/* 会話の吹き出し（スクロールで、前の会話も見られる） */}
+          <div
+            ref={messagesContainerRef}
+            className="scrollbar-hide absolute inset-x-3 bottom-3 max-h-[46%] overflow-y-auto md:inset-x-auto md:right-3 md:top-[112px] md:max-h-none md:w-[380px]"
+          >
+            <div className="flex min-h-full flex-col justify-end space-y-2">
               {shownMessages.length === 0 && !isLoading && !isStarting && (
-                <p className="text-center text-white/45 text-sm py-16">会話がここに表示されます</p>
+                <p className="rounded-xl bg-[#FFFFFF]/85 px-3 py-2 text-center text-xs text-white/60">会話は、ここに出ます</p>
               )}
               {shownMessages.map((msg, i) => (
                 <ChatMessage key={i} message={msg} clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} />
               ))}
-              {(isLoading || oral.phase === "finishing") && <TypingIndicator clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} />}
+              {(isLoading || oral.phase === "finishing") && (
+                <TypingIndicator clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} />
+              )}
               {oral.phase === "finishing" && (
-                <p className="text-center text-xs text-white/50">面接官が、評価をまとめています。1分ほどかかります…</p>
+                <p className="rounded-xl bg-[#FFFFFF]/90 px-3 py-2 text-center text-xs text-white/60">面接官が、評価をまとめています。1分ほどかかります…</p>
               )}
               {oral.phase === "result" && oral.result && (
-                <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-center">
+                <div className="rounded-2xl bg-[#FFFFFF] p-4 text-center shadow-sm">
                   <p className="text-[11px] font-bold text-white/45">面接官評価（総合）</p>
-                  <p className="mt-1 text-4xl font-extrabold text-white">{oral.result.overall}<span className="ml-1 text-sm font-medium text-white/45">/ 100点</span></p>
+                  <p className="en mt-1 text-4xl font-extrabold text-white">{oral.result.overall}<span className="ml-1 text-sm font-medium text-white/45">/ 100点</span></p>
                   <button
                     onClick={oral.review}
                     disabled={!oral.ready}
@@ -678,7 +688,7 @@ export default function SessionPage() {
                 </div>
               )}
               {!inOral && (hintParts || hintError) && (
-                <div className="relative rounded-xl border border-amber-500/30 bg-amber-400/10 py-3 pl-4 pr-8 text-[12.5px] leading-[1.35] text-amber-700">
+                <div className="relative rounded-xl border border-amber-500/30 bg-[#FFF8E1] py-3 pl-4 pr-8 text-[12.5px] leading-[1.35] text-amber-700 shadow-sm">
                   <button onClick={() => { setHintParts(null); setHintError(null); }} className="absolute right-2.5 top-2 text-xs text-white/50 hover:text-white" aria-label="ヒントを閉じる">✕</button>
                   {hintParts ? (
                     <ul className="space-y-1">
@@ -696,7 +706,10 @@ export default function SessionPage() {
               )}
             </div>
           </div>
+        </div>
 
+        {/* 入力バー */}
+        <div>
           {/* ── 入力バー ── */}
           <div className={`flex-shrink-0 border-t border-white/10 bg-[#FFFFFF] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" ? "hidden" : ""}`}>
             <div className="max-w-2xl mx-auto">

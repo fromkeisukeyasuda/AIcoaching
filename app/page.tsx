@@ -91,9 +91,9 @@ export default function HomePage() {
             return (
               <Link key={m.href} href={m.href} className="reveal lift" style={{ ...stagger(3 + i), display: "flex", flexDirection: "column", borderRadius: 20, overflow: "hidden", background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)", textDecoration: "none", color: "inherit" }}>
                 {/* 色の帯の上に、中身の絵（実際の画面を小さく描いたもの） */}
-                <div style={{ position: "relative", height: 150, background: m.color }}>
-                  <div style={{ position: "absolute", inset: "30px 0 0" }}><MenuArt kind={m.art} /></div>
-                  <span className="en" style={{ position: "absolute", left: 14, top: 8, fontSize: 18, fontWeight: 800, lineHeight: 1, color: "#FFFFFF" }}>{m.en}</span>
+                <div style={{ position: "relative", height: 172, background: m.color }}>
+                  <div style={{ position: "absolute", inset: "48px 0 0" }}><MenuArt kind={m.art} /></div>
+                  <span className="en" style={{ position: "absolute", left: 14, top: 10, fontSize: 32, fontWeight: 800, lineHeight: 1, color: "#FFFFFF" }}>{m.en}</span>
                 </div>
                 <div style={{ padding: "14px 16px 16px" }}>
                   <div style={{ fontSize: 17, fontWeight: 900 }}>{m.title}</div>

@@ -7,14 +7,15 @@ import { getTutorial, TutorialStep } from "@/lib/tutorial";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import type { CreditKind, CreditStatus } from "@/lib/creditDefs";
 import { getSettings, examBodyLabel, ExamBody } from "@/lib/settings";
+import MenuArt from "@/components/MenuArt";
 
 /* ホーム（案A: 明るい地と多色の帯）。大きな英字の見出しと、色の帯のついたメニューのカード */
 
-const MENU: { href: string; en: string; title: string; text: string; color: string; credit?: CreditKind }[] = [
-  { href: "/session", en: "Roleplay", title: "面接練習", text: "AIの相談者と面談。終わったら、口頭試問と採点。", color: "var(--c1)", credit: "interview" },
-  { href: "/essay", en: "Essay", title: "論述練習", text: "逐語記録を読み、設問に文章で答える。AIが採点と添削。", color: "var(--c2)", credit: "essay" },
-  { href: "/transcript", en: "Transcript", title: "逐語録作成", text: "録音した面談を取り込んで、逐語録にし、評価する。", color: "var(--c3)", credit: "transcript" },
-  { href: "/history", en: "Results", title: "評価結果", text: "これまでの点数と、スキルの伸び。次に練習すること。", color: "var(--c5)" },
+const MENU: { href: string; en: string; title: string; text: string; color: string; art: "roleplay" | "essay" | "transcript" | "results"; credit?: CreditKind }[] = [
+  { href: "/session", en: "Roleplay", title: "面接練習", text: "AIの相談者と面談。終わったら、口頭試問と採点。", color: "var(--c1)", art: "roleplay", credit: "interview" },
+  { href: "/essay", en: "Essay", title: "論述練習", text: "逐語記録を読み、設問に文章で答える。AIが採点と添削。", color: "var(--c2)", art: "essay", credit: "essay" },
+  { href: "/transcript", en: "Transcript", title: "逐語録作成", text: "録音した面談を取り込んで、逐語録にし、評価する。", color: "var(--c3)", art: "transcript", credit: "transcript" },
+  { href: "/history", en: "Results", title: "評価結果", text: "これまでの点数と、スキルの伸び。次に練習すること。", color: "var(--c5)", art: "results" },
 ];
 
 const CREDIT_LABEL: Record<CreditKind, string> = { interview: "採点", essay: "評価", transcript: "作成" };
@@ -73,8 +74,10 @@ export default function HomePage() {
             const left = m.credit && credits ? remaining(credits, m.credit) : null;
             return (
               <Link key={m.href} href={m.href} className="reveal lift" style={{ ...stagger(3 + i), display: "flex", flexDirection: "column", borderRadius: 20, overflow: "hidden", background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)", textDecoration: "none", color: "inherit" }}>
-                <div style={{ height: 84, background: m.color, display: "flex", alignItems: "flex-end", padding: "12px 16px" }}>
-                  <span className="en" style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, color: "#FFFFFF" }}>{m.en}</span>
+                {/* 色の帯の上に、中身の絵（実際の画面を小さく描いたもの） */}
+                <div style={{ position: "relative", height: 150, background: m.color }}>
+                  <div style={{ position: "absolute", inset: "30px 0 0" }}><MenuArt kind={m.art} /></div>
+                  <span className="en" style={{ position: "absolute", left: 14, top: 8, fontSize: 18, fontWeight: 800, lineHeight: 1, color: "#FFFFFF" }}>{m.en}</span>
                 </div>
                 <div style={{ padding: "14px 16px 16px" }}>
                   <div style={{ fontSize: 17, fontWeight: 900 }}>{m.title}</div>

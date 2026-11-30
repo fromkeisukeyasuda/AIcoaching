@@ -358,8 +358,12 @@ body > * { position: relative; z-index: 1; }
 .rm-bands i:nth-child(4) { background: var(--c2); }
 .rm-bands i:nth-child(5) { background: var(--c5); }
 
-/* ホームのメニュー: スマホは1列、広い画面は2列 */
-@media (min-width: 760px) { .home-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* ホームのメニュー: 4枚を横に並べる。PCは4列。スマホ・タブレットは、横にスクロール（1枚ずつ止まる） */
+.home-menu { grid-auto-flow: column; grid-auto-columns: 80%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scroll-padding-left: 16px; }
+.home-menu::-webkit-scrollbar { display: none; }
+.home-menu > * { scroll-snap-align: start; }
+@media (min-width: 640px) { .home-menu { grid-auto-columns: 44%; } }
+@media (min-width: 1024px) { .home-menu { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin: 0; padding: 0; } }
 
 /* 練習画面（ビデオ通話の形）: キャラクターの、呼吸・話すときの揺れ・表情の切り替え */
 @keyframes stageBreath { 0%, 100% { transform: scale(1) translateY(0); } 50% { transform: scale(1.012) translateY(-2px); } }

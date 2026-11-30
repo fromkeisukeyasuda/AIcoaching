@@ -20,6 +20,7 @@ import { useOralExam } from "@/hooks/useOralExam";
 import { INTERVIEWER_IMAGE, INTERVIEWER_NAME } from "@/lib/oral";
 import { MISSIONS, TUTORIAL_ORAL_QUESTIONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
+import { STAGES, StageId, isStageId, stageOf } from "@/lib/stages";
 
 /* ── Sound wave bars ── */
 function SoundWave({ active }: { active: boolean }) {
@@ -84,6 +85,12 @@ export default function SessionPage() {
   const [sessionStartTime, setSessionStartTime] = useState<string | null>(null);
   const [customScenarios, setCustomScenarios] = useState<Scenario[]>([]);
   const [emotion, setEmotion] = useState("idle");
+  /* 場面練習: 通し（full）か、面談の一つの場面だけ */
+  const [stage, setStage] = useState<StageId>("full");
+  const stageRef = useRef<StageId>("full");
+  useEffect(() => { stageRef.current = stage; }, [stage]);
+  const [pickFor, setPickFor] = useState<Scenario | null>(null);   // 場面を選ぶ画面を出している相談者
+  const [stageResult, setStageResult] = useState<{ loading?: boolean; error?: string; score?: number; headline?: string; good?: string; improve?: string; example?: string } | null>(null);
   const [hintEnabled, setHintEnabled] = useState(false);
   const [hintParts, setHintParts] = useState<{ label: string; text: string }[] | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -107,7 +114,7 @@ export default function SessionPage() {
     try {
       const raw = sessionStorage.getItem(IN_PROGRESS_KEY);
       if (!raw) return;
-      const saved = JSON.parse(raw) as { scenario: Scenario; messages: Message[]; startedAt: string; savedAt?: number };
+      const saved = JSON.parse(raw) as { scenario: Scenario; messages: Message[]; startedAt: string; savedAt?: number; stage?: string };
       // 30分以上、放置されていたら、途中状態を捨てて、最初から（保存の時刻がない古い保存も、捨てる）
       if (!saved?.savedAt || Date.now() - saved.savedAt > IN_PROGRESS_MAX_IDLE_MS) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       if (!saved?.scenario || !Array.isArray(saved.messages) || saved.messages.length === 0) return;
@@ -117,6 +124,7 @@ export default function SessionPage() {
       setSelectedScenario(saved.scenario);
       setMessages(saved.messages);
       setSessionStartTime(saved.startedAt);
+      if (isStageId(saved.stage)) { setStage(saved.stage); stageRef.current = saved.stage; }
       const prefs = avatarVoicePrefs(saved.scenario.avatar).length > 0
         ? avatarVoicePrefs(saved.scenario.avatar)
         : Object.entries(CHARACTER_VOICE_PREFS).find(([name]) => saved.scenario.clientName.includes(name))?.[1] ?? [];
@@ -130,9 +138,9 @@ export default function SessionPage() {
     if (!selectedScenario || !sessionStartTime || isLoading || isStarting || messages.length === 0) return;
     if (messages[messages.length - 1].content === "") return;
     try {
-      sessionStorage.setItem(IN_PROGRESS_KEY, JSON.stringify({ scenario: selectedScenario, messages, startedAt: sessionStartTime, savedAt: Date.now() }));
+      sessionStorage.setItem(IN_PROGRESS_KEY, JSON.stringify({ scenario: selectedScenario, messages, startedAt: sessionStartTime, savedAt: Date.now(), stage }));
     } catch { /* 保存できなくても、練習は続けられる */ }
-  }, [selectedScenario, sessionStartTime, messages, isLoading, isStarting]);
+  }, [selectedScenario, sessionStartTime, messages, isLoading, isStarting, stage]);
 
   /* 会話が進んだら、前のヒントは消す */
   useEffect(() => {
@@ -178,7 +186,7 @@ export default function SessionPage() {
     const el = messagesContainerRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  }, [messages, isLoading, hintParts, hintError]);
+  }, [messages, isLoading, hintParts, hintError, stageResult]);
 
   /* AIの返答が完了したら感情を検出 */
   useEffect(() => {
@@ -193,7 +201,7 @@ export default function SessionPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: msgHistory, scenario }),
+        body: JSON.stringify({ messages: msgHistory, scenario, stage: stageRef.current }),
       });
       if (!res.body) throw new Error("レスポンスの取得に失敗しました");
 
@@ -298,9 +306,12 @@ export default function SessionPage() {
 
   /* ── Start session ── */
   const startSession = useCallback(
-    async (scenario: Scenario) => {
+    async (scenario: Scenario, stageId: StageId = "full") => {
       if (startedRef.current) return;
       startedRef.current = true;
+      setStage(stageId);
+      stageRef.current = stageId;
+      setPickFor(null);
       tts.unlock(); // タップの中で、スマホの自動再生の制限を解除しておく
       track("session", "practice");
       // 作成時に選んだ見た目があれば、その声を優先する（VoiceBox の確認前でも、確認後に反映される）
@@ -313,7 +324,7 @@ export default function SessionPage() {
       setSelectedScenario(scenario);
       setSessionStartTime(new Date().toISOString());
       try {
-        const opening: Message[] = [{ role: "user", content: "こんにちは。今日はよろしくお願いします。まず、最近どんなことが気になっていますか？" }];
+        const opening: Message[] = [{ role: "user", content: stageOf(stageId).opening }];
         await streamResponse(opening, scenario);
       } catch {
         setMessages([{ role: "assistant", content: "接続エラーが発生しました。ページを再読み込みしてお試しください。" }]);
@@ -396,14 +407,48 @@ export default function SessionPage() {
   }, [sessionStartTime]);
   const elapsedSec = sessionStartTime ? Math.max(0, Math.floor((now - new Date(sessionStartTime).getTime()) / 1000)) : 0;
   const elapsed = `${String(Math.floor(elapsedSec / 60)).padStart(2, "0")}:${String(elapsedSec % 60).padStart(2, "0")}`;
-  const locked = isLoading || isStarting || oral.phase === "finishing" || oral.phase === "result";
+  const locked = isLoading || isStarting || oral.phase === "finishing" || oral.phase === "result" || !!stageResult;
   const shownMessages = inOral ? oral.dialog : messages;
 
   /* 評価に必要な会話があるときだけ、口頭試問を勧める。足りないときは、これまでどおり */
   /* 面接採点の残りがないときの案内（今月の上限の回数）。null なら、出さない */
   const [noCredit, setNoCredit] = useState<{ limit: number; once: boolean } | null>(null);
 
+  /** 場面練習を終えて、その場面だけの講評をもらう（採点の回数は使わない） */
+  const finishStage = async () => {
+    if (!selectedScenario) return;
+    tts.stop();
+    try { sessionStorage.removeItem(IN_PROGRESS_KEY); } catch { /* noop */ }
+    setStageResult({ loading: true });
+    try {
+      const res = await fetch("/api/stage-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario: selectedScenario, messages, stage }),
+      });
+      const d = await res.json();
+      if (!res.ok) throw new Error(d.error || "講評を作れませんでした。");
+      setStageResult(d);
+    } catch (e) {
+      setStageResult({ error: e instanceof Error ? e.message : "講評を作れませんでした。" });
+    }
+  };
+
+  /** 相談者を選ぶ画面に戻る（場面練習のあと） */
+  const backToSelect = () => {
+    tts.stop();
+    try { sessionStorage.removeItem(IN_PROGRESS_KEY); } catch { /* noop */ }
+    startedRef.current = false;
+    setStageResult(null);
+    setMessages([]);
+    setSelectedScenario(null);
+    setSessionStartTime(null);
+    setStage("full");
+    stageRef.current = "full";
+  };
+
   const onEndClick = async () => {
+    if (stage !== "full") { if (userMsgCount >= 3) finishStage(); else backToSelect(); return; } // 最初の自動の一言を除いて、2回以上話したら、講評
     if (tutorial) { if (userMsgCount >= MIN_EVAL_USER_MESSAGES) oral.accept(); return; } // チュートリアルは、確認なしで、口頭試問へ（採点の回数は、数えない）
     if (userMsgCount < MIN_EVAL_USER_MESSAGES) { endWithoutOral(); return; }
     // 面接採点は、クレジットを1回使う。残りがなければ、採点せずに終えるかを、たずねる
@@ -481,7 +526,7 @@ export default function SessionPage() {
               return (
                 <div key={scenario.id} className="reveal group/card relative min-h-0" style={{ ["--i" as string]: idx + 1 }}>
                   <button
-                    onClick={() => (locked ? setLockedNote(scenario.id) : startSession(scenario))}
+                    onClick={() => (locked ? setLockedNote(scenario.id) : setPickFor(scenario))}
                     aria-disabled={locked}
                     className="glass lift group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[28px] text-left"
                   >
@@ -535,6 +580,36 @@ export default function SessionPage() {
             })}
           </div>
         </div>
+
+        {/* ── 場面を選ぶ（相談者を選んだあと）。通しか、面談の一つの場面だけを練習する ── */}
+        {pickFor && (
+          <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-4 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] sm:px-6 md:pb-0" role="dialog" aria-modal="true" aria-labelledby="stage-title" onClick={() => setPickFor(null)}>
+            <div className="max-h-[80dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#FFFFFF] p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+              <p className="text-[11px] font-bold text-white/50">{pickFor.clientName}さん</p>
+              <p id="stage-title" className="mt-0.5 text-[20px] font-black text-white">どの場面を練習しますか？</p>
+              <div className="mt-4 space-y-2">
+                {STAGES.map((st, i) => (
+                  <button
+                    key={st.id}
+                    onClick={() => startSession(pickFor, st.id)}
+                    className="flex w-full items-stretch overflow-hidden rounded-2xl text-left ring-1 ring-white/10 transition hover:ring-white/40"
+                  >
+                    <span className="w-2 flex-shrink-0" style={{ background: ["#1B1A1F", "var(--c1)", "var(--c4)", "var(--c3)", "var(--c2)"][i] }} />
+                    <span className="min-w-0 flex-1 px-4 py-3">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="text-[15px] font-black text-white">{st.label}</span>
+                        <span className="tnum flex-shrink-0 text-[11px] font-bold text-white/50">{st.id === "full" ? "15分 ・ 採点あり" : `${st.minutes}分 ・ 講評のみ`}</span>
+                      </span>
+                      <span className="mt-0.5 block text-[12.5px] leading-relaxed text-white/65">{st.goal}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11.5px] leading-relaxed text-white/50">場面練習は、相談者が、その場面から話し始めます。終わったら、その場面だけを短く講評します（面接採点の回数は使いません）。</p>
+              <button onClick={() => setPickFor(null)} className="mt-3 w-full rounded-xl bg-white/10 py-3 text-sm font-semibold text-white/80 hover:bg-white/15">やめる</button>
+            </div>
+          </div>
+        )}
       </main>
     );
   }
@@ -599,7 +674,7 @@ export default function SessionPage() {
           ) : (
             <button
               onClick={onEndClick}
-              disabled={messages.length === 0 || isStarting || isLoading}
+              disabled={messages.length === 0 || isStarting || isLoading || !!stageResult}
               className="px-3 py-1.5 text-xs font-medium rounded-lg bg-white/10 text-white/60 hover:bg-red-400/10 hover:text-red-700 border border-white/10 hover:border-red-500/40 transition-all disabled:opacity-30 disabled:cursor-not-allowed"
             >
               終了
@@ -607,6 +682,14 @@ export default function SessionPage() {
           )}
         </div>
       </div>
+
+      {/* ── 場面練習: この場面のねらいと、ヒント ── */}
+      {stage !== "full" && !tutorial && !stageResult && (
+        <div className="flex-shrink-0 border-b border-white/10 bg-[#F3EEE6] px-4 py-2 md:px-5">
+          <p className="text-[11px] font-bold text-white/55">場面練習 ・ {stageOf(stage).label}</p>
+          <p className="text-[12.5px] leading-snug text-white/85">{stageOf(stage).tip}</p>
+        </div>
+      )}
 
       {/* ── チュートリアルのミッション。あなたが1回話すたびに、次のミッションへ進む ── */}
       {tutorial && !inOral && (
@@ -647,7 +730,8 @@ export default function SessionPage() {
 
           {/* 左上: 経過時間と、話しているときの波形 */}
           <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-bold text-black shadow-sm">
-            <span className="tnum">経過 {elapsed}</span>
+            {stage !== "full" && <span>{stageOf(stage).label} ・</span>}
+            <span className="tnum">経過 {elapsed}{stage !== "full" ? ` / ${String(stageOf(stage).minutes).padStart(2, "0")}:00` : ""}</span>
             <span className="hidden sm:inline"><SoundWave active={tts.speaking && !isStarting} /></span>
           </div>
 
@@ -689,6 +773,34 @@ export default function SessionPage() {
                   <p className="mt-2 text-[11px] text-white/45">問ごとの点数と講評は、振り返りシートに出ます。</p>
                 </div>
               )}
+              {stageResult && (
+                <div className="rounded-2xl bg-[#FFFFFF] p-4 shadow-sm">
+                  <p className="text-[11px] font-bold text-white/50">場面練習の講評 ・ {stageOf(stage).label}</p>
+                  {stageResult.loading ? (
+                    <p className="mt-2 text-sm text-white/60">講評をまとめています…（20秒ほど）</p>
+                  ) : stageResult.error ? (
+                    <p className="mt-2 text-sm text-red-700">{stageResult.error}</p>
+                  ) : (
+                    <>
+                      <p className="en mt-1 text-4xl font-extrabold text-white">{stageResult.score}<span className="ml-1 text-sm font-medium text-white/45">/ 100点</span></p>
+                      {stageResult.headline && <p className="mt-1 text-[15px] font-black text-white">{stageResult.headline}</p>}
+                      {stageResult.good && <p className="mt-2 text-[13px] leading-relaxed text-white/80"><span className="font-bold text-emerald-700">良かった点 </span>{stageResult.good}</p>}
+                      {stageResult.improve && <p className="mt-1.5 text-[13px] leading-relaxed text-white/80"><span className="font-bold text-[#D9381E]">次に意識すること </span>{stageResult.improve}</p>}
+                      {stageResult.example && (
+                        <div className="mt-2 rounded-xl bg-[#F7F4EE] px-3 py-2 text-[13px] leading-relaxed text-white">
+                          <span className="block text-[10.5px] font-bold text-white/50">言い方の例</span>「{stageResult.example}」
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {!stageResult.loading && (
+                    <div className="mt-3 flex gap-2">
+                      <button onClick={() => { const sc = selectedScenario; const st = stage; backToSelect(); if (sc) setTimeout(() => startSession(sc, st), 0); }} className="flex-1 rounded-xl bg-white/10 py-2.5 text-sm font-semibold text-white/80 hover:bg-white/15">もう一度</button>
+                      <button onClick={backToSelect} className="flex-1 rounded-xl bg-white py-2.5 text-sm font-bold text-black hover:bg-white/90">ほかの練習へ</button>
+                    </div>
+                  )}
+                </div>
+              )}
               {!inOral && (hintParts || hintError) && (
                 <div className="relative rounded-xl border border-amber-500/30 bg-[#FFF8E1] py-3 pl-4 pr-8 text-[12.5px] leading-[1.35] text-amber-700 shadow-sm">
                   <button onClick={() => { setHintParts(null); setHintError(null); }} className="absolute right-2.5 top-2 text-xs text-white/50 hover:text-white" aria-label="ヒントを閉じる">✕</button>
@@ -713,7 +825,7 @@ export default function SessionPage() {
         {/* 入力バー */}
         <div>
           {/* ── 入力バー ── */}
-          <div className={`flex-shrink-0 border-t border-white/10 bg-[#FFFFFF] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" ? "hidden" : ""}`}>
+          <div className={`flex-shrink-0 border-t border-white/10 bg-[#FFFFFF] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" || stageResult ? "hidden" : ""}`}>
             <div className="max-w-2xl mx-auto">
               <div className="flex items-end gap-2">
 

@@ -9,6 +9,8 @@
 | キャラクター | フォルダ名 | 絵 | idle | talk | nod | smile | worried |
 |---|---|---|---|---|---|---|---|
 | 田中 誠さん | `tanaka` | ✓（16:9） | ✓ | ✓ | ✓（4.5秒） | ✓ | — |
+
+田中さんの4本は、動画ごとに背景が違うため、作り直しが必要（同じ1枚の絵から作る。3. の 2 を参照）。
 | 佐藤 美咲さん | `sato` | ✓ | — | — | — | — | — |
 | 鈴木 健一さん | `suzuki` | ✓ | — | — | — | — | — |
 | 面接官 | `interviewer` | ✓ | — | — | — | — | — |
@@ -52,14 +54,19 @@
    - キャラクターは**画面の中央**に置き、顔と肩を、横幅の真ん中3分の1に収める。顔は、上から3分の1あたり。
    - 左右は、ぼかしたオフィスの背景が広がっている（スマホでは、真ん中の約4割だけが映るため。PCでは全体が映る）。
    - 2人目からは、**田中さんの絵（`tanaka.jpg`）を「スタイルの参考画像」として一緒に渡す**と、4人の絵柄・光・背景がそろいます。
-2. **その絵から、動画を作る**（動画生成AIの「画像から動画」。例: Kling、Runway、Google Veo、Hailuo など）
+2. **【大事】すべての動画を、同じ1枚の絵から作る**
+   - idle・talk・nod・smile などは、**どれも同じ画像ファイル**を「最初のコマ（start frame）」に指定する。動画ごとに絵を作り直したり、別の生成結果を使ったりしない。
+   - 背景（オフィスの机・照明・本棚の位置）が動画ごとに違うと、切り替わるたびに背景が変わって、不自然になる（田中さんの最初の4本は、ここがずれていた）。
+   - 「終わりのコマ（end frame）」を指定できるAIなら、そこにも同じ絵を指定する。
+   - プロンプトに `Keep the background exactly the same as the input image.` を入れる（下の例には入れてある）。
+3. **その絵から、動画を作る**（動画生成AIの「画像から動画」。例: Kling、Runway、Google Veo、Hailuo など）
    - 同じ絵を、すべての動画の最初のコマにする（切り替えで、顔や背景がずれない）。
    - ループにする動画（idle・talk・表情）は、「終わりのコマ（end frame）」を指定できるなら、最初と同じ絵を指定する。
    - 長さは、設定の画面で一番短いものを選ぶ（プロンプトでは決められません）。
-3. **書き出し**: mp4（H.264）、**1280×720（横長 16:9）**、音声なし。
+4. **書き出し**: mp4（H.264）、**1280×720（横長 16:9）**、音声なし。
    - 1本 **2MB以下**が目安です（スマホで速く読み込むため）。田中さんの動画は1本 約4MB でした。動きますが、スマホの通信では最初の表示が少し遅くなります。
    - 小さくするには: **HandBrake**（無料）で開き、プリセット「Fast 720p30」、「動画」タブの画質（RF）を 26〜28 にして書き出す。2MB前後になります。
-4. **置き場所**:
+5. **置き場所**:
 
    ```
    C:\Users\fromk\Desktop\AIcoaching\public\characters\video\
@@ -69,8 +76,8 @@
    └─ interviewer\  interviewer_idle.mp4, interviewer_talk.mp4 …
    ```
 
-5. **もとの絵（jpg）の置き場所**: 動画と同じフォルダに置いてかまいませんが、**コミットしません**（`public` の中のファイルは、コミットすると公開されるため。1枚 2〜3MB あり、アプリでは使いません）。残しておきたいときは、`C:\Users\fromk\Desktop\AIcoaching\picture\` へ移すのがおすすめです。
-6. **Claude に「◯◯さんの動画を置いた」と伝える**: `lib/videoAvatars.ts` への登録、大きさの確認、練習画面での表示の確認を、こちらでします。
+6. **もとの絵（jpg）の置き場所**: 動画と同じフォルダに置いてかまいませんが、**コミットしません**（`public` の中のファイルは、コミットすると公開されるため。1枚 2〜3MB あり、アプリでは使いません）。残しておきたいときは、`C:\Users\fromk\Desktop\AIcoaching\picture\` へ移すのがおすすめです。
+7. **Claude に「◯◯さんの動画を置いた」と伝える**: `lib/videoAvatars.ts` への登録、大きさの確認、練習画面での表示の確認を、こちらでします。
 
    登録はこのような1行です（自分で書くときの参考）:
 
@@ -113,19 +120,19 @@
 そのうえで、プロンプトは「動きを、動画の最初のほうで終わらせて、あとは静かに保つ」ように書きます。こうすると、何秒で出てきても、アプリ側で「最初の◯秒だけ使う」と決められます（5. を参照）。
 
 - idle（聞いている。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - talk（話している。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - nod（うなずく。最初の約3秒だけ使う）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
 - smile（ほほえんで聞いている。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a warm, gentle closed-mouth smile, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character listens with a warm, gentle closed-mouth smile, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - worried（困った顔で聞いている。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a slightly worried expression, inner eyebrows raised, mouth closed, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character listens with a slightly worried expression, inner eyebrows raised, mouth closed, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - sad（悲しそうに聞いている。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. The character listens with a quietly sad expression, eyes slightly lowered, mouth closed, slow breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character listens with a quietly sad expression, eyes slightly lowered, mouth closed, slow breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - surprised（驚いて聞いている。最初の約3秒だけ使う）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Within the first second, the character looks mildly surprised, eyebrows up and eyes a little wider, then relaxes back to the starting pose and stays still, only blinking. No camera movement, no zoom, no cuts.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. Within the first second, the character looks mildly surprised, eyebrows up and eyes a little wider, then relaxes back to the starting pose and stays still, only blinking. No camera movement, no zoom, no cuts.`
 
 コツ:
 - 「終わりのコマ（end frame / last frame）」を指定できるAIなら、最初の絵を、終わりのコマにも指定する。ループのつなぎ目が、目立たなくなる。

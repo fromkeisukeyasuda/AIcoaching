@@ -28,6 +28,10 @@ export function useTextToSpeech() {
 
   // ref で最新値を保持（コールバックのクロージャ問題を回避）
   const voiceBoxRef = useRef(false);
+  // Gemini の音声（自然な声）。使えるときは、VOICEVOX より優先する
+  const geminiRef = useRef(false);
+  const [geminiAvailable, setGeminiAvailable] = useState(false);
+  const geminiVoiceRef = useRef<string>("default");
   const speakerIdRef = useRef(3);
   const enabledRef = useRef(true);
 
@@ -56,9 +60,13 @@ export function useTextToSpeech() {
   useEffect(() => { voiceBoxRef.current = voiceBoxAvailable; }, [voiceBoxAvailable]);
   useEffect(() => { speakerIdRef.current = selectedSpeakerId; }, [selectedSpeakerId]);
 
-  // VoiceBox 確認 & ブラウザ音声準備
+  // VoiceBox 確認 & ブラウザ音声準備（Gemini の音声が使えるかも、同時に確かめる）
   useEffect(() => {
-    fetch("/api/tts/check")
+    const geminiCheck = fetch("/api/tts/gemini")
+      .then((r) => r.json())
+      .then((d) => { geminiRef.current = !!d.available; setGeminiAvailable(!!d.available); })
+      .catch(() => {});
+    const voiceboxCheck = fetch("/api/tts/check")
       .then((r) => r.json())
       .then((data) => {
         setVoiceBoxAvailable(data.available);
@@ -73,8 +81,8 @@ export function useTextToSpeech() {
           applyPrefs(); // 声の希望が先に決まっていれば、ここで反映する
         }
       })
-      .catch(() => {})
-      .finally(() => { readyRef.current?.resolve(); setChecked(true); });
+      .catch(() => {});
+    Promise.allSettled([geminiCheck, voiceboxCheck]).then(() => { readyRef.current?.resolve(); setChecked(true); });
 
     if (typeof window !== "undefined" && window.speechSynthesis) {
       const pick = () => {
@@ -108,6 +116,20 @@ export function useTextToSpeech() {
     prefsRef.current = prefs;
     applyPrefs();
   }, [applyPrefs]);
+
+  /** Gemini の音声で使う声（lib/geminiVoices.ts のキー: tanaka / sato / suzuki / interviewer など） */
+  const setGeminiVoice = useCallback((key: string) => { geminiVoiceRef.current = key; }, []);
+
+  /** Gemini の音声から WAV を取得 */
+  const prefetchGemini = useCallback((text: string): Promise<Blob | null> => {
+    return fetch("/api/tts/gemini", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice: geminiVoiceRef.current }),
+    })
+      .then((r) => (r.ok ? r.blob() : null))
+      .catch(() => null);
+  }, []);
 
   /** VoiceBox から WAV を取得（非同期・プリフェッチ用） */
   const prefetch = useCallback((text: string): Promise<Blob | null> => {
@@ -210,6 +232,12 @@ export function useTextToSpeech() {
       const blobPromise = fetchChainRef.current
         .then(() => ready)
         .then(async () => {
+          // 1. Gemini の音声（自然な声）。失敗したら、1回だけやり直す
+          if (geminiRef.current) {
+            const g = (await prefetchGemini(text)) ?? (await prefetchGemini(text));
+            if (g) return g;
+          }
+          // 2. VOICEVOX。どちらもなければ、ブラウザの声
           if (!voiceBoxRef.current) return null;
           return (await prefetch(text)) ?? (await prefetch(text));
         });
@@ -218,7 +246,7 @@ export function useTextToSpeech() {
       queueRef.current.push({ text, blobPromise });
       processQueue(); // 既に処理中なら即return
     },
-    [prefetch, processQueue]
+    [prefetch, prefetchGemini, processQueue]
   );
 
   /** 再生停止・キュークリア */
@@ -243,8 +271,8 @@ export function useTextToSpeech() {
   }, [speaking, stop]);
 
   return {
-    enabled, speaking, voiceBoxAvailable, checked,
+    enabled, speaking, voiceBoxAvailable, geminiAvailable, checked,
     speakerStyles, selectedSpeakerId, setSelectedSpeakerId,
-    pushChunk, stop, toggle, unlock, setVoicePrefs,
+    pushChunk, stop, toggle, unlock, setVoicePrefs, setGeminiVoice,
   };
 }

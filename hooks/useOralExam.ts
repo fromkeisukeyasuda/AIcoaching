@@ -13,6 +13,7 @@ interface TtsLike {
   stop(): void;
   unlock(): void;
   setVoicePrefs(prefs: string[]): void;
+  setGeminiVoice?(key: string): void;
   pushChunk(text: string): void;
 }
 
@@ -93,6 +94,7 @@ export function useOralExam(opts: {
     tts.stop();
     tts.unlock();
     tts.setVoicePrefs(INTERVIEWER_VOICE_PREFS);
+    tts.setGeminiVoice?.("interviewer");
     answersRef.current = [];
     feedbackRef.current = [];
     finishingRef.current = false;

@@ -7,7 +7,7 @@ import { clipSrc, pickClip, VideoAvatar, VideoClip } from "@/lib/videoAvatars";
    2枚の動画を重ねておき、状態（話す・うなずく・表情）が変わったら、裏の動画を読み込んで、0.25秒で重ねて入れ替える。
    うなずき（nod）は1回だけ流して、元に戻る。 */
 
-const FADE_MS = 250;
+const FADE_MS = 500;   // 背景が少し違う動画どうしでも、切り替えが目立ちにくいよう、ゆっくり重ねる
 
 export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
   avatar: VideoAvatar;

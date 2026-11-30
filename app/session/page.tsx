@@ -10,6 +10,7 @@ import TypingIndicator from "@/components/TypingIndicator";
 import CharacterAvatar from "@/components/CharacterAvatar";
 import { clients } from "@/lib/coaches";
 import { voiceCredit } from "@/lib/voiceCredit";
+import { geminiVoiceKeyFor } from "@/lib/geminiVoices";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { getSettings, examBodyLabel } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
@@ -128,6 +129,7 @@ export default function SessionPage() {
         ? avatarVoicePrefs(saved.scenario.avatar)
         : Object.entries(CHARACTER_VOICE_PREFS).find(([name]) => saved.scenario.clientName.includes(name))?.[1] ?? [];
       tts.setVoicePrefs(prefs);
+      tts.setGeminiVoice(geminiVoiceKeyFor(saved.scenario.clientName, saved.scenario.avatar));
     } catch { /* 復元できなければ、最初から */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -315,6 +317,7 @@ export default function SessionPage() {
         ? avatarVoicePrefs(scenario.avatar)
         : Object.entries(CHARACTER_VOICE_PREFS).find(([name]) => scenario.clientName.includes(name))?.[1] ?? [];
       tts.setVoicePrefs(prefs);
+      tts.setGeminiVoice(geminiVoiceKeyFor(scenario.clientName, scenario.avatar));
 
       setIsStarting(true);
       setSelectedScenario(scenario);

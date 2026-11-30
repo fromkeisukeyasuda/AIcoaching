@@ -8,10 +8,14 @@
      talk      … 話している。ループ。必須
      nod       … うなずく（1回）。あなたが話し終えたときに流す。なくてもよい
      smile / worried / sad / surprised … 表情つきで聞いている。ループ。なくてもよい（なければ idle）
+     talk_sad / talk_worried / talk_smile … 表情つきで話している。ループ。なくてもよい（なければ talk）
 
    作り方は docs/video-avatar-guide.md */
 
-export type VideoClip = "idle" | "talk" | "nod" | "smile" | "worried" | "sad" | "surprised";
+export type VideoClip =
+  | "idle" | "talk" | "nod" | "smile" | "worried" | "sad" | "surprised"
+  // 表情つきで話す（悲しい話・困った話・うれしい話）。なければ talk
+  | "talk_sad" | "talk_worried" | "talk_smile";
 
 export interface VideoAvatar {
   /** 動画の置き場所（public からのパス） */
@@ -55,7 +59,15 @@ export function videoAvatarFor(id: string | undefined): VideoAvatar | null {
 
 /** いまの状態で流す動画を決める（話している > うなずき > 表情 > 待つ） */
 export function pickClip(v: VideoAvatar, s: { speaking: boolean; nodding: boolean; emotion?: string }): VideoClip {
-  if (s.speaking) return "talk";
+  if (s.speaking) {
+    // 話の中身に合う顔で話す（悲しい話なら talk_sad など）。なければ、ふつうの talk
+    const g = s.emotion ? EMOTION_CLIP[s.emotion] : undefined;
+    const t = g && g !== "surprised" ? (`talk_${g}` as VideoClip) : undefined;
+    if (t && v.clips.includes(t)) return t;
+    // 悲しい話で talk_sad がないときは、困った顔の talk_worried でも、近い
+    if (g === "sad" && v.clips.includes("talk_worried")) return "talk_worried";
+    return "talk";
+  }
   if (s.nodding && v.clips.includes("nod")) return "nod";
   const e = s.emotion ? EMOTION_CLIP[s.emotion] : undefined;
   if (e && v.clips.includes(e)) return e;

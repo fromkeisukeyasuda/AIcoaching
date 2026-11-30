@@ -29,6 +29,9 @@
 | smile | `tanaka_smile.mp4` | ほほえんで聞いている | あるとよい |
 | worried | `tanaka_worried.mp4` | 困った顔で聞いている | あるとよい |
 | sad | `tanaka_sad.mp4` | 悲しそうに聞いている | なくてもよい |
+| talk_worried | `tanaka_talk_worried.mp4` | **困った顔で話している**（悩みを話すとき） | あるとよい |
+| talk_sad | `tanaka_talk_sad.mp4` | **悲しそうに話している**（つらい話のとき） | あるとよい |
+| talk_smile | `tanaka_talk_smile.mp4` | **ほほえんで話している**（うれしい話のとき） | なくてもよい |
 | surprised | `tanaka_surprised.mp4` | 驚いて聞いている | なくてもよい |
 
 - ファイル名は「フォルダ名 + `_` + 種類 + `.mp4`」。すべて半角の小文字。
@@ -122,7 +125,16 @@
 - idle（聞いている。ループ）:
   `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - talk（話している。ループ）:
-  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character speaks to the camera in Japanese the whole time in a calm, slightly low-energy way, like someone talking about a worry: neutral, not smiling, mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- talk_worried（困った顔で話す。ループ）:
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character talks to the camera in Japanese about a personal worry: troubled expression, inner eyebrows raised, eyes sometimes looking down, mouth moving naturally with speech, subdued and slow, small hesitant head movements. No smiling. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- talk_sad（悲しそうに話す。ループ）:
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character talks to the camera in Japanese about something painful: sad expression, eyes lowered, shoulders slightly dropped, mouth moving slowly with speech, quiet and low energy. No smiling. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- talk_smile（ほほえんで話す。ループ）:
+  `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. The character talks to the camera in Japanese with a gentle, relieved smile, mouth moving naturally with speech, relaxed small head movements. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+
+ふつうの talk は、相談者が悩みを話す場面で一番よく流れます。明るすぎると、悲しい話でも、いきいきした顔になります。talk は「落ち着いて、少し元気のない話し方」で作り、表情つきの talk_worried・talk_sad を足すのが、おすすめです。
+
 - nod（うなずく。最初の約3秒だけ使う）:
   `Static camera, locked-off wide 16:9 shot, keep the character centered in the middle of the frame. Keep the background exactly the same as the input image. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
 - smile（ほほえんで聞いている。ループ）:

@@ -21,6 +21,15 @@ interface QueueItem {
 export function useTextToSpeech() {
   const [enabled, setEnabled] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  // 実際に音が出ている間だけ true（声の取得を待っている間は false）。キャラクターの「話す」動きは、これに合わせる
+  const [audible, setAudible] = useState(false);
+  const audibleOffRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** 音が出始めた / 止まった。文と文のすき間（次の声の準備中）で、動きがパタパタしないよう、止まるのは少し待つ */
+  const markAudible = useCallback((on: boolean) => {
+    if (audibleOffRef.current) { clearTimeout(audibleOffRef.current); audibleOffRef.current = null; }
+    if (on) setAudible(true);
+    else audibleOffRef.current = setTimeout(() => setAudible(false), 450);
+  }, []);
   const [voiceBoxAvailable, setVoiceBoxAvailable] = useState(false);
   const [checked, setChecked] = useState(false); // VOICEVOXの確認が終わったか（使えるかどうかに関わらず）
   const [speakerStyles, setSpeakerStyles] = useState<VoiceBoxSpeakerStyle[]>([]);
@@ -150,18 +159,21 @@ export function useTextToSpeech() {
       const audio = (audioElRef.current ??= new Audio());
       audioRef.current = audio;
       const done = () => {
+        markAudible(false);
+        audio.onplaying = null;
         audio.onended = null;
         audio.onerror = null;
         URL.revokeObjectURL(url);
         audioRef.current = null;
         resolve();
       };
+      audio.onplaying = () => markAudible(true);
       audio.onended = done;
       audio.onerror = done;
       audio.src = url;
       audio.play().catch(done);
     });
-  }, []);
+  }, [markAudible]);
 
   /** 画面をタップした操作の中で呼ぶ。スマホの「自動再生の制限」を、先に解除しておく */
   const unlock = useCallback(() => {
@@ -180,11 +192,12 @@ export function useTextToSpeech() {
       u.lang = "ja-JP";
       u.rate = 1.05;
       if (browserVoiceRef.current) u.voice = browserVoiceRef.current;
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
+      u.onstart = () => markAudible(true);
+      u.onend = () => { markAudible(false); resolve(); };
+      u.onerror = () => { markAudible(false); resolve(); };
       window.speechSynthesis.speak(u);
     });
-  }, []);
+  }, [markAudible]);
 
   /** キューを順番に処理するループ */
   const processQueue = useCallback(async () => {
@@ -260,6 +273,8 @@ export function useTextToSpeech() {
     }
     window.speechSynthesis?.cancel();
     setSpeaking(false);
+    if (audibleOffRef.current) { clearTimeout(audibleOffRef.current); audibleOffRef.current = null; }
+    setAudible(false);
   }, []);
 
   const toggle = useCallback(() => {
@@ -271,7 +286,7 @@ export function useTextToSpeech() {
   }, [speaking, stop]);
 
   return {
-    enabled, speaking, voiceBoxAvailable, geminiAvailable, checked,
+    enabled, speaking, audible, voiceBoxAvailable, geminiAvailable, checked,
     speakerStyles, selectedSpeakerId, setSelectedSpeakerId,
     pushChunk, stop, toggle, unlock, setVoicePrefs, setGeminiVoice,
   };

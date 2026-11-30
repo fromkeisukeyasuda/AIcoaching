@@ -189,11 +189,13 @@ export default function SessionPage() {
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, isLoading, hintParts, hintError]);
 
-  /* AIの返答が完了したら感情を検出 */
+  /* 相談者の返答から、感情を読む。返答が届いている途中から読む（読み上げは、返答の途中から始まるため、最初の一文から顔を合わせる） */
   useEffect(() => {
-    if (isLoading) return;
     const lastMsg = messages.filter((m) => m.role === "assistant").at(-1)?.content ?? "";
-    if (lastMsg) setEmotion(detectEmotion(lastMsg));
+    if (!lastMsg) return;
+    const e = detectEmotion(lastMsg);
+    // 途中の文では、まだ感情の言葉が出ていないことがある。そのときは、前の顔のままにする
+    if (e !== "neutral" || !isLoading) setEmotion(e);
   }, [messages, isLoading]);
 
   /* ── Streaming response ── */
@@ -653,7 +655,7 @@ export default function SessionPage() {
             <div className="h-full w-full">{/* 動画は、スマホでは画面いっぱい（真ん中を切り取る）、PCでは切らずに全体を見せる（VideoStage） */}
               <CharacterAvatar
                 clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName}
-                speaking={tts.speaking && !isStarting}
+                speaking={tts.audible} /* 実際に声が出ている間だけ「話す」動き（声の準備中は、聞いている） */
                 loading={(isStarting || isLoading || oral.phase === "finishing") && !tts.speaking}
                 emotion={isStarting ? "idle" : emotion}
                 size="stage"

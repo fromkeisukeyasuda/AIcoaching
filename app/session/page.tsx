@@ -444,7 +444,7 @@ export default function SessionPage() {
   ══════════════════════════════ */
   if (!selectedScenario) {
     return (
-      <main className="fit-page fit-scroll px-5 sm:px-8 pb-10 pt-4 sm:pt-5">
+      <main className="screen-minh px-5 sm:px-8 pb-10 pt-4 sm:pt-5">
         <div className="mx-auto flex w-full max-w-[1100px] flex-col">
 
           {/* ヘッダー（1行にまとめて、カードを画面内に収める） */}
@@ -481,7 +481,7 @@ export default function SessionPage() {
           )}
 
           {/* 相談者カード（PCでは画面の高さいっぱいに収める） */}
-          <div className="fit-rows mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 md:gap-5">
             {scenarios.map((scenario, idx) => {
               const portrait = PORTRAIT_3D[scenario.id] ?? clients.find((c) => c.scenarioId === scenario.id)?.images?.idle ?? avatarSrc(scenario.avatar);
               const locked = plan === "free" && !scenario.isCustom && !FREE_SCENARIO_IDS.includes(scenario.id);
@@ -493,10 +493,10 @@ export default function SessionPage() {
                     className="glass lift group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[28px] text-left"
                   >
                     {/* 案A: 相談者ごとに、色の帯を背景にする */}
-                    <div className="relative aspect-[4/4.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
+                    <div className="relative aspect-[4/4.6] w-full overflow-hidden" /* 絵の枠の縦横比は、スマホもPCも同じ。頭のてっぺんから肩まで入る */ style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
                       {portrait ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: PORTRAIT_3D[scenario.id] ? "50% 42%" : "50% 15%" }} /* 3Dの絵は、顔が下寄りなので、顔の中心あたりで切り取る */ />
+                        <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: PORTRAIT_3D[scenario.id] ? "50% 16%" : "50% 15%" }} /* 3Dの絵は、顔が下寄りなので、顔の中心あたりで切り取る */ />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-7xl">
                           {scenario.icon}

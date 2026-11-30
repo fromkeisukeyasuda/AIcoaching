@@ -6,18 +6,20 @@ const W = "#FFFFFF", INK = "#1B1A1F";
 /** 面接練習: ビデオ通話の形。相談者と、会話の吹き出し */
 function RoleplayArt() {
   return (
-    <div style={frame}>
-      {/* 相談者（実際の画像） */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/characters/tanaka_3d.webp" alt="" style={{ position: "absolute", left: 10, bottom: 0, height: "92%", borderRadius: "14px 14px 0 0", objectFit: "cover", aspectRatio: "3 / 4", boxShadow: "0 6px 16px rgba(0,0,0,0.18)" }} />
+    <div style={{ ...frame, overflow: "visible" }}>
+      {/* 相談者（実際の画像）。右側に大きく、色の帯の上の方まで使う */}
+      <div style={{ position: "absolute", right: 10, bottom: 0, height: 140, width: 105, borderRadius: "14px 14px 0 0", overflow: "hidden", boxShadow: "0 6px 16px rgba(0,0,0,0.18)" }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/characters/tanaka_3d.webp" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 15%" }} />
+        {/* 経過時間 */}
+        <div style={{ position: "absolute", left: 6, top: 6, fontSize: 9, fontWeight: 800, background: INK, color: W, borderRadius: 99, padding: "2px 7px" }}>● 03:20</div>
+      </div>
       {/* 吹き出し */}
-      <div style={{ position: "absolute", right: 10, top: 12, display: "flex", flexDirection: "column", gap: 5, width: "48%" }}>
+      <div style={{ position: "absolute", left: 10, right: 123, bottom: 10, display: "flex", flexDirection: "column", gap: 5 }}>
         <div style={{ ...bubble, background: W, color: INK }}>最近、チームのことで…</div>
         <div style={{ ...bubble, background: INK, color: W, alignSelf: "flex-end" }}>どんなところが？</div>
         <div style={{ ...bubble, background: W, color: INK }}>距離がつかめなくて</div>
       </div>
-      {/* 経過時間 */}
-      <div style={{ position: "absolute", left: 14, top: 10, fontSize: 9, fontWeight: 800, background: INK, color: W, borderRadius: 99, padding: "2px 7px" }}>● 03:20</div>
     </div>
   );
 }

@@ -4,85 +4,113 @@
 
 アプリの仕組みは、もうできています。動画を置いて、`lib/videoAvatars.ts` に1行書くと、そのキャラクターが動画で動きます。動画がないキャラクターは、これまでの絵のままです。
 
+## 0. いまの進み具合
+
+| キャラクター | フォルダ名 | 絵 | idle | talk | nod | smile | worried |
+|---|---|---|---|---|---|---|---|
+| 田中 誠さん | `tanaka` | ✓ | ✓ | ✓ | — | — | — |
+| 佐藤 美咲さん | `sato` | ✓ | — | — | — | — | — |
+| 鈴木 健一さん | `suzuki` | ✓ | — | — | — | — | — |
+| 面接官 | `interviewer` | ✓ | — | — | — | — | — |
+
+（✓ = できている、— = まだ。2026年11月30日時点）
+
 ## 1. 作る動画
 
 キャラクターごとに、次の動画を作ります。
 
-| ファイル名 | 中身 | 長さ | 必須 |
+| 種類 | ファイル名（例: 田中さん） | 中身 | 必須 |
 |---|---|---|---|
-| `idle.mp4` | 聞いている。ゆっくり呼吸し、ときどきまばたき。口は閉じている | 5〜10秒 | 必須 |
-| `talk.mp4` | 話している。口が動き、軽く身ぶり | 5〜10秒 | 必須 |
-| `nod.mp4` | 1回、うなずく（最初の2秒で） | 何秒でもよい（最初の約3秒を使う） | あるとよい |
-| `smile.mp4` | ほほえんで聞いている | 5秒 | あるとよい |
-| `worried.mp4` | 困った顔で聞いている | 5秒 | あるとよい |
-| `sad.mp4` | 悲しそうに聞いている | 5秒 | なくてもよい |
-| `surprised.mp4` | 驚いて聞いている | 3〜5秒 | なくてもよい |
+| idle | `tanaka_idle.mp4` | 聞いている。ゆっくり呼吸し、ときどきまばたき。口は閉じている | 必須 |
+| talk | `tanaka_talk.mp4` | 話している。口が動き、軽く身ぶり | 必須 |
+| nod | `tanaka_nod.mp4` | 1回、うなずく（最初の2秒で）。あなたが話し終えるたびに流れる | あるとよい |
+| smile | `tanaka_smile.mp4` | ほほえんで聞いている | あるとよい |
+| worried | `tanaka_worried.mp4` | 困った顔で聞いている | あるとよい |
+| sad | `tanaka_sad.mp4` | 悲しそうに聞いている | なくてもよい |
+| surprised | `tanaka_surprised.mp4` | 驚いて聞いている | なくてもよい |
 
-キャラクターは、田中 誠さん、佐藤 美咲さん、鈴木 健一さん、面接官の4人です。
+- ファイル名は「フォルダ名 + `_` + 種類 + `.mp4`」。すべて半角の小文字。
+- 長さは、動画生成AIで出てきたままでかまいません（5秒でも10秒でも）。理由は 3. と 4. を参照。
 
 ## 2. 手順
 
-1. **まず、キャラクターの絵を1枚作る**（画像生成AI。例: ChatGPT、Midjourney、Canva など）
-   - 胸から上、正面、ビデオ通話の画角。縦長（9:16）か、4:5。
-   - 背景は、ぼかしたオフィス（参考と同じ）。
+1. **キャラクターの絵を1枚作る**（画像生成AI。例: ChatGPT、Midjourney、Canva など）
+   - 胸から上、正面、ビデオ通話の画角。縦長（9:16）。
+   - 背景は、ぼかしたオフィス。
+   - 2人目からは、**田中さんの絵（`tanaka.jpg`）を「スタイルの参考画像」として一緒に渡す**と、4人の絵柄・光・背景がそろいます。
 2. **その絵から、動画を作る**（動画生成AIの「画像から動画」。例: Kling、Runway、Google Veo、Hailuo など）
    - 同じ絵を、すべての動画の最初のコマにする（切り替えで、顔や背景がずれない）。
-   - ループにする動画（idle・talk・表情）は、**最初と最後のコマを、同じ絵にする**。「終わりのコマ」を指定できるAIなら、最初と同じ絵を指定する。
-   - カメラは動かさない（固定）。
-3. **書き出し**: mp4（H.264）、縦 720〜1080px、音声なし、1本 2MB以下が目安（スマホで速く読み込むため）。
-4. **置き場所**: `public/characters/video/{キャラクター}/` に、上のファイル名で置く。
-   - キャラクターの名前は、`tanaka` / `sato` / `suzuki` / `interviewer`。
-5. **アプリに知らせる**: `lib/videoAvatars.ts` の `VIDEO_AVATARS` に、置いた動画を書く。例:
+   - ループにする動画（idle・talk・表情）は、「終わりのコマ（end frame）」を指定できるなら、最初と同じ絵を指定する。
+   - 長さは、設定の画面で一番短いものを選ぶ（プロンプトでは決められません）。
+3. **書き出し**: mp4（H.264）、720×1280 前後、音声なし。
+   - 1本 **2MB以下**が目安です（スマホで速く読み込むため）。田中さんの動画は1本 約4MB でした。動きますが、スマホの通信では最初の表示が少し遅くなります。
+   - 小さくするには: **HandBrake**（無料）で開き、プリセット「Fast 720p30」、「動画」タブの画質（RF）を 26〜28 にして書き出す。2MB前後になります。
+4. **置き場所**:
 
-   ```ts
-   tanaka: { dir: "/characters/video/tanaka", clips: ["idle", "talk", "nod", "smile", "worried"] },
+   ```
+   C:\Users\fromk\Desktop\AIcoaching\public\characters\video\
+   ├─ tanaka\       tanaka_idle.mp4, tanaka_talk.mp4 …
+   ├─ sato\         sato_idle.mp4, sato_talk.mp4 …
+   ├─ suzuki\       suzuki_idle.mp4, suzuki_talk.mp4 …
+   └─ interviewer\  interviewer_idle.mp4, interviewer_talk.mp4 …
    ```
 
-   ここまでできたら、Claude に「動画を置いた」と伝えてください。表示を確かめます。
+5. **もとの絵（jpg）の置き場所**: 動画と同じフォルダに置いてかまいませんが、**コミットしません**（`public` の中のファイルは、コミットすると公開されるため。1枚 2〜3MB あり、アプリでは使いません）。残しておきたいときは、`C:\Users\fromk\Desktop\AIcoaching\picture\` へ移すのがおすすめです。
+6. **Claude に「◯◯さんの動画を置いた」と伝える**: `lib/videoAvatars.ts` への登録、大きさの確認、練習画面での表示の確認を、こちらでします。
+
+   登録はこのような1行です（自分で書くときの参考）:
+
+   ```ts
+   tanaka: { dir: "/characters/video/tanaka", prefix: "tanaka_", clips: ["idle", "talk"] },
+   ```
 
 ## 3. 生成AIへの指示（そのまま使える例）
 
 ### 絵（画像生成）
 
-田中 誠さん:
+田中 誠さん（できあがった絵: 短めの黒髪を軽く流した髪型、黒い四角い眼鏡、やさしい笑顔、紺のスーツ・白いシャツ・紺のネクタイ、夜のオフィスの背景）:
 
-> Pixar-style 3D animated character, Japanese man in his early 30s, team leader, short neat black hair, black rectangular glasses, friendly but slightly tired expression, navy suit, white shirt, navy tie, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred modern office background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man in his early 30s, team leader, short black hair slightly tousled and swept to the side, black rectangular glasses, gentle friendly closed-mouth smile, navy suit, white shirt, navy tie, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
 
 佐藤 美咲さん:
 
-> Pixar-style 3D animated character, Japanese woman, 28 years old, office worker, medium-length brown hair, beige jacket over a light blouse, gentle and slightly worried expression, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred modern office background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese woman, 28 years old, office worker, medium-length brown hair, beige jacket over a light blouse, gentle and slightly worried expression, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
 
 鈴木 健一さん:
 
-> Pixar-style 3D animated character, Japanese man, 35 years old, businessperson, short brown hair, grey suit, light-blue shirt without a tie, calm expression, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred modern office background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man, 35 years old, businessperson, short brown hair, grey suit, light-blue shirt without a tie, calm expression, chest-up portrait facing the camera like a video call, soft warm lighting, blurred modern office background at night with warm ceiling lights and bookshelves, high quality 3D render, 9:16
 
-面接官:
+面接官（今の面接官の絵 `public/characters/interviewer.webp` と同じ人物。この絵も参考画像として渡す）:
 
-> Pixar-style 3D animated character, Japanese man in his early 50s, exam interviewer, short black hair with grey streaks neatly combed, navy suit, white shirt, navy striped tie, calm and professional expression with a slight gentle smile, chest-up portrait facing the camera like a video call, soft warm studio lighting, blurred quiet meeting-room background, high quality 3D render, 9:16
+> Pixar-style 3D animated character, Japanese man in his early 50s, exam interviewer, short black hair with grey streaks neatly combed, navy suit, white shirt, navy striped tie, calm and professional expression with a slight gentle smile, chest-up portrait facing the camera like a video call, soft warm lighting, blurred quiet meeting-room background, high quality 3D render, 9:16
 
-（今の面接官の絵 `public/characters/interviewer.webp` と同じ人物です。画像生成AIに、この絵を参考画像として渡すと、似た人物になります）
+どの人も、田中さんの絵を参考画像として渡し、`same art style, lighting and background as the reference image` を足すと、絵柄がそろいます。
 
 ### 動画（画像から動画）
 
-**長さは、プロンプトでは決められません。** 動画生成AIは、長さを設定の画面で選びます（Kling は 5秒か10秒、Runway は長さの設定、Google Veo は約8秒で固定など）。設定で、一番短い長さを選んでください。
+**長さは、プロンプトでは決められません。** 動画生成AIは、長さを設定の画面で選びます（Kling は 5秒か10秒、Runway は長さの設定、Google Veo は約8秒で固定など）。「5s」とプロンプトに書いても効きません。設定で、一番短い長さを選んでください。
 
 そのうえで、プロンプトは「動きを、動画の最初のほうで終わらせて、あとは静かに保つ」ように書きます。こうすると、何秒で出てきても、アプリ側で「最初の◯秒だけ使う」と決められます（4. を参照）。
 
-- idle（聞いている。何秒でもよい。ループ）:
+- idle（聞いている。ループ）:
   `Static camera, locked-off shot. The character listens quietly to someone off-screen: gentle breathing, one natural blink every 2 to 3 seconds, mouth stays closed, head almost still. Keep the same pose, framing and lighting for the whole clip. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
-- talk（話している。何秒でもよい。ループ）:
-  `Static camera, locked-off shot. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle hand-free upper-body movement. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- talk（話している。ループ）:
+  `Static camera, locked-off shot. The character speaks calmly to the camera in Japanese the whole time: mouth moving naturally with speech, small nods and slight head movement, eyebrows move a little, gentle upper-body movement, hands not visible. Keep the same framing and lighting. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - nod（うなずく。最初の約3秒だけ使う）:
   `Static camera, locked-off shot. Within the first 2 seconds, the character nods once slowly and kindly with a soft closed-mouth smile, then returns exactly to the starting pose and stays completely still, only blinking, until the end of the clip. No camera movement, no zoom, no cuts.`
 - smile（ほほえんで聞いている。ループ）:
   `Static camera, locked-off shot. The character listens with a warm, gentle closed-mouth smile, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
 - worried（困った顔で聞いている。ループ）:
   `Static camera, locked-off shot. The character listens with a slightly worried expression, inner eyebrows raised, mouth closed, gentle breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- sad（悲しそうに聞いている。ループ）:
+  `Static camera, locked-off shot. The character listens with a quietly sad expression, eyes slightly lowered, mouth closed, slow breathing, natural blinks. Keep the same pose and framing. No camera movement, no zoom, no cuts. The final frame is identical to the first frame so the clip loops seamlessly.`
+- surprised（驚いて聞いている。最初の約3秒だけ使う）:
+  `Static camera, locked-off shot. Within the first second, the character looks mildly surprised, eyebrows up and eyes a little wider, then relaxes back to the starting pose and stays still, only blinking. No camera movement, no zoom, no cuts.`
 
 コツ:
 - 「終わりのコマ（end frame / last frame）」を指定できるAIなら、最初の絵を、終わりのコマにも指定する。ループのつなぎ目が、目立たなくなる。
 - 口が動きすぎる・カメラが動くときは、`Static camera, locked-off shot` と `No camera movement` を、プロンプトの最初に置く。
-- ネガティブプロンプトを入れられるAIなら: `camera movement, zoom, pan, cut, text, subtitles, extra people, distorted face`
+- ネガティブプロンプトを入れられるAIなら: `camera movement, zoom, pan, cut, text, subtitles, extra people, distorted face, hands`
 
 ## 4. 長い動画の、前半だけを使う
 
@@ -91,17 +119,24 @@
 ```ts
 tanaka: {
   dir: "/characters/video/tanaka", prefix: "tanaka_",
-  clips: ["idle", "talk", "nod"],
-  seconds: { nod: 3 },   // うなずきは、最初の3秒だけ流して、元に戻る
+  clips: ["idle", "talk", "nod", "surprised"],
+  seconds: { nod: 3, surprised: 3 },   // 最初の3秒だけ流して、元に戻る / 最初に戻る
 },
 ```
 
 - nod は、指定の秒数で止めて、「聞いている」に戻ります。
-- idle や talk に秒数を書くと、その秒数で最初に戻ってループします。ただし、その位置の絵が最初の絵と違うと、つなぎ目が見えます。ループの動画は、ふつうは秒数を書かずに、動画全体を使ってください。
+- そのほかに秒数を書くと、その秒数で最初に戻ってループします。ただし、その位置の絵が最初の絵と違うと、つなぎ目が見えます。idle・talk などのループの動画は、ふつうは秒数を書かずに、動画全体を使ってください（田中さんの idle・talk も、10秒全体を使っています）。
 
-Claude に「nod を置いた」と伝えれば、秒数も含めて設定します。
+## 5. アプリでの動き
 
-## 5. 注意
+- ふだんは idle（聞いている）。
+- 相談者が話している間（読み上げ中）は talk。
+- あなたが話し終えるたびに、nod を1回（nod がなければ、何もしない）。
+- 相談者の表情が、笑顔・困り顔などのときは、その表情の動画（なければ idle）。
+- 切り替えは、0.25秒で重ねて入れ替えます。
+- 動画がないキャラクターは、これまでの表情ごとの絵で表示します。
+
+## 6. 注意
 
 - 生成AIの利用規約で、作った絵と動画を、商用のアプリで使えるか確かめてください（有料プランで商用可、などの条件があります）。
 - 実在の人物や、既存のキャラクターに似せないでください。

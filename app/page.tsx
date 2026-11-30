@@ -12,10 +12,10 @@ import MenuArt from "@/components/MenuArt";
 /* ホーム（案A: 明るい地と多色の帯）。大きな英字の見出しと、色の帯のついたメニューのカード */
 
 const MENU: { href: string; en: string; title: string; text: string; color: string; art: "roleplay" | "essay" | "transcript" | "results"; credit?: CreditKind }[] = [
-  { href: "/session", en: "Roleplay", title: "面接練習", text: "AIの相談者と面談。終わったら、口頭試問と採点。", color: "var(--c1)", art: "roleplay", credit: "interview" },
-  { href: "/essay", en: "Essay", title: "論述練習", text: "逐語記録を読み、設問に文章で答える。AIが採点と添削。", color: "var(--c2)", art: "essay", credit: "essay" },
-  { href: "/transcript", en: "Transcript", title: "逐語録作成", text: "録音した面談を取り込んで、逐語録にし、評価する。", color: "var(--c3)", art: "transcript", credit: "transcript" },
-  { href: "/history", en: "Results", title: "評価結果", text: "これまでの点数と、スキルの伸び。次に練習すること。", color: "var(--c5)", art: "results" },
+  { href: "/session", en: "Roleplay", title: "面接練習", text: "AIの相談者と面接の練習ができます。\n試験同様に、口頭試問もあります。", color: "var(--c1)", art: "roleplay", credit: "interview" },
+  { href: "/essay", en: "Essay", title: "論述練習", text: "逐語録から各設問の回答練習ができます。\nAIが採点と添削をしてくれます。", color: "var(--c2)", art: "essay", credit: "essay" },
+  { href: "/transcript", en: "Transcript", title: "逐語録作成", text: "録音した音声ファイルを取り込んで、\n逐語録作成が出来ます。", color: "var(--c3)", art: "transcript", credit: "transcript" },
+  { href: "/history", en: "Results", title: "評価結果", text: "各練習の採点と評価が見れます。\n自分の課題が把握できます。", color: "var(--c5)", art: "results" },
 ];
 
 const CREDIT_LABEL: Record<CreditKind, string> = { interview: "採点", essay: "評価", transcript: "作成" };
@@ -97,7 +97,7 @@ export default function HomePage() {
                 </div>
                 <div style={{ padding: "14px 16px 16px" }}>
                   <div style={{ fontSize: 17, fontWeight: 900 }}>{m.title}</div>
-                  <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.8, color: "var(--ink2)" }}>{m.text}</p>
+                  <p style={{ margin: "4px 0 0", fontSize: 13, lineHeight: 1.8, color: "var(--ink2)", whiteSpace: "pre-line" }}>{m.text}</p>
                   <div style={{ marginTop: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
                     {left !== null && m.credit && (
                       <em style={chip}>{CREDIT_LABEL[m.credit]} 残り{left}回</em>

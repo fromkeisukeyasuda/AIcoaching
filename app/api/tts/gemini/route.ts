@@ -1,5 +1,6 @@
 // 読み上げ（Gemini の音声）。人に近い、自然な日本語の声で、1文ずつ WAV を返す。
-// GEMINI_API_KEY（または GOOGLE_API_KEY）が必要。モデルは AI_TTS_MODEL で変えられる
+// 初期状態では使わない（読み上げは VOICEVOX）。使うときは TTS_PROVIDER=gemini と、GEMINI_API_KEY（または GOOGLE_API_KEY）を設定する。
+// モデルは AI_TTS_MODEL で変えられる
 import { geminiVoiceOf } from "@/lib/geminiVoices";
 
 export const maxDuration = 60;
@@ -7,6 +8,7 @@ export const maxDuration = 60;
 const MAX_TEXT_LENGTH = 300; // 1回の読み上げは1文ずつ。長すぎる依頼は断る（費用を守るため）
 const BASE = () => (process.env.GEMINI_API_BASE?.trim() || "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
 const KEY = () => process.env.GEMINI_API_KEY?.trim() || process.env.GOOGLE_API_KEY?.trim() || "";
+const ENABLED = () => process.env.TTS_PROVIDER?.trim().toLowerCase() === "gemini" && !!KEY();
 const MODELS = () => [process.env.AI_TTS_MODEL?.trim(), "gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts"].filter(Boolean) as string[];
 
 /** 16bit・モノラルの PCM に、WAV の頭（44バイト）を付ける */
@@ -21,14 +23,14 @@ function pcmToWav(pcm: Buffer, rate: number): Buffer {
 
 export async function GET() {
   // 使えるか（キーがあるか）だけを返す。中身は返さない
-  return Response.json({ available: !!KEY() });
+  return Response.json({ available: ENABLED() });
 }
 
 export async function POST(req: Request) {
   const { text, voice: key }: { text: string; voice?: string } = await req.json();
   if (!text?.trim()) return Response.json({ error: "テキストが空です" }, { status: 400 });
   if (text.length > MAX_TEXT_LENGTH) return Response.json({ error: "テキストが長すぎます" }, { status: 413 });
-  if (!KEY()) return Response.json({ error: "読み上げの設定（GEMINI_API_KEY）がありません。" }, { status: 503 });
+  if (!ENABLED()) return Response.json({ error: "Gemini の読み上げは、使わない設定です（TTS_PROVIDER=gemini で使えます）。" }, { status: 503 });
 
   const v = geminiVoiceOf(key);
   const body = {

@@ -71,6 +71,13 @@ function detectEmotion(text: string): string {
 const IN_PROGRESS_KEY = "sessionInProgress";
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
 
+/** 相談者を選ぶ画面の、いまの絵（3D）。動画のもとの絵を、小さくしたもの */
+const PORTRAIT_3D: Record<string, string> = {
+  "team-management": "/characters/tanaka_3d.webp",
+  "career-change": "/characters/sato_3d.webp",
+  "work-life-balance": "/characters/suzuki_3d.webp",
+};
+
 /** Free で練習できるシナリオ（ほかは、Pro）。田中 誠さんだけ */
 const FREE_SCENARIO_IDS = ["team-management"];
 
@@ -476,7 +483,7 @@ export default function SessionPage() {
           {/* 相談者カード（PCでは画面の高さいっぱいに収める） */}
           <div className="fit-rows mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
             {scenarios.map((scenario, idx) => {
-              const portrait = clients.find((c) => c.scenarioId === scenario.id)?.images?.idle ?? avatarSrc(scenario.avatar);
+              const portrait = PORTRAIT_3D[scenario.id] ?? clients.find((c) => c.scenarioId === scenario.id)?.images?.idle ?? avatarSrc(scenario.avatar);
               const locked = plan === "free" && !scenario.isCustom && !FREE_SCENARIO_IDS.includes(scenario.id);
               return (
                 <div key={scenario.id} className="reveal group/card relative min-h-0" style={{ ["--i" as string]: idx + 1 }}>
@@ -486,7 +493,7 @@ export default function SessionPage() {
                     className="glass lift group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-[28px] text-left"
                   >
                     {/* 案A: 相談者ごとに、色の帯を背景にする */}
-                    <div className="relative aspect-[4/3.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
+                    <div className="relative aspect-[4/4.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
                       {portrait ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: "50% 15%" }} />

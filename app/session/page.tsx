@@ -496,7 +496,7 @@ export default function SessionPage() {
                     <div className="relative aspect-[4/4.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
                       {portrait ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: "50% 15%" }} />
+                        <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: PORTRAIT_3D[scenario.id] ? "50% 35%" : "50% 15%" }} /* 3Dの絵は、顔が下寄りなので、顔の中心あたりで切り取る */ />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-7xl">
                           {scenario.icon}

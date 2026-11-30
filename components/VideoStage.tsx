@@ -78,6 +78,11 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
 
   return (
     <div className="absolute inset-0 isolate" role="img" aria-label={alt}>
+      {/* PC: 動画を切らずに全体を見せる。空いたところには、同じ人の絵をぼかして敷く */}
+      {avatar.backdrop && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={avatar.backdrop} alt="" aria-hidden className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl md:block" />
+      )}
       {[0, 1].map((i) => {
         const clip = clips[i];
         const visible = i === front || (showBack && i === 1 - front);
@@ -99,8 +104,8 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
               if (!limit || el.currentTime < limit) return;
               if (clip === "nod") { el.pause(); setNodding(false); } else el.currentTime = 0;
             }}
-            className="absolute inset-0 h-full w-full object-cover"
-            style={{ objectPosition: "50% 20%", opacity: visible ? 1 : 0, transition: `opacity ${FADE_MS}ms ease`, zIndex: i === front ? 1 : 2 }}
+            className="absolute inset-0 h-full w-full object-cover md:object-contain"
+            style={{ objectPosition: "50% 25%", opacity: visible ? 1 : 0, transition: `opacity ${FADE_MS}ms ease`, zIndex: i === front ? 1 : 2 }}
           />
         );
       })}

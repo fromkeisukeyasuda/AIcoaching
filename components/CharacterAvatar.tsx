@@ -171,13 +171,16 @@ function StageImage({ charType, emotion = "idle", alt, fixedSrc }: { charType: s
   }, [target]);
   return (
     <>
+      {/* PC: 絵を切らずに全体を見せる。空いたところには、同じ絵をぼかして敷く */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={layers[layers.length - 1].src} alt="" aria-hidden className="absolute inset-0 hidden h-full w-full scale-110 object-cover blur-2xl md:block" />
       {layers.map((l, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           key={l.key}
           src={l.src}
           alt={i === layers.length - 1 ? alt : ""}
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-cover md:object-contain"
           style={{ objectPosition: "50% 12%", animation: i === layers.length - 1 && layers.length > 1 ? "stageFade 0.45s ease both" : undefined }}
         />
       ))}

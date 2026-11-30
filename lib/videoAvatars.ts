@@ -25,12 +25,19 @@ export interface VideoAvatar {
   /** 動画の前半だけを使う秒数（例: { nod: 3 } → うなずきは最初の3秒だけ）。
       動画生成AIは、長さをプロンプトでは決められず、5秒・10秒などで出てくるため */
   seconds?: Partial<Record<VideoClip, number>>;
+  /** PCで、動画の左右（または上下）が空くときに、ぼかして敷く絵（小さな画像） */
+  backdrop?: string;
 }
 
 /** キャラクター（tanaka / sato / suzuki / interviewer / HINA など） → 動画 */
 export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   // 動画を置いたら、ここに書く（あるものだけ）
-  tanaka: { dir: "/characters/video/tanaka", prefix: "tanaka_", clips: ["idle", "talk"] },
+  tanaka: {
+    dir: "/characters/video/tanaka", prefix: "tanaka_",
+    clips: ["idle", "talk", "nod", "smile"],
+    seconds: { nod: 4.5 },   // うなずきは1.5秒ごろ。4.5秒でほぼ元の姿勢に戻る
+    backdrop: "/characters/tanaka_3d.webp",
+  },
 };
 
 /** 表情の名前 → 表情つきの動画（なければ idle） */

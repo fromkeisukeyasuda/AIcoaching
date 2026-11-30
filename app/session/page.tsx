@@ -647,7 +647,7 @@ export default function SessionPage() {
 
           {/* 相談者（面接官） */}
           <div className="absolute inset-0 flex justify-center">
-            <div className="h-full w-full md:w-auto md:max-w-full md:aspect-[9/16]">{/* PC: 縦長の動画（9:16）が、横に引き伸ばされて顔が切れないよう、動画と同じ縦横比の枠にする */}
+            <div className="h-full w-full">{/* 動画は、スマホでは画面いっぱい（真ん中を切り取る）、PCでは切らずに全体を見せる（VideoStage） */}
               <CharacterAvatar
                 clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName}
                 speaking={tts.speaking && !isStarting}

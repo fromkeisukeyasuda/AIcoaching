@@ -6,7 +6,7 @@ import { SessionRecord } from "@/types";
 import { getTutorial, TutorialStep } from "@/lib/tutorial";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import type { CreditKind, CreditStatus } from "@/lib/creditDefs";
-import { getSettings, examBodyLabel, ExamBody } from "@/lib/settings";
+import { getSettings, saveSettings, ExamBody, EXAM_BODY_OPTIONS } from "@/lib/settings";
 import MenuArt from "@/components/MenuArt";
 
 /* ホーム（案A: 明るい地と多色の帯）。大きな英字の見出しと、色の帯のついたメニューのカード */
@@ -66,7 +66,24 @@ export default function HomePage() {
         {/* ═══ メニュー ═══ */}
         <div style={{ ...secHead, marginTop: inTutorial ? 34 : 14 }}>
           <h2 className="en" style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>Menu</h2>
-          <span style={{ fontSize: 12, color: "var(--ink3)" }}>{examBodyLabel(examBody)}の試験に合わせています</span>
+          {/* 受験する団体の選択（面接採点の区分と、口頭試問の質問が変わる。マイページの設定と同じ） */}
+          <div role="radiogroup" aria-label="受験する団体" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)" }}>
+            {EXAM_BODY_OPTIONS.map((o) => {
+              const on = examBody === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => { setExamBody(o.value); saveSettings({ examBody: o.value }); }}
+                  style={{ border: "none", cursor: "pointer", borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 800, fontFamily: "inherit", background: on ? "var(--ink)" : "transparent", color: on ? "var(--paper)" : "var(--ink2)" }}
+                >
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
         <div className="home-menu" style={{ display: "grid", gap: 14 }}>
           {MENU.map((m, i) => {

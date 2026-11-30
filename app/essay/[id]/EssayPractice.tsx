@@ -1,0 +1,161 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { fetchCredits, remaining } from "@/lib/creditsClient";
+import { getUid } from "@/lib/track";
+import { getSettings, planOf } from "@/lib/settings";
+import { normalizeEssayResult } from "@/lib/essay/normalize";
+import { draftKey, readEssayDraft, readEssayHistory, saveEssayAttempt, type EssayDraft } from "@/lib/essay/storage";
+import { countChars, type EssayAttempt, type EssayProblem } from "@/lib/essay/types";
+import EssayResultView from "../EssayResultView";
+
+const buttonClass = "rounded-xl bg-white px-5 py-3 text-sm font-bold text-black transition hover:bg-white/90 disabled:opacity-40";
+
+export default function EssayPractice({ problem }: { problem: EssayProblem }) {
+  const [draft, setDraft] = useState<EssayDraft | null>(null);
+  const [attempt, setAttempt] = useState<EssayAttempt | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
+  const [historic, setHistoric] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const resultHeading = useRef<HTMLDivElement>(null);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    setDraft(readEssayDraft(problem.id) ?? { answers: {}, attemptId: crypto.randomUUID(), pending: false });
+    const id = new URLSearchParams(window.location.search).get("attempt");
+    if (id) {
+      const saved = readEssayHistory().find((row) => row.id === id && row.problemId === problem.id);
+      if (saved) { setAttempt(saved); setHistoric(true); }
+      else setError("この記録は、見つかりませんでした。新しく、練習できます。");
+    }
+  }, [problem.id]);
+
+  function persist(next: EssayDraft) {
+    setDraft(next);
+    try {
+      localStorage.setItem(draftKey(problem.id), JSON.stringify(next));
+      setSaveMessage("下書きを、このブラウザに保存しました。");
+    } catch {
+      setSaveMessage("下書きを保存できません。再読み込みの前に、答案を控えてください。");
+    }
+  }
+
+  function changeAnswer(id: string, value: string) {
+    if (!draft) return;
+    persist({ answers: { ...draft.answers, [id]: value }, attemptId: draft.pending ? crypto.randomUUID() : draft.attemptId, pending: false });
+    setError("");
+  }
+
+  const invalid = !draft || problem.questions.some((q) => !(draft.answers[q.id] ?? "").trim() || countChars(draft.answers[q.id] ?? "") > q.maxChars);
+
+  async function submit(confirmRetry = false) {
+    if (!draft || invalid || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    const snapshot: EssayDraft = { ...draft, pending: true };
+    try {
+      const credits = await fetchCredits();
+      // 残り0なら、まず案内する。通信結果が不明の再送だけは、案内内から再確認できる。
+      if (credits && remaining(credits, "essay") === 0 && !(confirmRetry && draft.pending)) {
+        dialog.current?.showModal();
+        return;
+      }
+      persist(snapshot);
+      const response = await fetch("/api/essay", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ problemId: problem.id, answers: snapshot.answers, attemptId: snapshot.attemptId, uid: getUid(), plan: planOf(getSettings().historyView) }),
+      });
+      const data = await response.json();
+      if (response.status === 402 && data.code === "no_credit") {
+        persist({ ...snapshot, pending: false });
+        dialog.current?.showModal();
+        return;
+      }
+      if (!response.ok) throw new Error(data.error || "採点ができませんでした。もう一度、お試しください。");
+      const result = normalizeEssayResult(data, problem);
+      const record: EssayAttempt = { id: snapshot.attemptId, problemId: problem.id, answers: { ...snapshot.answers }, createdAt: new Date().toISOString(), result };
+      setAttempt(record);
+      setHistoric(false);
+      try {
+        saveEssayAttempt(record);
+        // 成功後に同じ答案を再度採点するときは、新しい試行にする。
+        localStorage.setItem(draftKey(problem.id), JSON.stringify({ answers: snapshot.answers, attemptId: crypto.randomUUID(), pending: false }));
+        setSaveMessage("結果を、このブラウザに保存しました。");
+      } catch { setSaveMessage("結果を保存できません。画面を閉じる前に、結果を控えてください。"); }
+      requestAnimationFrame(() => resultHeading.current?.focus());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "通信ができませんでした。同じ答案で、もう一度お試しください。");
+    } finally { submitting.current = false; setBusy(false); }
+  }
+
+  function practiceAgain() {
+    setAttempt(null);
+    setHistoric(false);
+    setError("");
+    // 過去の答案を見るだけでは、作成中の下書きを上書きしない。
+    if (!historic && attempt) persist({ answers: attempt.answers, attemptId: crypto.randomUUID(), pending: false });
+    window.history.replaceState(null, "", `/essay/${problem.id}`);
+  }
+
+  return (
+    <main className="screen-minh px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
+      <div className="mx-auto max-w-[860px]">
+        <Link href="/essay" className="inline-block py-3 text-sm text-white/65 hover:text-white">← 論述問題の一覧へ</Link>
+        <p className="mt-3 text-xs font-bold text-pink-200">{problem.level}　・　オリジナル練習問題</p>
+        <h1 className="text-grad mt-2 text-2xl font-extrabold sm:text-3xl">{problem.title}</h1>
+        <section className="glass mt-6 rounded-2xl p-5 sm:p-7">
+          <h2 className="font-bold">相談者の概要</h2>
+          <p className="mt-2 text-sm leading-7 text-white/85">{problem.summary}</p>
+        </section>
+        <section className="mt-7">
+          <h2 className="text-lg font-bold">逐語記録</h2>
+          <p className="mt-1 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。</p>
+          <ol className="glass mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl">
+            {problem.transcript.map((line) => <li key={line.no} className="grid grid-cols-[1.25rem_2rem_minmax(0,1fr)] items-baseline gap-2 px-3 py-4 sm:gap-3 sm:px-5">
+              <span className="text-right text-xs tabular-nums text-white/50">{line.no}</span>
+              <span className={`rounded px-1 py-0.5 text-center text-xs font-bold ${line.speaker === "CL" ? "bg-pink-400/15 text-pink-200" : "bg-emerald-300/10 text-emerald-200"}`}>{line.speaker}</span>
+              <p className="break-words text-sm leading-7 text-white/90">{line.text}</p>
+            </li>)}
+          </ol>
+        </section>
+
+        {attempt ? <>
+          <div ref={resultHeading} tabIndex={-1} className="scroll-mt-20 outline-none"><EssayResultView attempt={attempt} problem={problem} /></div>
+          <button className={`${buttonClass} mt-6 w-full`} onClick={practiceAgain}>{historic ? "下書きに戻り、練習する" : "答案を見直し、もう一度練習する"}</button>
+        </> : <form className="mt-8 space-y-5" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <h2 className="text-lg font-bold">設問と、あなたの答案</h2>
+          <p className="text-xs leading-6 text-white/60">空白・改行・句読点も、1文字として数えます。すべての設問に、字数以内で答えてください。</p>
+          {problem.questions.map((q, index) => {
+            const value = draft?.answers[q.id] ?? "";
+            const count = countChars(value);
+            return <section key={q.id} className="glass rounded-2xl p-5 sm:p-7">
+              <h3 className="font-bold">設問{index + 1}　<span className="text-sm text-pink-200">{q.points}点</span></h3>
+              <label htmlFor={q.id} className="mt-3 block text-sm leading-7">{q.prompt}</label>
+              <textarea id={q.id} rows={5} value={value} disabled={!draft || busy} aria-describedby={`${q.id}-count`} aria-invalid={count > q.maxChars} onChange={(e) => changeAnswer(q.id, e.target.value)} className="mt-3 block w-full resize-y rounded-xl border border-white/20 bg-black/20 p-3 text-base leading-7 text-white outline-none focus:border-pink-300 focus:ring-1 focus:ring-pink-300 disabled:opacity-60" />
+              <p id={`${q.id}-count`} className={`mt-2 text-right text-xs ${count > q.maxChars ? "text-red-300" : "text-white/60"}`}>{count} / {q.maxChars}字{count > q.maxChars ? "　字数を、減らしてください。" : "以内"}</p>
+            </section>;
+          })}
+          <p className="text-xs leading-6 text-white/60">採点1回で、論述評価を1回使います。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>
+          {draft?.pending && <p className="text-xs leading-6 text-pink-200">前の採点の結果を、再確認できます。同じ答案の再送では、回数を重ねて使いません。答案を変えると、新しい採点になります。</p>}
+          <button type="submit" disabled={invalid || busy} className={`${buttonClass} w-full`}>{busy ? "採点しています。そのまま、お待ちください。" : draft?.pending ? "同じ答案で、採点を再確認する" : "答案を提出し、採点する"}</button>
+        </form>}
+        <p role="status" className="mt-4 text-xs leading-6 text-white/60">{saveMessage}</p>
+        {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-200">{error}</p>}
+        <dialog ref={dialog} aria-labelledby="credit-title" className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/20 bg-[#211b30] p-6 text-white backdrop:bg-black/70">
+          <h2 id="credit-title" className="text-lg font-bold">論述評価の回数を、使い切りました</h2>
+          <p className="mt-4 text-sm leading-7 text-white/80">Freeは、お試しの1回だけです。月が変わっても、回数は戻りません。Proは、ひと月4回です。日本時間の、翌月1日に戻ります。</p>
+          <p className="mt-3 text-sm leading-7 text-white/80">答案は、下書きとして残せます。採点せずに、練習を続けられます。</p>
+          {draft?.pending && <>
+            <p className="mt-3 text-sm leading-7 text-white/80">前の採点で、回数を使った可能性があります。同じ答案なら、回数を重ねて使わずに、採点を再確認できます。</p>
+            <button type="button" onClick={() => { dialog.current?.close(); void submit(true); }} className={`${buttonClass} mt-5 w-full`}>同じ答案で、採点を再確認する</button>
+          </>}
+          <button type="button" autoFocus onClick={() => dialog.current?.close()} className={`${buttonClass} mt-5 w-full`}>閉じて、答案に戻る</button>
+        </dialog>
+      </div>
+    </main>
+  );
+}

@@ -45,7 +45,7 @@ export default function HomePage() {
 
   return (
     <main className="screen-minh" style={{ padding: "0 16px 24px" }}>
-      <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+      <div className="home-fit" style={{ maxWidth: 1120, margin: "0 auto" }}>
 
         {/* ═══ ヒーロー ═══ */}
         <section style={{ padding: "4px 0 8px" }}>

@@ -77,11 +77,11 @@ function harness() {
   };
 }
 
-test("両団体の6題が、本番の構成・配点・字数を満たす", () => {
-  assert.equal(essayProblems.length, 6);
-  assert.equal(new Set(essayProblems.map((p) => p.id)).size, 6);
+test("両団体の18題が、本番の構成・配点・字数を満たす", () => {
+  assert.equal(essayProblems.length, 18);
+  assert.equal(new Set(essayProblems.map((p) => p.id)).size, 18);
   for (const body of ["council", "jcda"]) {
-    assert.deepEqual(essayProblemsFor(body).map((p) => p.level), ["基礎", "標準", "応用"]);
+    assert.deepEqual(essayProblemsFor(body).map((p) => p.level), ["基礎", "基礎", "基礎", "標準", "標準", "標準", "応用", "応用", "応用"]);
   }
   for (const p of essayProblems) {
     if (p.examBody === "council") {

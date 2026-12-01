@@ -39,7 +39,7 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   tanaka: {
     dir: "/characters/video/tanaka", prefix: "tanaka_",
     clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile"],
-    backdrop: "/characters/tanaka_3d.webp",
+    backdrop: "/characters/video/tanaka/tanaka_backdrop.webp",
   },
 };
 

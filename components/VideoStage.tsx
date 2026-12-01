@@ -18,6 +18,10 @@ const THUMB_STEP = 0.2;     // 姿勢の見本を、何秒ごとにとるか
 
 type Thumb = { t: number; px: Uint8ClampedArray };
 
+/** 1回だけ流す動画（ループしない。いつも最初から流す） */
+const ONE_SHOT: VideoClip[] = ["nod", "surprised"];
+const isOneShot = (c: VideoClip) => ONE_SHOT.includes(c);
+
 /** 人物のいる真ん中（横 30〜70%）の差の平均 */
 function personDiff(a: Uint8ClampedArray, b: Uint8ClampedArray): number {
   let s = 0, n = 0;
@@ -46,12 +50,20 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
     if (avatar.clips.includes("nod")) setNodding(true);
   }, [nodKey, avatar]);
 
-  const want: VideoClip = pickClip(avatar, { speaking, nodding, emotion });
+  // 驚きは1回だけ。流し終えたら、次に表情が変わるまで、ふつうの顔で聞く
+  const [surpriseDone, setSurpriseDone] = useState(false);
+  useEffect(() => { setSurpriseDone(false); }, [emotion]);
+  const want: VideoClip = pickClip(avatar, { speaking, nodding, emotion: surpriseDone && emotion === "surprised" ? undefined : emotion });
+  const endShot = (clip: VideoClip) => {
+    if (clip === "nod") setNodding(false);
+    if (clip === "surprised") setSurpriseDone(true);
+  };
   const wantRef = useRef(want);
   wantRef.current = want;
   const waitRef = useRef({ clip: want, since: 0, wait: 0 });
   if (waitRef.current.clip !== want) {
-    waitRef.current = { clip: want, since: performance.now(), wait: speaking ? WAIT_TALK_MS : WAIT_MS };
+    // 話し始め・うなずき・驚きは、すぐ反応したいので、短く待つ
+    waitRef.current = { clip: want, since: performance.now(), wait: speaking || isOneShot(want) ? WAIT_TALK_MS : WAIT_MS };
   }
 
   // 動画の種類ごとの <video>
@@ -90,13 +102,14 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
     (async () => {
       await new Promise((r) => setTimeout(r, 1000));   // 最初の表示を先に
       for (const clip of avatar.clips) {
-        if (stopped || !ctx || clip === "nod") continue;
+        if (stopped || !ctx) continue;
         try {
           const loaded = once("loadeddata");
           v.src = clipSrc(avatar, clip);
           await loaded;
           // 終わり近くのコマは使わない（すぐループのつなぎ目になるため）
-          const end = Math.min(avatar.seconds?.[clip] ?? v.duration, v.duration) - 0.8;
+          // 1回だけ流す動画は、最初のコマだけ（いつも最初から流すため）
+          const end = isOneShot(clip) ? 0.01 : Math.min(avatar.seconds?.[clip] ?? v.duration, v.duration) - 0.8;
           const list: Thumb[] = [];
           for (let t = 0; t < end && !stopped; t += THUMB_STEP) {
             const seeked = once("seeked");
@@ -190,15 +203,15 @@ export default function VideoStage({ avatar, speaking, emotion, nodKey, alt }: {
             src={clipSrc(avatar, clip)}
             muted
             playsInline
-            loop={clip !== "nod"}
+            loop={!isOneShot(clip)}
             preload="auto"
-            onEnded={() => { if (clip === "nod") setNodding(false); }}
-            // 長さの指定（lib/videoAvatars.ts の seconds）があれば、その秒数で、ループに戻す（うなずきは、終える）
+            onEnded={() => { if (isOneShot(clip)) endShot(clip); }}
+            // 長さの指定（lib/videoAvatars.ts の seconds）があれば、その秒数で、ループに戻す（1回だけの動画は、終える）
             onTimeUpdate={(e) => {
               const limit = avatar.seconds?.[clip];
               const el = e.currentTarget;
               if (!limit || el.currentTime < limit) return;
-              if (clip === "nod") { el.pause(); setNodding(false); } else el.currentTime = 0;
+              if (isOneShot(clip)) { el.pause(); if (clip === frontRef.current) endShot(clip); } else el.currentTime = 0;
             }}
             className="absolute inset-0 h-full w-full object-cover md:object-contain"
             // 重ねるのは、入ってくる動画だけ。出ていく動画は、重ね終わったら、すぐ下で消す（もう一度浮かび上がらない）

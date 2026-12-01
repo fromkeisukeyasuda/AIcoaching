@@ -11,11 +11,12 @@ export default function EssayResultView({ attempt, problem }: { attempt: EssayAt
         <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-white/85">{attempt.result.overallComment}</p>
         <p className="mt-3 text-xs leading-6 text-white/55">AIによる、学習用の参考評価です。公式の採点や、合否の判定ではありません。</p>
       </div>
-      {problem.questions.map((q, index) => {
+      {problem.questions.map((q) => {
         const feedback = attempt.result.questions.find((row) => row.id === q.id)!;
         return (
           <article key={q.id} className="glass rounded-2xl p-5 sm:p-7">
-            <h3 className="font-bold">設問{index + 1}　<span className="text-[#D9381E]">{feedback.score} / {q.points}点</span></h3>
+            <h3 className="font-bold">{q.label}　<span className="text-[#D9381E]">{feedback.score} / {q.points}点</span></h3>
+            {q.group && <p className="mt-2 text-sm leading-7 text-white/80">{q.group.prompt}</p>}
             <p className="mt-2 text-sm leading-7 text-white/80">{q.prompt}</p>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div><h4 className="text-sm font-bold text-white/65">あなたの答案</h4><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7">{attempt.answers[q.id]}</p></div>

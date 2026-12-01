@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { getUid } from "@/lib/track";
-import { getSettings, planOf } from "@/lib/settings";
+import { getSettings, planOf, examBodyLabel } from "@/lib/settings";
 import { normalizeEssayResult } from "@/lib/essay/normalize";
 import { draftKey, readEssayDraft, readEssayHistory, saveEssayAttempt, type EssayDraft } from "@/lib/essay/storage";
 import { countChars, type EssayAttempt, type EssayProblem } from "@/lib/essay/types";
 import EssayResultView from "../EssayResultView";
+import EssayProblemDocument from "../EssayProblemDocument";
 
 const buttonClass = "rounded-xl bg-white px-5 py-3 text-sm font-bold text-black transition hover:bg-white/90 disabled:opacity-40";
 
@@ -104,39 +105,40 @@ export default function EssayPractice({ problem }: { problem: EssayProblem }) {
   return (
     <main className="screen-minh px-4 pb-12 pt-5 sm:px-8 sm:pt-8">
       <div className="mx-auto max-w-[860px]">
-        <Link href="/essay" className="inline-block py-3 text-sm text-white/65 hover:text-white">← 論述問題の一覧へ</Link>
+        <Link href="/essay" className="inline-block py-3 text-sm text-white/65 hover:text-white">← 論述練習の一覧へ</Link>
+        <p className="mt-3 rounded-xl bg-[#FF5A36]/10 px-4 py-3 text-sm font-bold text-[#D9381E]">{examBodyLabel(problem.examBody)}・実技（論述）50分・50点</p>
         <p className="mt-3 text-xs font-bold text-[#D9381E]">{problem.level}　・　オリジナル練習問題</p>
         <h1 className="text-grad mt-2 text-2xl font-extrabold sm:text-3xl">{problem.title}</h1>
-        <section className="glass mt-6 rounded-2xl p-5 sm:p-7">
-          <h2 className="font-bold">相談者の概要</h2>
-          <p className="mt-2 text-sm leading-7 text-white/85">{problem.summary}</p>
-        </section>
-        <section className="mt-7">
-          <h2 className="text-lg font-bold">逐語記録</h2>
-          <p className="mt-1 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。</p>
-          <ol className="glass mt-3 divide-y divide-white/10 overflow-hidden rounded-2xl">
-            {problem.transcript.map((line) => <li key={line.no} className="grid grid-cols-[1.25rem_2rem_minmax(0,1fr)] items-baseline gap-2 px-3 py-4 sm:gap-3 sm:px-5">
-              <span className="text-right text-xs tabular-nums text-white/50">{line.no}</span>
-              <span className={`rounded px-1 py-0.5 text-center text-xs font-bold ${line.speaker === "CL" ? "bg-[#FF5A36]/15 text-[#D9381E]" : "bg-emerald-300/10 text-emerald-700"}`}>{line.speaker}</span>
-              <p className="break-words text-sm leading-7 text-white/90">{line.text}</p>
-            </li>)}
-          </ol>
-        </section>
+        <EssayProblemDocument problem={problem} />
 
         {attempt ? <>
           <div ref={resultHeading} tabIndex={-1} className="scroll-mt-20 outline-none"><EssayResultView attempt={attempt} problem={problem} /></div>
           <button className={`${buttonClass} mt-6 w-full`} onClick={practiceAgain}>{historic ? "下書きに戻り、練習する" : "答案を見直し、もう一度練習する"}</button>
         </> : <form className="mt-8 space-y-5" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
-          <h2 className="text-lg font-bold">設問と、あなたの答案</h2>
+          <h2 className="text-lg font-bold">【設問】</h2>
           <p className="text-xs leading-6 text-white/60">空白・改行・句読点も、1文字として数えます。すべての設問に、字数以内で答えてください。</p>
-          {problem.questions.map((q, index) => {
-            const value = draft?.answers[q.id] ?? "";
-            const count = countChars(value);
-            return <section key={q.id} className="glass rounded-2xl p-5 sm:p-7">
-              <h3 className="font-bold">設問{index + 1}　<span className="text-sm text-[#D9381E]">{q.points}点</span></h3>
-              <label htmlFor={q.id} className="mt-3 block text-sm leading-7">{q.prompt}</label>
-              <textarea id={q.id} rows={5} value={value} disabled={!draft || busy} aria-describedby={`${q.id}-count`} aria-invalid={count > q.maxChars} onChange={(e) => changeAnswer(q.id, e.target.value)} className="mt-3 block w-full resize-y rounded-xl border border-white/20 bg-black/20 p-3 text-base leading-7 text-white outline-none focus:border-[#FF5A36] focus:ring-1 focus:ring-[#FF5A36] disabled:opacity-60" />
-              <p id={`${q.id}-count`} className={`mt-2 text-right text-xs ${count > q.maxChars ? "text-red-700" : "text-white/60"}`}>{count} / {q.maxChars}字{count > q.maxChars ? "　字数を、減らしてください。" : "以内"}</p>
+          {problem.questions.filter((q, index, questions) => !q.group || questions.findIndex((other) => other.group?.id === q.group?.id) === index).map((q) => {
+            const fields = q.group ? problem.questions.filter((other) => other.group?.id === q.group?.id) : [q];
+            return <section key={q.group?.id ?? q.id} className="glass rounded-2xl p-5 sm:p-7">
+              <h3 className="font-bold">{q.group?.label ?? q.label}　<span className="text-sm text-[#D9381E]">（{fields.reduce((sum, field) => sum + field.points, 0)}点{q.group ? "：10点×2" : ""}）</span></h3>
+              <p className="mt-3 text-sm leading-7">{q.group?.prompt ?? q.prompt}</p>
+              {fields.map((field) => {
+                const value = draft?.answers[field.id] ?? "";
+                const count = countChars(value);
+                const missing = field.keywords?.filter((word) => !value.includes(word)) ?? [];
+                return <div key={field.id} className="mt-4">
+                  <label htmlFor={field.id} className="block text-sm font-bold">{q.group ? `${field.prompt}（${field.points}点）` : `${field.label}の答案`}</label>
+                  <p id={`${field.id}-guide`} className="mt-2 text-xs text-white/65">解答欄の目安: {field.lines}行（{field.maxChars}字以内）</p>
+                  {field.keywords && <div id={`${field.id}-keywords`} className="mt-3 border border-white/25 p-3 text-sm leading-7">
+                    <p className="font-bold">指定語句</p>
+                    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">{field.keywords.map((word) => <li key={word} className={value.includes(word) ? "font-bold underline underline-offset-4" : "text-white/45"}>{value.includes(word) ? "✓ " : ""}{word}</li>)}</ul>
+                    <p className="mt-2 text-xs text-white/65">下線の代わりに、自動で判定します。</p>
+                    <p className="mt-1 text-xs" aria-live="polite">{missing.length ? `使っていない語句: ${missing.join(" / ")}` : "指定語句を、すべて使っています。"}</p>
+                  </div>}
+                  <textarea id={field.id} rows={field.lines} value={value} disabled={!draft || busy} aria-describedby={`${field.id}-guide ${field.id}-count${field.keywords ? ` ${field.id}-keywords` : ""}`} aria-invalid={count > field.maxChars} onChange={(e) => changeAnswer(field.id, e.target.value)} className="mt-3 block w-full resize-y rounded-xl border border-white/20 bg-black/20 p-3 text-base leading-8 text-white outline-none focus:border-[#FF5A36] focus:ring-1 focus:ring-[#FF5A36] disabled:opacity-60" />
+                  <p id={`${field.id}-count`} className={`mt-2 text-right text-xs ${count > field.maxChars ? "text-red-700" : "text-white/60"}`}>{count} / {field.maxChars}字{count > field.maxChars ? "　字数を、減らしてください。" : "以内"}</p>
+                </div>;
+              })}
             </section>;
           })}
           <p className="text-xs leading-6 text-white/60">採点1回で、論述評価を1回使います。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>

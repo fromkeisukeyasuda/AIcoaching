@@ -1,20 +1,42 @@
 export interface EssayQuestion {
   id: string;
+  label: string;
   prompt: string;
+  lines: 2 | 3 | 5;
   maxChars: number;
   points: number;
   modelAnswer: string;
   rubric: string[];
+  group?: { id: string; label: string; prompt: string };
+  keywords?: string[];
 }
 
-export interface EssayProblem {
+interface EssayProblemBase {
   id: string;
   title: string;
-  level: string;
+  level: "基礎" | "標準" | "応用";
   summary: string;
-  transcript: { no: number; speaker: "CL" | "CC"; text: string }[];
   questions: EssayQuestion[];
 }
+
+export type CouncilParagraph = { kind: "cl"; text: string } | { kind: "cc"; text: string; underline?: true };
+export interface CouncilProblem extends EssayProblemBase {
+  examBody: "council";
+  client: { profile: string; background: string; family: string };
+  interview: string;
+  paragraphs: CouncilParagraph[];
+  impression: string;
+}
+export interface JcdaLine { speaker: "CL" | "CCt"; no: number; text: string }
+export interface JcdaProblem extends EssayProblemBase {
+  examBody: "jcda";
+  clientInfo: string[];
+  counselorInfo: string;
+  common: JcdaLine[];
+  laterA: JcdaLine[];
+  laterB: JcdaLine[];
+}
+export type EssayProblem = CouncilProblem | JcdaProblem;
 
 export type EssayAnswers = Record<string, string>;
 export interface EssayFeedback {

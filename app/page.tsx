@@ -56,7 +56,7 @@ export default function HomePage() {
             <div className="reveal" style={{ ...stagger(2), marginTop: 24, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>はじめての方へ ・ 約15分</div>
-                <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>面談の型を知って、1回練習する</div>
+                <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>チュートリアルで面接の型を学ぶ</div>
               </div>
               <Link href="/tutorial" className="btn-primary" style={btn}>{tutorialStep === "welcome" ? "はじめる →" : "続きから →"}</Link>
             </div>

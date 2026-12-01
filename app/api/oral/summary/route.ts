@@ -21,7 +21,7 @@ export async function POST(req: Request) {
 
   const prompt = `あなたは、キャリアコンサルティングの面接試験の面接官です。口頭試問（${items.length}問）が終わりました。各問の答えと講評をもとに、総評をまとめてください。
 
-【面談の相談者】${scenario.clientName}（${scenario.clientRole}）／${scenario.description}
+【面接の相談者】${scenario.clientName}（${scenario.clientRole}）／${scenario.description}
 
 【口頭試問の記録】
 ${body}

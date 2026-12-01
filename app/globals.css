@@ -103,7 +103,7 @@
 
 /* 画面いっぱいに使うページ用の高さ（ナビ分を引く）。dvh = スマホのアドレスバーを考慮 */
 .screen-h    { height: calc(100vh - 64px); height: calc(100dvh - 64px); }
-.screen-minh { min-height: calc(100vh - 64px); min-height: calc(100dvh - 64px); }
+.screen-minh { min-height: calc(100vh - 70px); min-height: calc(100dvh - 70px); }  /* 上の色の帯 6px + メニュー 64px */
 
 .bottom-tabs { display: none; }
 

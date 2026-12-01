@@ -10,7 +10,7 @@ import OverallBar from "@/components/OverallBar";
 import { saveSettings } from "@/lib/settings";
 
 /* チュートリアル: 1画面に1つのことだけを示して、順番に進める。
-   はじめに / 面談の型 / 面談（練習画面で、ミッションつき）/ 結果 */
+   はじめに / 面接の型 / 面接（練習画面で、ミッションつき）/ 結果 */
 
 const LAYERS = [
   { name: "行動層", hint: "やりがい・達成感", color: "#0F8A57" },
@@ -69,11 +69,11 @@ export default function TutorialPage() {
   if (step === "welcome") {
     return (
       <Shell index={index}>
-        <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面談を、一緒に</h1>
+        <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面接を、一緒に</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          約15分で、面談の型を知り、佐藤 美咲さんと1回面談して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
+          約15分で、面接の型を知り、佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
         </p>
-        <NumberedList items={["面談の型を知る", "佐藤さんと面談（ミッションつき）", "口頭試問と、結果の確認"]} />
+        <NumberedList items={["面接の型を知る", "佐藤さんと面接（ミッションつき）", "口頭試問と、結果の確認"]} />
         <Primary onClick={() => go("model")}>はじめる</Primary>
       </Shell>
     );
@@ -82,7 +82,7 @@ export default function TutorialPage() {
   if (step === "model") {
     return (
       <Shell index={index}>
-        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">面談の型：三層モデル</h1>
+        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">面接の型：三層モデル</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
           相談者の話は、3つの層に分けて聴くと、整理しやすくなります。表の話から、少しずつ、深いところへ。
         </p>
@@ -105,14 +105,14 @@ export default function TutorialPage() {
   if (step === "practice") {
     return (
       <Shell index={index}>
-        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">佐藤さんと、面談してみよう</h1>
+        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">佐藤さんと、面接してみよう</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
           会社員の佐藤 美咲さん（28歳）が、キャリアの悩みを話します。画面の上に、ミッションが出ます。
         </p>
         <NumberedList items={MISSIONS.map((m) => m.title)} />
         <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">あなたが1回話すたびに、次のミッションへ進みます。</p>
         <p className="mt-4 text-[12.5px] leading-[1.8] text-white/55">終わったら、面接官から、2つだけ質問されます。</p>
-        <Primary onClick={() => router.push("/session?tutorial=1")}>面談をはじめる</Primary>
+        <Primary onClick={() => router.push("/session?tutorial=1")}>面接をはじめる</Primary>
       </Shell>
     );
   }
@@ -134,7 +134,7 @@ function ResultStep({ index, onFinish }: { index: number; onFinish: () => void }
   return (
     <Shell index={index}>
       <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">おつかれさまでした</h1>
-      <p className="mt-2 text-[14px] leading-[1.9] text-white/75">はじめての面談が、できました。いまの力は、こちらです。</p>
+      <p className="mt-2 text-[14px] leading-[1.9] text-white/75">はじめての面接が、できました。いまの力は、こちらです。</p>
       <div className="glass mt-5 rounded-2xl p-5">
         <OverallBar overall={overall} />
         <div className="mt-5 text-[11px] font-bold text-white/45">今日のチャレンジ</div>

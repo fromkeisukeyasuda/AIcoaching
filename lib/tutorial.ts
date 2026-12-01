@@ -4,15 +4,15 @@ export type TutorialStep = "welcome" | "model" | "practice" | "result" | "done";
 
 export const TUTORIAL_STEPS: { key: TutorialStep; label: string }[] = [
   { key: "welcome", label: "はじめに" },
-  { key: "model", label: "面談の型" },
-  { key: "practice", label: "面談" },
+  { key: "model", label: "面接の型" },
+  { key: "practice", label: "面接" },
   { key: "result", label: "結果" },
 ];
 
 export const TUTORIAL_SCENARIO_ID = "career-change";   // 佐藤 美咲さん
 export const TUTORIAL_ORAL_QUESTIONS = 2;              // チュートリアルの口頭試問は、短く2問
 
-/** 面談の中で、1つずつ出すミッション。あなたが1回話すたびに、次へ進む（例は、そのまま使える言い方） */
+/** 面接の中で、1つずつ出すミッション。あなたが1回話すたびに、次へ進む（例は、そのまま使える言い方） */
 export const MISSIONS = [
   { title: "受けとめる", detail: "相談者の言葉を、そのまま返して、受けとめましょう。", example: "「今の仕事に、モヤモヤしているのですね」" },
   { title: "気持ちを聴く", detail: "「どんなところが」「どのように」で、気持ちや背景を聴きましょう。", example: "「どんなところに、一番モヤモヤしますか」" },
@@ -21,8 +21,8 @@ export const MISSIONS = [
 
 export interface TutorialProgress {
   step: TutorialStep;
-  mission: number;         // 面談中のミッション（0から）
-  session?: string;        // チュートリアルの面談の ID（開始時刻）。評価のあと、結果の画面へ進めるために使う
+  mission: number;         // 面接中のミッション（0から）
+  session?: string;        // チュートリアルの面接の ID（開始時刻）。評価のあと、結果の画面へ進めるために使う
 }
 
 const KEY = "tutorialProgress";
@@ -32,7 +32,7 @@ const STEP_KEYS: string[] = [...TUTORIAL_STEPS.map((s) => s.key), "done"];
 export function getTutorial(): TutorialProgress {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    if (raw && raw.step === "quiz") raw.step = "practice";   // 以前の「主訴クイズ」の途中だった人は、面談へ進める（クイズは、なくした）
+    if (raw && raw.step === "quiz") raw.step = "practice";   // 以前の「主訴クイズ」の途中だった人は、面接へ進める（クイズは、なくした）
     if (raw && STEP_KEYS.includes(raw.step)) {
       return { step: raw.step, mission: Number.isInteger(raw.mission) ? raw.mission : 0, session: typeof raw.session === "string" ? raw.session : undefined };
     }

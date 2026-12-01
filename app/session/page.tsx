@@ -119,7 +119,7 @@ export default function SessionPage() {
       // 30分以上、放置されていたら、途中状態を捨てて、最初から（保存の時刻がない古い保存も、捨てる）
       if (!saved?.savedAt || Date.now() - saved.savedAt > IN_PROGRESS_MAX_IDLE_MS) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       if (!saved?.scenario || !Array.isArray(saved.messages) || saved.messages.length === 0) return;
-      // チュートリアルとして開いたときは、チュートリアルの面談だけを復元する（別の練習の途中は、使わない）
+      // チュートリアルとして開いたときは、チュートリアルの面接だけを復元する（別の練習の途中は、使わない）
       if (new URLSearchParams(window.location.search).get("tutorial") && saved.scenario.id !== TUTORIAL_SCENARIO_ID) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       startedRef.current = true;
       setSelectedScenario(saved.scenario);
@@ -336,7 +336,7 @@ export default function SessionPage() {
     [streamResponse, tts]
   );
 
-  /* ── チュートリアル: ?tutorial=1 で開いたら、佐藤さんの面談を自動で始め、ミッションを1つずつ出す ── */
+  /* ── チュートリアル: ?tutorial=1 で開いたら、佐藤さんの面接を自動で始め、ミッションを1つずつ出す ── */
   const [tutorial, setTutorial] = useState(false);
   const [ttsWaited, setTtsWaited] = useState(false);
   useEffect(() => {
@@ -352,7 +352,7 @@ export default function SessionPage() {
     if (scenario) startSession(scenario);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tutorial, tts.checked, ttsWaited]);
-  /* チュートリアルの面談の ID（開始時刻）を覚えておく。評価のあと、結果の画面へ進めるため */
+  /* チュートリアルの面接の ID（開始時刻）を覚えておく。評価のあと、結果の画面へ進めるため */
   useEffect(() => {
     if (tutorial && sessionStartTime) saveTutorial({ step: "practice", session: sessionStartTime });
   }, [tutorial, sessionStartTime]);
@@ -392,14 +392,14 @@ export default function SessionPage() {
   };
 
   const userMsgCount = messages.filter((m) => m.role === "user").length;
-  const spoken = Math.max(0, userMsgCount - 1); // 面談の最初に自動で送る、あいさつの分を除いた、あなたの発言の数
+  const spoken = Math.max(0, userMsgCount - 1); // 面接の最初に自動で送る、あいさつの分を除いた、あなたの発言の数
 
   /* 終了後の、口頭試問と面接官評価（「はい」を選んだとき） */
   const oral = useOralExam({ tts, scenario: selectedScenario, messages, startedAt: sessionStartTime, onSkip: endWithoutOral, questionCount: tutorial ? TUTORIAL_ORAL_QUESTIONS : undefined });
   oralRef.current = oral;
   const inOral = oral.phase === "oral" || oral.phase === "finishing" || oral.phase === "result";
 
-  /* 経過時間（面談を始めてから）。1秒ごとに進める */
+  /* 経過時間（面接を始めてから）。1秒ごとに進める */
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!sessionStartTime) return;

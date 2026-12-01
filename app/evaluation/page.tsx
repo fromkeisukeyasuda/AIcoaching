@@ -11,7 +11,7 @@ import { withSelfEvaluation } from "@/lib/exam";
 import { getSettings } from "@/lib/settings";
 import { clearEvalCaches, fetchEvaluation, readCachedEvaluation, readCachedOral } from "@/lib/evalClient";
 
-/* 面談の終了後に、AIが評価と振り返りシートを作る待ち画面。
+/* 面接の終了後に、AIが評価と振り返りシートを作る待ち画面。
    できあがったら、記録（振り返り）の画面を開く。評価の結果の表示は、記録の画面だけで行う */
 export default function EvaluationPage() {
   const router = useRouter();
@@ -55,7 +55,7 @@ export default function EvaluationPage() {
       } catch { /* 容量超過などは無視。記録の画面には、保存できた分だけ出る */ }
       clearEvalCaches();
       track("eval", "practice");
-      // チュートリアルの面談なら、結果のステップへ戻る
+      // チュートリアルの面接なら、結果のステップへ戻る
       if (getTutorial().session === record.id) { saveTutorial({ step: "result" }); router.replace("/tutorial"); return; }
       router.replace(`/history?open=${encodeURIComponent(record.id)}`);
     };

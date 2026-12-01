@@ -10,7 +10,7 @@ export interface Coach {
   persona: string;
   voicePrefs: string[]; // VOICEVOXスピーカー名（優先順位順）
   images: Record<CoachEmotion, string> | null; // null = 画像なし（カスタムシナリオ用）
-  scenarioId?: string;  // 面談練習の相談者キャラが演じるシナリオ
+  scenarioId?: string;  // 面接練習の相談者キャラが演じるシナリオ
   icon?: string;
 }
 
@@ -82,7 +82,7 @@ export function getCoach(id: string | null | undefined): Coach | undefined {
   return coaches.find((c) => c.id === id);
 }
 
-/* ── 面談練習(/session): 相談者役の3キャラ（既存シナリオに対応） ── */
+/* ── 面接練習(/session): 相談者役の3キャラ（既存シナリオに対応） ── */
 export const clients: Coach[] = [
   {
     id: "tanaka",

@@ -25,12 +25,12 @@ export async function POST(req: Request) {
     .join("\n")
     .slice(-7000);
 
-  const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、面接試験の面接官です。受験者（CC）が行った面談のロールプレイについて、口頭試問を行っています。
+  const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、面接試験の面接官です。受験者（CC）が行った面接のロールプレイについて、口頭試問を行っています。
 次の質問に対する、受験者の答えを、評価してください。
 
-【面談の相談者】${scenario.clientName}（${scenario.clientRole}）／${scenario.description}
+【面接の相談者】${scenario.clientName}（${scenario.clientRole}）／${scenario.description}
 
-【実際の面談の記録（CC=受験者）】
+【実際の面接の記録（CC=受験者）】
 ${log}
 
 【質問】${question}
@@ -41,7 +41,7 @@ ${answer.trim() || "（無回答）"}
 ${oralRubric(body, key)}
 
 【評価のしかた】
-- 答えが、実際の面談の記録と合っているかを確認する。記録にない出来事を述べていたら、減点する
+- 答えが、実際の面接の記録と合っているかを確認する。記録にない出来事を述べていたら、減点する
 - 100点満点。甘くしすぎず、観点にどれだけ応えているかで、差をつける。無回答や、ほぼ無内容なら、20点以下
 - headline: 面接官としての一言（1文、40文字以内）
 - good: 良かった点（1〜2文。受験者の言葉を「」で引用してよい）

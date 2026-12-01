@@ -1,6 +1,6 @@
 import { SkillAxis } from "@/lib/skills";
 
-/* 面談スキルのレーダーチャート（6軸）。今回の点数と、これまでの平均を重ねて表示する */
+/* 面接スキルのレーダーチャート（6軸）。今回の点数と、これまでの平均を重ねて表示する */
 const SIZE = 300;
 const C = SIZE / 2;
 const R = 92;       // 外枠の半径
@@ -19,7 +19,7 @@ export default function SkillRadar({ axes }: { axes: SkillAxis[] }) {
   const label = axes.map((a) => `${a.label} ${a.value ?? "未測定"}`).join("、");
 
   return (
-    <svg viewBox={`-16 22 ${SIZE + 12} ${SIZE - 30}`} role="img" aria-label={`面談スキルのレーダーチャート。${label}`} style={{ width: "100%", maxWidth: 380, display: "block", margin: "0 auto" }}>
+    <svg viewBox={`-16 22 ${SIZE + 12} ${SIZE - 30}`} role="img" aria-label={`面接スキルのレーダーチャート。${label}`} style={{ width: "100%", maxWidth: 380, display: "block", margin: "0 auto" }}>
       {/* 目盛り（25・50・75・100） */}
       {[25, 50, 75, 100].map((g) => (
         <path key={g} d={toPath(axes.map((_, i) => point(i, n, g)))} fill="none" stroke="rgba(27,26,31,0.10)" strokeWidth={1} />

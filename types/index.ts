@@ -32,7 +32,7 @@ export interface ImprovementReview {
   comment: string;    // AIによるコメント
 }
 
-/** 面談プロセス分析（三層モデルの推移）の1フェーズ */
+/** 面接プロセス分析（三層モデルの推移）の1フェーズ */
 export interface SheetPhase {
   phase: string;   // 導入・防衛解除 など
   client: string;  // クライエントの状態・発言の要点
@@ -44,13 +44,13 @@ export interface SheetPhase {
 export interface ReflectionSheet {
   situation: string;                               // 相談場面・導入状況
   layers: { role: string; action: string; being: string }; // 役割層・行動層・存在層
-  phases: SheetPhase[];                            // A. 面談プロセス分析
+  phases: SheetPhase[];                            // A. 面接プロセス分析
   oral: {                                          // B. 口頭試問 整合性マトリクス
     done: string;       // ① できたこと
     improve: string;    // ② 改善点
     complaint: string;  // ③ 主訴
     view: string;       // ④ 見立て
-    plan: string;       // ⑤ 今後の面談方針
+    plan: string;       // ⑤ 今後の面接方針
   };
   consistency: string;                             // 5問の整合性コメント
   keyQuestions: { label: string; question: string; effect: string }[]; // C. キークエスチョン

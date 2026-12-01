@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   }: { messages: Message[]; scenario: Scenario; previousImprovements?: string[]; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean; examBody?: string } =
     await req.json();
 
-  // 面接採点のクレジットを、1回使う（同じ練習のやり直しは、数えない。チュートリアルの面談は、数えない）
+  // 面接採点のクレジットを、1回使う（同じ練習のやり直しは、数えない。チュートリアルの面接は、数えない）
   const me = tutorial ? null : await whoAmI(uid, clientPlan);
   const ref = typeof sessionId === "string" ? sessionId.slice(0, 64) : undefined;
   if (!tutorial) {
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
   const cats = examCategories(body);
 
   const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、実技（面接）試験の評価者です。
-以下の面談（ロールプレイ）を、${examBodyLabel(body)}の評価区分に沿って採点してください。受験者（ユーザー）を「CC」、相談者を「CL」と呼びます。
+以下の面接（ロールプレイ）を、${examBodyLabel(body)}の評価区分に沿って採点してください。受験者（ユーザー）を「CC」、相談者を「CL」と呼びます。
 
 【セッション情報】
 相談者: ${scenario.clientName}（${scenario.clientRole}）
@@ -74,7 +74,7 @@ ${body === "council" ? "（キャリ協の評価区分「自己評価」は、�
 - 各区分 10点満点。甘くしすぎず、会話の事実に基づいて差をつける。区分ごとの feedback には、会話の発言を「」で引用して、根拠を示す
 - overallScore は、各区分の合計を100点に換算した値（合格の目安は、60点以上）
 - 強み・改善点も、評価区分の言葉で書く
-- 区分ごとに、advice（今後に向けたアドバイス。2〜3文。次の面談で、何を、どうするか）と、example（その区分を伸ばす、CCの言い方の例を1つ。この面談の相談者に、実際にかけられる一言。「」は付けない。60文字以内）を書く
+- 区分ごとに、advice（今後に向けたアドバイス。2〜3文。次の面接で、何を、どうするか）と、example（その区分を伸ばす、CCの言い方の例を1つ。この面接の相談者に、実際にかけられる一言。「」は付けない。60文字以内）を書く
 ${sheetInstructions(scenario)}
 以下のJSON形式のみで返答してください（他のテキストは一切含めないこと）:
 {

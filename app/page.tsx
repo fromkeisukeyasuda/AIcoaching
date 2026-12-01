@@ -44,7 +44,7 @@ export default function HomePage() {
   const inTutorial = tutorialStep !== null && tutorialStep !== "done";
 
   return (
-    <main className="screen-minh" style={{ padding: "0 16px 56px" }}>
+    <main className="screen-minh" style={{ padding: "0 16px 24px" }}>
       <div style={{ maxWidth: 1120, margin: "0 auto" }}>
 
         {/* ═══ ヒーロー ═══ */}
@@ -53,7 +53,7 @@ export default function HomePage() {
 
           {/* はじめての方へ（チュートリアルが済むまで、出す） */}
           {inTutorial && (
-            <div className="reveal" style={{ ...stagger(2), marginTop: 24, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>
+            <div className="reveal" style={{ ...stagger(2), marginTop: 12, maxWidth: 640, display: "grid", gridTemplateColumns: "minmax(0,1fr) auto", gap: 12, alignItems: "center", background: "var(--card)", borderRadius: 18, padding: "16px 18px", boxShadow: "inset 0 0 0 1px var(--line)" }}>
               <div>
                 <div style={{ fontSize: 11, fontWeight: 700, color: "var(--ink3)" }}>はじめての方へ ・ 約15分</div>
                 <div style={{ marginTop: 2, fontSize: 18, fontWeight: 900 }}>チュートリアルで面接の型を学ぶ</div>
@@ -64,7 +64,7 @@ export default function HomePage() {
         </section>
 
         {/* ═══ メニュー ═══ */}
-        <div style={{ ...secHead, marginTop: inTutorial ? 34 : 14 }}>
+        <div style={{ ...secHead, marginTop: inTutorial ? 12 : 14 }}>
           <h2 className="en" style={{ margin: 0, fontSize: 30, fontWeight: 800 }}>Menu</h2>
           {/* 受験する団体の選択（面接採点の区分と、口頭試問の質問が変わる。マイページの設定と同じ） */}
           <div role="radiogroup" aria-label="受験する団体" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)" }}>

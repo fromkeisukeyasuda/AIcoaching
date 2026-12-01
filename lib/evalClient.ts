@@ -3,7 +3,7 @@ import { getUid } from "@/lib/track";
 import { getSettings, planOf } from "@/lib/settings";
 import { getTutorial } from "@/lib/tutorial";
 
-/* 面談の終了後の評価づくり（ブラウザ側）。
+/* 面接の終了後の評価づくり（ブラウザ側）。
    口頭試問を受けるときは、試問の間に、評価を先に作っておく。できた結果は、いったん localStorage に置き、
    評価の待ち画面（/evaluation）が、それを使って、記録を保存する。 */
 const EVAL_KEY = "coachingEval";
@@ -17,7 +17,7 @@ export function readHistory(): SessionRecord[] {
   }
 }
 
-/** 面談の評価（点数・振り返りシートなど）を、AIに作らせる */
+/** 面接の評価（点数・振り返りシートなど）を、AIに作らせる */
 export async function fetchEvaluation(session: SessionData, history: SessionRecord[]): Promise<EvaluationResult> {
   const res = await fetch("/api/evaluate", {
     method: "POST",

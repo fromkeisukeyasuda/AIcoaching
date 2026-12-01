@@ -402,7 +402,7 @@ export default function ConsultPage() {
             ) : (
               <>
                 <div className="flex items-end gap-2">
-                  {/* 入力ボックス（音声入力は、右端の内側。面談練習と同じ） */}
+                  {/* 入力ボックス（音声入力は、右端の内側。面接練習と同じ） */}
                   <div className="flex flex-1 items-end rounded-2xl bg-white/10 transition-colors focus-within:bg-white/15 [-webkit-tap-highlight-color:transparent]">
                     <textarea
                       value={input}

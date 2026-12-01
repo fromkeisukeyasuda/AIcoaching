@@ -35,9 +35,9 @@ async function withRetry<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** 面談の終了後の、口頭試問と面接官評価。
+/** 面接の終了後の、口頭試問と面接官評価。
    面接官が、団体（キャリ協3問 / JCDA 6問）の質問を順にする → 答えるたびに、裏で採点 → 最後に総評 → 評価の待ち画面へ。
-   口頭試問をしている間に、面談そのものの評価（振り返りシートなど）も、先に作っておく */
+   口頭試問をしている間に、面接そのものの評価（振り返りシートなど）も、先に作っておく */
 export function useOralExam(opts: {
   tts: TtsLike;
   scenario: Scenario | null;
@@ -59,7 +59,7 @@ export function useOralExam(opts: {
   const [dialog, setDialog] = useState<Message[]>([]);
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<OralResult | null>(null);
-  const [ready, setReady] = useState(false); // 面談の評価（振り返りシート）の用意ができたか
+  const [ready, setReady] = useState(false); // 面接の評価（振り返りシート）の用意ができたか
 
   const answersRef = useRef<string[]>([]);
   const feedbackRef = useRef<Promise<Feedback>[]>([]);
@@ -84,7 +84,7 @@ export function useOralExam(opts: {
     sessionRef.current = session;
     try { localStorage.setItem("coachingSession", JSON.stringify(session)); } catch { /* noop */ }
 
-    // 口頭試問をしている間に、面談の評価を作っておく（失敗したら、評価の待ち画面が、作り直す）
+    // 口頭試問をしている間に、面接の評価を作っておく（失敗したら、評価の待ち画面が、作り直す）
     evalRef.current = fetchEvaluation(session, readHistory())
       .then((r) => { cacheEvaluation(startedAt, r); return r; })
       .catch(() => null);
@@ -156,7 +156,7 @@ export function useOralExam(opts: {
     speak(message);
   }, [speak, QUESTIONS]);
 
-  /** 振り返りシートを見る（面談の評価が用意できてから） */
+  /** 振り返りシートを見る（面接の評価が用意できてから） */
   const review = useCallback(() => {
     tts.stop();
     router.push("/evaluation");

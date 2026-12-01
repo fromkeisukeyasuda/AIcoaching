@@ -1,6 +1,6 @@
 import { SessionRecord } from "@/types";
 
-/* 面談スキルの診断。練習後の評価・口頭試問の採点を、6つのスキル（0〜100）にまとめる。
+/* 面接スキルの診断。練習後の評価・口頭試問の採点を、6つのスキル（0〜100）にまとめる。
    会話の内容は使わない（端末内の、点数だけで計算する） */
 
 export type SkillKey = "listening" | "empathy" | "question" | "complaint" | "assessment" | "support";
@@ -30,12 +30,12 @@ const SKILLS: { key: SkillKey; label: string }[] = [
 ];
 
 const ADVICE: Record<SkillKey, Omit<SkillAdvice, "key" | "label">> = {
-  listening: { tip: "相手の言葉をそのまま返したり、短く要約したりしてから、次の問いに進む練習をしましょう。", cta: { label: "面談を練習する", href: "/session" } },
-  empathy: { tip: "出来事だけでなく、そのときの気持ちの言葉を拾って返す練習をしましょう。", cta: { label: "面談を練習する", href: "/session" } },
-  question: { tip: "「どんなところが一番気になりますか」のような、答えを広げる問いを増やしてみましょう。", cta: { label: "面談を練習する", href: "/session" } },
-  complaint: { tip: "客観的な事実と、主観的な苦悩を分けて捉える練習が、効果的です。面談のあと、口頭試問で、主訴を言葉にしてみましょう。", cta: { label: "面談を練習する", href: "/session" } },
-  assessment: { tip: "語りの根拠から、相談者の問題を仮説として立てる練習が、効果的です。面談のあと、口頭試問で、見立てを言葉にしてみましょう。", cta: { label: "面談を練習する", href: "/session" } },
-  support: { tip: "面談の終盤で、小さな一歩を一緒に決めて終える練習をしましょう。", cta: { label: "面談を練習する", href: "/session" } },
+  listening: { tip: "相手の言葉をそのまま返したり、短く要約したりしてから、次の問いに進む練習をしましょう。", cta: { label: "面接を練習する", href: "/session" } },
+  empathy: { tip: "出来事だけでなく、そのときの気持ちの言葉を拾って返す練習をしましょう。", cta: { label: "面接を練習する", href: "/session" } },
+  question: { tip: "「どんなところが一番気になりますか」のような、答えを広げる問いを増やしてみましょう。", cta: { label: "面接を練習する", href: "/session" } },
+  complaint: { tip: "客観的な事実と、主観的な苦悩を分けて捉える練習が、効果的です。面接のあと、口頭試問で、主訴を言葉にしてみましょう。", cta: { label: "面接を練習する", href: "/session" } },
+  assessment: { tip: "語りの根拠から、相談者の問題を仮説として立てる練習が、効果的です。面接のあと、口頭試問で、見立てを言葉にしてみましょう。", cta: { label: "面接を練習する", href: "/session" } },
+  support: { tip: "面接の終盤で、小さな一歩を一緒に決めて終える練習をしましょう。", cta: { label: "面接を練習する", href: "/session" } },
 };
 
 /** ホームに出す、今日のチャレンジ（練習の前に、意識することを一言で決める） */
@@ -112,21 +112,21 @@ export function computeSkills(records: SessionRecord[]): { axes: SkillAxis[]; ad
   if (measured.length > 0) {
     const weakest = measured.reduce((m, a) => (a.value < m.value ? a : m));
     const base = ADVICE[weakest.key];
-    // 次回のチャレンジ: そのチャレンジを意識した面談へ
-    const cta = { label: `面談で「${CHALLENGES[weakest.key]}」に挑戦`, href: "/session" };
+    // 次回のチャレンジ: そのチャレンジを意識した面接へ
+    const cta = { label: `面接で「${CHALLENGES[weakest.key]}」に挑戦`, href: "/session" };
     advice = { key: weakest.key, label: weakest.label, ...base, cta };
   }
   const unmeasured = axes.filter((a) => a.value === null).map((a) => a.label);
   const hint = unmeasured.length > 0
-    ? `${unmeasured.join("・")}は、まだ測定できていません。${unmeasured.some((l) => l === "主訴把握" || l === "見立て") ? "面談のあとに、口頭試問を受けると、測定されます。" : "練習を重ねると、測定されます。"}`
+    ? `${unmeasured.join("・")}は、まだ測定できていません。${unmeasured.some((l) => l === "主訴把握" || l === "見立て") ? "面接のあとに、口頭試問を受けると、測定されます。" : "練習を重ねると、測定されます。"}`
     : null;
   return { axes, advice, hint };
 }
 
-/** いま一番伸ばしたいスキルから、今日のチャレンジを決める。記録がなければ、最初の面談を勧める */
+/** いま一番伸ばしたいスキルから、今日のチャレンジを決める。記録がなければ、最初の面接を勧める */
 export function getChallenge(records: SessionRecord[]): Challenge {
   const { advice, axes } = computeSkills(records);
-  if (!advice) return { label: "はじめの一歩", title: "まずは1回、面談してみる", value: null };
+  if (!advice) return { label: "はじめの一歩", title: "まずは1回、面接してみる", value: null };
   const value = axes.find((a) => a.key === advice.key)?.value ?? null;
   return { label: advice.label, title: CHALLENGES[advice.key], value };
 }

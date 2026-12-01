@@ -20,7 +20,7 @@ const T = {
   accentShadow: "0 10px 22px -14px rgba(27,26,31,0.6)",
 };
 
-/** 面談スキルの診断カード。レーダー、強みと伸びしろ、次の一手を出す */
+/** 面接スキルの診断カード。レーダー、強みと伸びしろ、次の一手を出す */
 export default function SkillDiagnosis({ records }: { records: SessionRecord[] }) {
   const { axes, advice, hint } = useMemo(() => computeSkills(records), [records]);
   const overall = useMemo(() => getOverall(records), [records]);
@@ -32,7 +32,7 @@ export default function SkillDiagnosis({ records }: { records: SessionRecord[] }
 
   return (
     <section
-      aria-label="面談スキルの診断"
+      aria-label="面接スキルの診断"
       className="skill-card"
       style={{
         background: "#FFFFFF", border: `1px solid ${T.border}`, borderRadius: 22, padding: "16px 24px 10px", marginBottom: 18,

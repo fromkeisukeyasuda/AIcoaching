@@ -1,4 +1,4 @@
-/* 相談(/talk)の呼び名・年代と、面談練習(/session)のカウンセリングLv の保存（localStorage）。SSR中は呼ばないこと。 */
+/* 相談(/talk)の呼び名・年代と、面接練習(/session)のカウンセリングLv の保存（localStorage）。SSR中は呼ばないこと。 */
 
 export interface TalkProfile {
   nickname: string; // 空文字 = 入力しない
@@ -33,7 +33,7 @@ export function getProfile(): TalkProfile | null {
 export function saveProfile(p: TalkProfile) { write(PROFILE_KEY, p); }
 export function clearProfile() { try { localStorage.removeItem(PROFILE_KEY); } catch { /* noop */ } }
 
-/* ── カウンセリングLv（面談練習モード） ── */
+/* ── カウンセリングLv（面接練習モード） ── */
 export const XP_PER_COACH_MESSAGE = 10;
 
 export function xpNeeded(lv: number): number {

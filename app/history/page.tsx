@@ -410,7 +410,7 @@ function ReflectionSheetView({
       {basic ? null : !sheet ? (
         <section style={{ ...SHEET_BOX, padding: "22px", textAlign: "center" }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>このセッションの詳しい評価結果は、まだ作成されていません</div>
-          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>会話の記録から、面談プロセス・口頭試問の整合性・キークエスチョンを自動でまとめます。</p>
+          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>会話の記録から、面接プロセス・口頭試問の整合性・キークエスチョンを自動でまとめます。</p>
           <button
             onClick={generate}
             disabled={generating || record.session.messages.length === 0}
@@ -424,9 +424,9 @@ function ReflectionSheetView({
         </section>
       ) : (
         <>
-          {/* ── A. 面談プロセス分析 ── */}
+          {/* ── A. 面接プロセス分析 ── */}
           <section>
-            <SheetTitle badge="A" title="面談プロセス分析" sub="三層モデルの推移" />
+            <SheetTitle badge="A" title="面接プロセス分析" sub="三層モデルの推移" />
 
             {(sheet.layers.role || sheet.layers.action || sheet.layers.being) && (
               <div className="rs-grid-1" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
@@ -466,7 +466,7 @@ function ReflectionSheetView({
                 { n: "②", title: "改善点", hint: "やり残した点・もう一歩寄り添えた感情", body: sheet.oral.improve },
                 { n: "③", title: "主訴", hint: "客観的事実＋主観的苦悩・葛藤", body: sheet.oral.complaint },
                 { n: "④", title: "見立て", hint: "心理的課題・自己概念の歪み", body: sheet.oral.view },
-                { n: "⑤", title: "今後の面談方針", hint: "次回以降の具体的支援（スモールステップ）", body: sheet.oral.plan },
+                { n: "⑤", title: "今後の面接方針", hint: "次回以降の具体的支援（スモールステップ）", body: sheet.oral.plan },
               ].map((o) => (
                 <div key={o.n} style={{ ...SHEET_BOX, padding: "13px 16px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", marginBottom: 6 }}>
@@ -540,7 +540,7 @@ function ReflectionSheetView({
             <TextArea
               value={notes.nextTheme ?? ""}
               onChange={(v) => setNotes({ nextTheme: v })}
-              placeholder={sheet?.nextTheme ? `例）${sheet.nextTheme}` : "次の面談で意識することを書く"}
+              placeholder={sheet?.nextTheme ? `例）${sheet.nextTheme}` : "次の面接で意識することを書く"}
             />
           </div>
 
@@ -559,7 +559,7 @@ function ReflectionSheetView({
             {/* 左に、削除ボタンと同じ幅の見えない枠を置いて、文を行の中央に揃える */}
             <span aria-hidden style={{ visibility: "hidden", fontSize: 11, border: "1px solid transparent", padding: "7px 14px" }}>削除</span>
             <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 13.5, fontWeight: 700, color: "#D9381E", lineHeight: 1.6 }}>
-              🔒 面談プロセス・発言ごとの評価などの詳しい評価結果は、Pro で確認できます
+              🔒 面接プロセス・発言ごとの評価などの詳しい評価結果は、Pro で確認できます
             </span>
           </>
         ) : (
@@ -586,7 +586,7 @@ export default function HistoryPage() {
   useEffect(() => {
     const raw = localStorage.getItem("sessionHistory");
     if (raw) setRecords(JSON.parse(raw));
-    // 面談の終了後は、できたばかりの記録を開いた状態で表示する
+    // 面接の終了後は、できたばかりの記録を開いた状態で表示する
     const open = new URLSearchParams(window.location.search).get("open");
     if (open) setExpanded(new Set([open]));
     setLoaded(true);
@@ -661,7 +661,7 @@ export default function HistoryPage() {
       {/* ─── コンテンツ ─── */}
       <div className="rs-px hist-body" style={{ maxWidth: 1064, margin: "0 auto", padding: "12px 32px 40px" }}>
 
-        {/* 面談スキルの診断（レーダー・強みと伸びしろ・次の一手） */}
+        {/* 面接スキルの診断（レーダー・強みと伸びしろ・次の一手） */}
         {records.length > 0 && <SkillDiagnosis records={records} />}
 
         {/* 統計カード */}

@@ -58,11 +58,28 @@ export function mergeUtterances<T extends { speaker: string; text: string }>(row
   return out;
 }
 
+/** 相槌だけの発言（「はい」「うんうん」「なるほど」など）。長い言葉から先に並べる */
+const BACKCHANNELS = ["なるほどですね", "そうなんですね", "そうなんですか", "そうなんだ", "そうですよね", "そうですか", "そうですね", "なるほどね", "なるほど", "うんうん", "はいはい", "ふんふん", "たしかに", "確かに", "ですよね", "そっか", "うーん", "うん", "はい", "ええ", "ふん", "ああ", "あー", "あぁ", "あっ", "あ", "へえ", "へぇ", "ほう", "はあ", "ふむ", "うーむ", "ん"];
+const BACKCHANNEL_ONLY = new RegExp(String.raw`^(?:(?:${BACKCHANNELS.join("|")})[、。．，,！!？?…ー〜~\s]*)+$`);
+
+/** 相槌だけのCCの発言は、直前のCLの発言の最後に、かっこ書きで入れる（行としては、残さない） */
+export function absorbBackchannels<T extends { speaker: string; text: string }>(rows: T[]): T[] {
+  const out: T[] = [];
+  for (const row of rows) {
+    const prev = out[out.length - 1];
+    const word = row.text.trim().replace(/[。．！!？?\s]+$/, "");
+    if (row.speaker === "CC" && prev?.speaker === "CL" && word && BACKCHANNEL_ONLY.test(row.text.trim())) {
+      prev.text = `${prev.text}（${word}）`;
+    } else out.push({ ...row });
+  }
+  return out;
+}
+
 export function finalizeLines(segments: Utterance[][], raw: unknown): TranscriptLine[] {
   const mappings = (raw as { consultants?: unknown })?.consultants;
   if (!Array.isArray(mappings) || mappings.length !== segments.length || mappings.some((s) => s !== "A" && s !== "B")) throw new Error("CL・CCを、判定できませんでした。");
   const rows = segments.flatMap((segment, i) => segment.map((u) => ({ speaker: (u.speaker === mappings[i] ? "CC" : "CL") as "CC" | "CL", text: u.text })));
-  const lines = mergeUtterances(rows).map((row, i) => ({ ...row, no: i + 1 }));
+  const lines = mergeUtterances(absorbBackchannels(rows)).map((row, i) => ({ ...row, no: i + 1 }));
   if (!lines.length) throw new Error("発言が、見つかりませんでした。音声を、確認してください。");
   return lines;
 }

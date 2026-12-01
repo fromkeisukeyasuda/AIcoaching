@@ -166,7 +166,7 @@ export default function TranscriptPage() {
     <p role="status" className="mt-3 text-xs leading-6 text-white/60">{saveMessage}</p>
     {job && <section className="mt-7" aria-label="逐語録の編集">
       <h2 className="break-words text-lg font-bold">{job.fileName}</h2>
-      <p className="mt-2 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。バッジを押すと、話者を入れ替えられます。評価後は、行番号と評価を保つため、編集できません。</p>
+      <p className="mt-2 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。バッジを押すと、話者を入れ替えられます。CCの相槌（はい・うんうん・なるほど など）は、直前のCLの発言の最後に、（ ）で入れています。評価後は、行番号と評価を保つため、編集できません。</p>
       <button disabled={busy || !!job.result} onClick={() => changeLines(job.lines.map((l) => ({ ...l, speaker: l.speaker === "CL" ? "CC" : "CL" })))} className={`${buttonClass} mt-3`}>CL・CCを、すべて入れ替える</button>
       <ol className="glass mt-4 divide-y divide-white/10 overflow-hidden rounded-2xl">{job.lines.map((line, i) => <li id={`line-${line.no}`} key={line.no} className="scroll-mt-20 px-3 py-2 sm:px-5">
         <div className={`grid items-start gap-2 sm:gap-3 ${job.result ? "grid-cols-[1.5rem_2.75rem_minmax(0,1fr)]" : "grid-cols-[1.5rem_2.75rem_minmax(0,1fr)_2.75rem]"}`}>

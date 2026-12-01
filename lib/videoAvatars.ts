@@ -38,8 +38,7 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   // 動画を置いたら、ここに書く（あるものだけ）
   tanaka: {
     dir: "/characters/video/tanaka", prefix: "tanaka_",
-    clips: ["idle", "talk", "nod", "smile"],
-    seconds: { nod: 4.5 },   // うなずきは1.5秒ごろ。4.5秒でほぼ元の姿勢に戻る
+    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile"],
     backdrop: "/characters/tanaka_3d.webp",
   },
 };

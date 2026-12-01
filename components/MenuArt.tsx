@@ -10,7 +10,7 @@ function RoleplayArt() {
       {/* 相談者（実際の画像）。右側に大きく、色の帯の上の方まで使う */}
       <div style={{ position: "absolute", right: 10, bottom: 0, height: 140, width: 105, borderRadius: "14px 14px 0 0", overflow: "hidden", boxShadow: "0 6px 16px rgba(0,0,0,0.18)" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/characters/tanaka_3d.webp" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 15%" }} />
+        <img src="/characters/tanaka_3d.webp?v=2" alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 15%" }} />
         {/* 経過時間 */}
         <div style={{ position: "absolute", left: 6, top: 6, fontSize: 9, fontWeight: 800, background: INK, color: W, borderRadius: 99, padding: "2px 7px" }}>● 03:20</div>
       </div>

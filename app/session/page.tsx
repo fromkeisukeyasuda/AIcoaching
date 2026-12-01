@@ -72,10 +72,10 @@ function detectEmotion(text: string): string {
 const IN_PROGRESS_KEY = "sessionInProgress";
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
 
-/** 相談者を選ぶ画面の、いまの絵（3D）。動画のもとの絵から、頭のてっぺんから肩までを切り出したもの（4:5） */
+/** 相談者を選ぶ画面の、いまの絵（写真風）。絵を差し替えたら ?v= の数字を上げる（古い絵がブラウザに残らないように）。動画のもとの絵から、頭のてっぺんから肩までを切り出したもの（4:5） */
 const PORTRAIT_3D: Record<string, string> = {
-  "team-management": "/characters/tanaka_card.webp",
-  "career-change": "/characters/sato_card.webp",
+  "team-management": "/characters/tanaka_card.webp?v=2",
+  "career-change": "/characters/sato_card.webp?v=2",
   "work-life-balance": "/characters/suzuki_card.webp",
 };
 

@@ -322,7 +322,7 @@ function jcdaQuestions(keywords: string[], answers: string[], rubrics: string[][
 
 const jcdaProblems: JcdaProblem[] = [
   {
-    id: "jcda-planning", examBody: "jcda", title: "企画が通らず、自分を責める", level: "基礎",
+    id: "jcda-planning", examBody: "jcda", title: "本社異動後の企画", level: "基礎",
     summary: "店舗運営から本社へ異動した若手社員。企画の修正を求められるたびに、自分には力がないと感じています。",
     clientInfo: ["相談者（CLと略）： Ｒさん、29歳 男性", "大学卒業後、生活用品の小売会社に入社。店舗運営を6年経験し、半年前に本社の販売企画部へ異動。", "家族：一人暮らし。両親と姉は県外在住。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -368,7 +368,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-diagnostics", examBody: "jcda", title: "新しい技術の学び方", level: "基礎",
+    id: "jcda-diagnostics", examBody: "jcda", title: "新技術の習得", level: "基礎",
     summary: "電子診断の研修を受ける自動車整備士の女性。同僚との速さの違いから、整備を続ける自信を失いかけています。",
     clientInfo: ["相談者（CLと略）： Ｅさん、26歳 女性", "自動車整備の専門学校卒業後、整備工場に勤務して6年。電気自動車の電子診断を学ぶ社内研修に参加中。", "家族：一人暮らし。両親は隣県在住。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -414,7 +414,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-restart", examBody: "jcda", title: "久しぶりの求職", level: "基礎",
+    id: "jcda-restart", examBody: "jcda", title: "ブランク後の再就職", level: "基礎",
     summary: "家事を担ってきた40代の男性。再び働きたい一方、就業していなかった期間には何の経験もないと感じています。",
     clientInfo: ["相談者（CLと略）： Ｇさん、46歳 男性", "大学卒業後、通販会社で受注事務を担当。配偶者の海外赴任に同行して退職し、帰国後も家事を担ってきた。離職から9年。", "家族：妻（45歳、会社員）と同居。子はいない。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -460,7 +460,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-care", examBody: "jcda", title: "介護と仕事、どちらも手放せない", level: "標準",
+    id: "jcda-care", examBody: "jcda", title: "介護との両立", level: "標準",
     summary: "父の介護が始まった50代の社員。仕事を続けたい気持ちを、家族への責任と両立できないと感じています。",
     clientInfo: ["相談者（CLと略）： Ｔさん、54歳 女性", "短期大学卒業後、地域の印刷会社に入社。現在は経理課の主任。父が退院し、見守りや通院支援が必要になった。", "家族：父（83歳）と同居。弟（50歳）は車で40分ほどの所に住んでいる。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -506,7 +506,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-delegation", examBody: "jcda", title: "店長として任せること", level: "標準",
+    id: "jcda-delegation", examBody: "jcda", title: "店長としての任せ方", level: "標準",
     summary: "飲食店の店長になった男性。スタッフを育てたいと話しながら、仕事を抱え込み、疲れを募らせています。",
     clientInfo: ["相談者（CLと略）： Ｌさん、41歳 男性", "高校卒業後、飲食業に従事。半年前に現在のレストランの店長へ昇進。調理と店舗運営を担当。", "家族：妻（40歳、会社員）、子（10歳）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -552,7 +552,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-sidework", examBody: "jcda", title: "副業の依頼を断ること", level: "標準",
+    id: "jcda-sidework", examBody: "jcda", title: "副業の受け方", level: "標準",
     summary: "会社勤めと翻訳の副業を両立する女性。頼まれると条件を確認せず引き受け、自分の望む働き方が見えなくなっています。",
     clientInfo: ["相談者（CLと略）： Ｖさん、37歳 女性", "大学卒業後、機械商社で貿易事務を担当。社内手続きを経て、1年前から休日に技術文書の翻訳を受託。", "家族：夫（38歳、会社員）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -598,7 +598,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-career-cycle", examBody: "jcda", title: "転職を重ね、また離れたくなる", level: "応用",
+    id: "jcda-career-cycle", examBody: "jcda", title: "繰り返す転職", level: "応用",
     summary: "三社目で働く技術職の男性。意見を修正されると居場所がないと感じ、転職を繰り返す自分を振り返りたいと話しています。",
     clientInfo: ["相談者（CLと略）： Ｎさん、34歳 男性", "専門学校卒業後、情報サービス会社で保守業務を経験。二度転職し、現在は中規模企業の社内システム担当として1年勤務。", "家族：妻（33歳、会社員）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -644,7 +644,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-teaching", examBody: "jcda", title: "教員を続けること", level: "応用",
+    id: "jcda-teaching", examBody: "jcda", title: "教員の働き方", level: "応用",
     summary: "夜間も保護者の連絡に応じる小学校教員。退職を考えるほど疲れていますが、子どもへの責任と勤務の境界を分けられずにいます。",
     clientInfo: ["相談者（CLと略）： Ｂさん、48歳 女性", "大学卒業後、公立小学校の教員として勤務。現在は学年主任と学級担任を兼務。夜間の連絡対応が増えている。", "家族：夫（50歳、会社員）、子（17歳）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -690,7 +690,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-contract", examBody: "jcda", title: "舞台の仕事の条件", level: "応用",
+    id: "jcda-contract", examBody: "jcda", title: "フリーランスの契約条件", level: "応用",
     summary: "フリーランスの舞台照明技術者。低い報酬や直前変更が続き、好きな仕事を続けるために条件を求めてよいのか揺れています。",
     clientInfo: ["相談者（CLと略）： Ｗさん、56歳 男性", "専門学校卒業後、舞台照明の会社を経て独立。現在は複数の劇団から公演ごとに照明業務を受託している。", "家族：一人暮らし。両親は他界。きょうだいは県外在住。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",

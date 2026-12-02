@@ -799,7 +799,7 @@ export default function SessionPage() {
                   onClick={voice.status === "recording" && voice.manualMode ? voice.finish : sendMessage}
                   disabled={!input.trim() || locked || (voice.status === "recording" && !voice.manualMode)}
                   className="flex-shrink-0 w-[46px] h-[46px] disabled:bg-white/10 disabled:text-white/30 text-white rounded-xl flex items-center justify-center transition-all shadow-sm"
-                  style={{ background: !input.trim() || locked || (voice.status === "recording" && !voice.manualMode) ? undefined : "#1B1A1F" }}
+                  style={!input.trim() || locked || (voice.status === "recording" && !voice.manualMode) ? undefined : { background: "#FF5A36", color: "#FFFFFF", boxShadow: "0 4px 12px rgba(255,90,54,0.35)" }}
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />

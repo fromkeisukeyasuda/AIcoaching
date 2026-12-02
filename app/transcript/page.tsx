@@ -7,7 +7,7 @@ import { getUid } from "@/lib/track";
 import { examCategories } from "@/lib/exam";
 import { getSettings, planOf, toExamBody, examBodyLabel } from "@/lib/settings";
 import { decodeFile } from "@/lib/transcript/audio";
-import { encodeWav, segmentRanges, normalizeUtterances, normalizeResult, validateLines, type Utterance, type TranscriptJob, type TranscriptLine } from "@/lib/transcript/helpers";
+import { encodeWav, segmentRanges, speakerLabels, normalizeUtterances, normalizeResult, validateLines, type Utterance, type TranscriptJob, type TranscriptLine } from "@/lib/transcript/helpers";
 import { readTranscriptHistory, saveTranscriptJob } from "@/lib/transcript/storage";
 import TranscriptResultView from "./TranscriptResultView";
 import TranscriptProgress, { type Stage } from "./TranscriptProgress";
@@ -148,6 +148,8 @@ export default function TranscriptPage() {
   }
   function open(record: TranscriptJob) { setStage("idle"); setFailed(false); setJob(record); setError(""); setSaveMessage(""); setProgress(""); window.history.pushState(null, "", `/transcript?job=${encodeURIComponent(record.id)}`); }
 
+  const labels = job ? speakerLabels(job.lines) : [];   // CC1、CL1、CC2、CL2…（話者ごとの番号）
+
   return <main className="screen-minh px-4 pb-12 pt-6 sm:px-8 sm:pt-10"><div className="mx-auto max-w-[860px]">
     <h1 className="text-grad text-3xl font-extrabold">逐語録</h1>
     <p className="mt-3 text-sm leading-7 text-white/75">録音した相談を、逐語録にします。CL・CCと、発言を確認して、面接を振り返りましょう。</p>
@@ -167,14 +169,13 @@ export default function TranscriptPage() {
     <p role="status" className="mt-3 text-xs leading-6 text-white/60">{saveMessage}</p>
     {job && <section className="mt-7" aria-label="逐語録の編集">
       <h2 className="break-words text-lg font-bold">{job.fileName}</h2>
-      <p className="mt-2 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。バッジを押すと、話者を入れ替えられます。CCの相槌（はい・うんうん・なるほど など）は、直前のCLの発言の最後に、（ ）で入れています。評価後は、行番号と評価を保つため、編集できません。</p>
+      <p className="mt-2 text-xs leading-6 text-white/60">CLは、相談者。CCは、キャリアコンサルタントです。CC1・CL1のように、話者ごとに番号がつきます。バッジを押すと、話者を入れ替えられます。CCの相槌（はい・うんうん・なるほど など）は、直前のCLの発言の最後に、（ ）で入れています。評価後は、行番号と評価を保つため、編集できません。</p>
       <button disabled={busy || !!job.result} onClick={() => changeLines(job.lines.map((l) => ({ ...l, speaker: l.speaker === "CL" ? "CC" : "CL" })))} className={`${buttonClass} mt-3`}>CL・CCを、すべて入れ替える</button>
       <ol className="glass mt-4 divide-y divide-white/10 overflow-hidden rounded-2xl">{job.lines.map((line, i) => <li id={`line-${line.no}`} key={line.no} className="scroll-mt-20 px-3 py-2 sm:px-5">
-        <div className={`grid items-start gap-2 sm:gap-3 ${job.result ? "grid-cols-[1.5rem_2.75rem_minmax(0,1fr)]" : "grid-cols-[1.5rem_2.75rem_minmax(0,1fr)_2.75rem]"}`}>
-          <span className="pt-2 text-right text-xs tabular-nums text-white/50">{line.no}</span>
-          <button disabled={busy || !!job.result} aria-label={`${line.no}行の${line.speaker}を、入れ替える`} onClick={() => changeLines(job.lines.map((l, index) => index === i ? { ...l, speaker: l.speaker === "CL" ? "CC" : "CL" } : l))} className={`h-10 rounded px-1 text-center text-xs font-bold disabled:opacity-60 ${line.speaker === "CL" ? "bg-[#FF5A36]/15 text-[#D9381E]" : "bg-emerald-500/15 text-emerald-700"}`}>{line.speaker}</button>
-          {job.result ? <p className="whitespace-pre-wrap break-words pt-1.5 text-sm leading-7 text-white/90">{line.text}</p> : <AutoTextarea label={`${line.no}行の発言`} disabled={busy} value={line.text} onChange={(text) => changeLines(job.lines.map((l, index) => index === i ? { ...l, text } : l))} />}
-          {!job.result && <button disabled={busy} aria-label={`${line.no}行を、削除する`} title="この行を、削除する" onClick={() => changeLines(job.lines.filter((_, index) => index !== i))} className="grid h-10 w-full place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40">
+        <div className={`grid items-start gap-2 sm:gap-3 ${job.result ? "grid-cols-[3.5rem_minmax(0,1fr)]" : "grid-cols-[3.5rem_minmax(0,1fr)_2.75rem]"}`}>
+          <button disabled={busy || !!job.result} aria-label={`${labels[i]}の話者を、入れ替える`} onClick={() => changeLines(job.lines.map((l, index) => index === i ? { ...l, speaker: l.speaker === "CL" ? "CC" : "CL" } : l))} className={`h-10 rounded px-1 text-center text-xs font-bold disabled:opacity-60 ${line.speaker === "CL" ? "bg-[#FF5A36]/15 text-[#D9381E]" : "bg-emerald-500/15 text-emerald-700"}`}>{labels[i]}</button>
+          {job.result ? <p className="whitespace-pre-wrap break-words pt-1.5 text-sm leading-7 text-white/90">{line.text}</p> : <AutoTextarea label={`${labels[i]}の発言`} disabled={busy} value={line.text} onChange={(text) => changeLines(job.lines.map((l, index) => index === i ? { ...l, text } : l))} />}
+          {!job.result && <button disabled={busy} aria-label={`${labels[i]}を、削除する`} title="この行を、削除する" onClick={() => changeLines(job.lines.filter((_, index) => index !== i))} className="grid h-10 w-full place-items-center rounded-xl text-white/60 transition hover:bg-white/10 hover:text-white disabled:opacity-40">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /></svg>
           </button>}
         </div>

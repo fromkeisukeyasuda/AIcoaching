@@ -58,6 +58,12 @@ export function mergeUtterances<T extends { speaker: string; text: string }>(row
   return out;
 }
 
+/** 話者ごとの番号。CC1、CL1、CC2、CL2 のように、CCとCLそれぞれで、1から数える（行番号 no の順に対応） */
+export function speakerLabels(lines: { speaker: string }[]): string[] {
+  const count: Record<string, number> = {};
+  return lines.map((l) => { count[l.speaker] = (count[l.speaker] ?? 0) + 1; return `${l.speaker}${count[l.speaker]}`; });
+}
+
 /** 相槌だけの発言（「はい」「うんうん」「なるほど」など）。長い言葉から先に並べる */
 const BACKCHANNELS = ["なるほどですね", "そうなんですね", "そうなんですか", "そうなんだ", "そうですよね", "そうですか", "そうですね", "なるほどね", "なるほど", "うんうん", "はいはい", "ふんふん", "たしかに", "確かに", "ですよね", "そっか", "うーん", "うん", "はい", "ええ", "ふん", "ああ", "あー", "あぁ", "あっ", "あ", "へえ", "へぇ", "ほう", "はあ", "ふむ", "うーむ", "ん"];
 const BACKCHANNEL_ONLY = new RegExp(String.raw`^(?:(?:${BACKCHANNELS.join("|")})[、。．，,！!？?…ー〜~\s]*)+$`);
@@ -97,13 +103,14 @@ function text(v: unknown): string {
   return v.trim().slice(0, 3000);
 }
 export function normalizeResult(raw: unknown, categories: { name: string }[], lines: TranscriptLine[]): TranscriptResult {
+  const labels = speakerLabels(lines);
   const r = raw as Record<string, unknown>;
   if (!r || !Array.isArray(r.scores)) throw new Error("評価を、読み取れませんでした。");
   const scores = categories.map(({ name }) => {
     const s = (r.scores as Record<string, unknown>[]).find((s) => s?.category === name);
     if (!s || typeof s.score !== "number" || !Number.isFinite(s.score)) throw new Error("評価の点数を、読み取れませんでした。");
     const feedback = text(s.feedback);
-    if (!lines.some((l) => feedback.includes(`${l.no} ${l.speaker}`))) throw new Error("評価の根拠となる行が、ありません。");
+    if (!lines.some((l, i) => feedback.includes(labels[i]) || feedback.includes(`${l.no} ${l.speaker}`))) throw new Error("評価の根拠となる行が、ありません。");
     return { category: name, score: Math.max(0, Math.min(10, Math.round(s.score))), maxScore: 10, feedback };
   });
   function points(key: "strengths" | "improvements") {

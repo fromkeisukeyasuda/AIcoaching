@@ -74,9 +74,9 @@ const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分�
 
 /** 相談者を選ぶ画面の、いまの絵（写真風）。絵を差し替えたら ?v= の数字を上げる（古い絵がブラウザに残らないように）。動画のもとの絵から、頭のてっぺんから肩までを切り出したもの（4:5） */
 const PORTRAIT_3D: Record<string, string> = {
-  "team-management": "/characters/tanaka_card.webp?v=2",
-  "career-change": "/characters/sato_card.webp?v=2",
-  "work-life-balance": "/characters/suzuki_card.webp?v=2",
+  "team-management": "/characters/tanaka_card.webp?v=3",
+  "career-change": "/characters/sato_card.webp?v=3",
+  "work-life-balance": "/characters/suzuki_card.webp?v=3",
 };
 
 /** Free で練習できるシナリオ（ほかは、Pro）。田中 誠さんだけ */
@@ -501,13 +501,9 @@ export default function SessionPage() {
                     <div className="relative aspect-[4/3.6] w-full overflow-hidden md:aspect-auto md:min-h-0 md:flex-1" style={{ background: ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c5)", "var(--c4)"][idx % 5] }}>
                       {portrait ? (
                         PORTRAIT_3D[scenario.id] ? (
-                          // 3Dの絵: 切らずに全体を見せる（頭のてっぺんから肩まで）。左右の余白は、同じ絵をぼかして敷く
-                          <>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={portrait} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover blur-xl" />
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={portrait} alt={`${scenario.clientName}さん`} className="relative h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]" />
-                          </>
+                          // 写真風の絵: 枠いっぱいに、そのまま見せる（ぼかしの余白は、敷かない）
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" style={{ objectPosition: "50% 20%" }} />
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={portrait} alt={`${scenario.clientName}さん`} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]" style={{ objectPosition: "50% 15%" }} />

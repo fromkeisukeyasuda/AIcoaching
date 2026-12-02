@@ -211,7 +211,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-role", examBody: "council", title: "役割が変わり、強みを見失う", level: "応用",
+    id: "council-role", examBody: "council", title: "異動後の働き方", level: "応用",
     summary: "現場責任者から業務改善担当へ異動した女性。経験の価値を見失い、母の通院支援も踏まえて、今後の働き方を考えています。",
     client: { profile: "Ｓさん、女性、52歳", background: "高校卒業後、物流会社に入社し34年勤務。現場責任者を経て、半年前から本社の業務改善担当。", family: "夫（55歳、自営業）と同居。近隣で一人暮らしの母（80歳）の通院に付き添っている。" },
     interview: "2026年10月下旬 社外相談窓口の案内を見て、本人の希望で来談（初回面談）",
@@ -243,7 +243,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-treatment", examBody: "council", title: "治療中の責任の果たし方", level: "応用",
+    id: "council-treatment", examBody: "council", title: "通院との両立", level: "応用",
     summary: "治療を続けながら建築設計事務所で働く女性。担当を離れるか迷う背景には、業務の属人化と休むことへの抵抗があります。",
     client: { profile: "Ａさん、女性、47歳", background: "大学卒業後、建築設計事務所に勤務。設計チームのリーダー。病気の治療で定期通院が必要になった。", family: "夫（49歳、会社員）と同居。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -275,7 +275,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-inclusion", examBody: "council", title: "日本での昇進", level: "応用",
+    id: "council-inclusion", examBody: "council", title: "評価制度への疑問", level: "応用",
     summary: "日本で働く外国籍の生産技術者。昇進の機会から距離を置いていますが、評価の不透明さと自身の諦めが絡んでいます。",
     client: { profile: "Ｐさん、男性、39歳、ベトナム国籍", background: "母国の大学卒業後、来日して精密機器メーカーに入社。生産技術を担当して12年。日本語で業務を行う。", family: "妻（37歳、会社員）、子（8歳）と日本で同居。" },
     interview: "2026年10月中旬 本人の希望で来談（初回面談）",

@@ -29,8 +29,8 @@ export default function EssayPage() {
     <main className="screen-minh px-4 pb-12 pt-6 sm:px-8 sm:pt-10">
       <div className="mx-auto max-w-[1040px]">
         <h1 className="text-grad text-3xl font-extrabold">論述練習</h1>
-        <p className="mt-3 text-sm leading-7 text-white/75">{examBodyLabel(examBody)}の本番と同じ形式で、練習します。{examBody === "council" ? "事例記録を読み、4問に答えます。" : "逐語記録の後半Ａ・Ｂを読み比べ、3問に答えます。"}AIの採点と添削で、根拠の示し方を、振り返りましょう。受験する団体は、<Link href="/" className="font-bold underline">ホーム</Link>と<Link href="/mypage" className="font-bold underline">マイページ</Link>で切り替えます。</p>
-        <p className="mt-2 text-xs leading-6 text-white/55">基礎・標準・応用に、3題ずつのオリジナル練習問題です。実際の過去問ではありません。解答欄は、1行40字を目安にしています。採点1回で、論述評価を1回使います。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>
+        <p className="mt-3 text-sm leading-7 text-white/75">{examBodyLabel(examBody)}の形式で練習します（{examBody === "council" ? "事例記録を読み、4問・50分" : "逐語記録A・Bを読み比べ、3問・50分"}）。団体は<Link href="/" className="font-bold underline">ホーム</Link>か<Link href="/mypage" className="font-bold underline">マイページ</Link>で切り替えます。</p>
+        <p className="mt-1.5 text-xs leading-6 text-white/50">オリジナル問題です。採点1回で、論述評価を1回使います（Freeは1回、Proは月4回）。</p>
         {/* 難度ごとに1段。その難度の問題を、横に並べる（スマホは縦） */}
         <div className="mt-7 space-y-7" aria-label="問題一覧">
           {LEVELS.map((level) => {
@@ -39,11 +39,9 @@ export default function EssayPage() {
             return <section key={level} aria-label={level}>
               <h2 className="flex items-baseline gap-3 text-lg font-extrabold">{level}<span className="text-xs font-bold text-white/55">{LEVEL_NOTE[level]}</span></h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                {list.map((problem) => <Link key={problem.id} href={`/essay/${problem.id}`} className="glass flex flex-col rounded-2xl p-4 transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">
-                  <p className="text-[11px] font-bold text-[#D9381E]">{problem.examBody === "council" ? 4 : 3}問　・　50点　・　50分</p>
-                  <h3 className="mt-1.5 text-[15px] font-bold leading-snug">{problem.title}</h3>
-                  <p className="mt-2 flex-1 text-[13px] leading-6 text-white/70">{problem.summary}</p>
-                  <p className="mt-3 text-sm font-bold text-[#D9381E]">問題を、開く →</p>
+                {list.map((problem) => <Link key={problem.id} href={`/essay/${problem.id}`} className="glass group flex flex-col rounded-2xl p-4 transition hover:-translate-y-0.5 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-300">
+                  <h3 className="flex items-start justify-between gap-2 text-[15px] font-bold leading-snug">{problem.title}<span aria-hidden className="shrink-0 text-[#D9381E] transition group-hover:translate-x-0.5">→</span></h3>
+                  <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-6 text-white/60">{problem.summary}</p>
                 </Link>)}
               </div>
             </section>;

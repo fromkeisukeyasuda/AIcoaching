@@ -44,7 +44,8 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   },
   sato: {
     dir: "/characters/video/sato", prefix: "sato_",
-    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile"],
+    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "nod", "smile", "worried", "sad", "surprised"],
+    seconds: { nod: 3, surprised: 4.5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている
     backdrop: "/characters/video/sato/sato_backdrop.webp",
   },
 };

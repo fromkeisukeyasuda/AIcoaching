@@ -76,7 +76,7 @@ const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分�
 const PORTRAIT_3D: Record<string, string> = {
   "team-management": "/characters/tanaka_card.webp?v=2",
   "career-change": "/characters/sato_card.webp?v=2",
-  "work-life-balance": "/characters/suzuki_card.webp",
+  "work-life-balance": "/characters/suzuki_card.webp?v=2",
 };
 
 /** Free で練習できるシナリオ（ほかは、Pro）。田中 誠さんだけ */

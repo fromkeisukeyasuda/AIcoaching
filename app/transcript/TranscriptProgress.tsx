@@ -27,14 +27,14 @@ function createPlan(stage: Stage, failed: boolean, done: number, total: number, 
   return { tasks, percent };
 }
 
-function evaluatePlan(stage: Stage, failed: boolean) {
+function evaluatePlan(stage: Stage, failed: boolean, creep: number) {
   const evaluating = stage === "evaluate";
   const tasks: Task[] = [
     { label: "逐語録を、確認する", status: "done" },
     { label: "AIが、評価する", note: "10〜30秒ほど", status: evaluating ? (failed ? "error" : "run") : "done" },
     { label: "結果を、表示する", status: evaluating ? "wait" : "done" },
   ];
-  return { tasks, percent: evaluating ? 50 : 100 };
+  return { tasks, percent: evaluating ? 15 + Math.round(75 * creep) : 100 };
 }
 
 export default function TranscriptProgress({ stage, failed, done, total }: { stage: Stage; failed: boolean; done: number; total: number }) {
@@ -42,14 +42,14 @@ export default function TranscriptProgress({ stage, failed, done, total }: { sta
   const [creep, setCreep] = useState(0);
   useEffect(() => {
     setCreep(0);
-    if (failed || (stage !== "transcribe" && stage !== "assign")) return;
+    if (failed || (stage !== "transcribe" && stage !== "assign" && stage !== "evaluate")) return;
     const t0 = Date.now();
-    const id = setInterval(() => setCreep(1 - Math.exp(-(Date.now() - t0) / (stage === "assign" ? 8000 : 25000))), 400);
+    const id = setInterval(() => setCreep(1 - Math.exp(-(Date.now() - t0) / (stage === "assign" ? 8000 : stage === "evaluate" ? 12000 : 25000))), 400);
     return () => clearInterval(id);
   }, [stage, done, failed]);
   if (stage === "idle") return null;
   const isEval = stage === "evaluate" || stage === "evaluated";
-  const { tasks, percent } = isEval ? evaluatePlan(stage, failed) : createPlan(stage, failed, done, total, creep);
+  const { tasks, percent } = isEval ? evaluatePlan(stage, failed, creep) : createPlan(stage, failed, done, total, creep);
   const finished = percent === 100 && !failed;
   const title = failed ? "うまく進みませんでした" : finished ? (isEval ? "評価が、できました" : "逐語録が、できました") : stage === "ready" ? "音声を、読み込みました。次は、作成ボタンを押してください" : isEval ? "評価しています" : "つくっています";
 

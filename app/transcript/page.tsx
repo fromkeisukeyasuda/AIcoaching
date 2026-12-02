@@ -160,7 +160,7 @@ export default function TranscriptPage() {
       <button className={`${buttonClass} mt-4 w-full ${ready && !busy && stage === "ready" ? "ring-4 ring-[#FF5A36]/40" : ""}`} disabled={!ready || busy} onClick={() => void create()}>{retry ? "同じ音声で、作成を再試行する" : "逐語録を、作成する"}</button>
       {retry && <p className="mt-2 text-xs leading-6 text-white/60">この画面での再試行は、同じ作成IDを使います。追加の回数は、使いません。完了するまで、画面を閉じずにお待ちください。</p>}
     </section>
-    <TranscriptProgress stage={stage} failed={failed} done={segDone} total={segTotal} />
+    {stage !== "evaluate" && stage !== "evaluated" && <TranscriptProgress stage={stage} failed={failed} done={segDone} total={segTotal} />}
     <p className="mt-4 text-xs leading-6 text-white/55">音声は、文字起こしのためだけに、AI（Google Gemini）に送ります。サーバーには、音声も、逐語録も、保存しません。逐語録は、このブラウザだけに保存します。録音は、相談者の同意を得たものだけを使ってください。</p>
     <p role="status" aria-live="polite" className="sr-only">{progress}</p>
     {error && <p role="alert" className="mt-4 rounded-xl bg-red-400/10 p-4 text-sm leading-7 text-red-700">{error}</p>}
@@ -181,6 +181,8 @@ export default function TranscriptPage() {
       </li>)}</ol>
       <p className="mt-4 text-xs leading-6 text-white/60">評価区分は、{examBodyLabel(job.examBody ?? examBody)}です。マイページの設定を使います。評価は、1つの逐語録につき、1回です。CCの発言が、3行以上必要です。</p>
       <button disabled={busy || !!job.result || job.lines.some((l) => !l.text.trim()) || job.lines.filter((l) => l.speaker === "CC").length < 3} onClick={() => void evaluate()} className={`${buttonClass} mt-4 w-full`}>{job.result ? "この逐語録は、評価済みです" : "この逐語録を評価する"}</button>
+      {/* 評価の進み具合は、評価ボタンのすぐ下に出す */}
+      {(stage === "evaluate" || stage === "evaluated") && <TranscriptProgress stage={stage} failed={failed} done={segDone} total={segTotal} />}
       <TranscriptResultView job={job} />
     </section>}
     <section className="mt-10"><h2 className="text-xl font-bold">これまでの逐語録</h2><p className="mt-2 text-xs leading-6 text-white/55">このブラウザに、最新20件を保存します。ブラウザのデータを消すと、記録も消えます。</p>

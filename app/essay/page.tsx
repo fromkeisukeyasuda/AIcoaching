@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { essayProblemsFor, getEssayProblem } from "@/lib/essay/problems";
-import { getSettings, saveSettings, EXAM_BODY_OPTIONS, examBodyLabel, type ExamBody } from "@/lib/settings";
+import { getSettings, examBodyLabel, type ExamBody } from "@/lib/settings";
 import { readEssayHistory } from "@/lib/essay/storage";
 import type { EssayAttempt } from "@/lib/essay/types";
 
@@ -29,10 +29,7 @@ export default function EssayPage() {
     <main className="screen-minh px-4 pb-12 pt-6 sm:px-8 sm:pt-10">
       <div className="mx-auto max-w-[1040px]">
         <h1 className="text-grad text-3xl font-extrabold">論述練習</h1>
-        <div className="mt-5" role="radiogroup" aria-label="受験する団体" style={{ display: "inline-flex", padding: 3, borderRadius: 999, background: "var(--card)", boxShadow: "inset 0 0 0 1px var(--line)" }}>
-          {EXAM_BODY_OPTIONS.map((option) => <button key={option.value} type="button" role="radio" aria-checked={examBody === option.value} onClick={() => { setExamBody(option.value); saveSettings({ examBody: option.value }); }} style={{ border: "none", cursor: "pointer", borderRadius: 999, padding: "6px 14px", minHeight: 44, fontSize: 12.5, fontWeight: 800, fontFamily: "inherit", background: examBody === option.value ? "var(--ink)" : "transparent", color: examBody === option.value ? "var(--paper)" : "var(--ink2)" }}>{option.label}</button>)}
-        </div>
-        <p className="mt-3 text-sm leading-7 text-white/75">{examBodyLabel(examBody)}の本番と同じ形式で、練習します。{examBody === "council" ? "事例記録を読み、4問に答えます。" : "逐語記録の後半Ａ・Ｂを読み比べ、3問に答えます。"}AIの採点と添削で、根拠の示し方を、振り返りましょう。</p>
+        <p className="mt-3 text-sm leading-7 text-white/75">{examBodyLabel(examBody)}の本番と同じ形式で、練習します。{examBody === "council" ? "事例記録を読み、4問に答えます。" : "逐語記録の後半Ａ・Ｂを読み比べ、3問に答えます。"}AIの採点と添削で、根拠の示し方を、振り返りましょう。受験する団体は、<Link href="/" className="font-bold underline">ホーム</Link>と<Link href="/mypage" className="font-bold underline">マイページ</Link>で切り替えます。</p>
         <p className="mt-2 text-xs leading-6 text-white/55">基礎・標準・応用に、3題ずつのオリジナル練習問題です。実際の過去問ではありません。解答欄は、1行40字を目安にしています。採点1回で、論述評価を1回使います。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>
         {/* 難度ごとに1段。その難度の問題を、横に並べる（スマホは縦） */}
         <div className="mt-7 space-y-7" aria-label="問題一覧">

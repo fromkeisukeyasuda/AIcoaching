@@ -53,7 +53,7 @@ export const oralIntro = (n: number = COUNCIL.length) =>
 export const ORAL_OUTRO = "以上で、口頭試問を終わります。お疲れさまでした。評価をまとめますので、少しお待ちください。";
 
 /** 面接官の見た目と声 */
-export const INTERVIEWER_IMAGE = "/characters/interviewer.webp";
+export const INTERVIEWER_IMAGE = "/characters/interviewer.webp?v=2";
 export const INTERVIEWER_VOICE_PREFS = ["中部つるぎ"];
 export const INTERVIEWER_NAME = "面接官";
 

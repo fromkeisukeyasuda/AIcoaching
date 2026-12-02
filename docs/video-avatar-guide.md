@@ -11,7 +11,7 @@
 | 田中 誠さん | `tanaka` | ✓（16:9） | ✓ | ✓ | ✓ | ✓ | ✓ | ✓（3.5秒） | ✓ | ✓ | ✓ | ✓（5秒） |
 | 佐藤 美咲さん | `sato` | ✓（16:9・写真風） | ✓ | ✓ | ✓ | ✓ | ✓ | ✓（3秒） | ✓ | ✓ | ✓ | ✓（4.5秒） |
 | 鈴木 健一さん | `suzuki` | ✓（16:9・写真風） | ✓ | ✓ | ✓ | ✓ | ✓ | ✓（4秒） | ✓ | ✓ | ✓ | ✓（5秒） |
-| 面接官 | `interviewer` | ✓ | — | — | — | — | — | — | — | — | — | — |
+| 面接官 | `interviewer` | ✓（16:9・写真風） | ✓ | — | — | — | — | ✓（4秒） | — | — | — | — |
 
 （✓ = できている、— = まだ。2026年12月1日時点）
 
@@ -19,6 +19,7 @@
 
 佐藤さんは、ピクサー風ではなく写真風の絵（`sato.jpg`）で作った。10本とも背景がそろっている（差1.2〜1.3）。nod と surprised は1回だけ流し、（ ）の秒数で止める。相談者を選ぶカード（`public/characters/sato_card.webp`）も、同じ絵から切り出した。ぼかし画像は `sato_backdrop.webp`。
 鈴木さんも、写真風の絵（`suzuki.jpg`）で作った。10本とも背景がそろっている（差1.0〜1.3）。nod は4秒、surprised は5秒で止める。カードは `public/characters/suzuki_card.webp`、ぼかし画像は `suzuki_backdrop.webp`。
+面接官は、写真風の絵（`interviewer.jpg`）で、idle・talk・nod の3本。背景は、そろっている（差1.3）。nod は4秒で止める。画像（`interviewer.webp` `interviewer_card.webp`）と、ぼかし画像（`interviewer_backdrop.webp`）も、同じ絵から作った。
 
 ## 1. 作る動画
 

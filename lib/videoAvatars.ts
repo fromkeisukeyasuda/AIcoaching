@@ -54,6 +54,12 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
     seconds: { nod: 4, surprised: 5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている
     backdrop: "/characters/video/suzuki/suzuki_backdrop.webp",
   },
+  interviewer: {
+    dir: "/characters/video/interviewer", prefix: "interviewer_",
+    clips: ["idle", "talk", "nod"],
+    seconds: { nod: 4 },   // うなずきは、この秒数で、ほぼ元の姿勢に戻る
+    backdrop: "/characters/video/interviewer/interviewer_backdrop.webp",
+  },
 };
 
 /** 表情の名前 → 表情つきの動画（なければ idle） */

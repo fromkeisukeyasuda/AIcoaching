@@ -1,4 +1,5 @@
 /* 逐語録づくりの進み具合。上に「何％できたか」のバー、その下に、やることの一覧 */
+import { useEffect, useState } from "react";
 
 export type Stage = "idle" | "load" | "ready" | "transcribe" | "assign" | "done" | "evaluate" | "evaluated";
 
@@ -8,20 +9,20 @@ interface Task { label: string; note?: string; status: Status }
 const ORDER: Stage[] = ["load", "ready", "transcribe", "assign", "done"];
 
 /** 作成の流れ。いまの段階から、各タスクの状態と、全体の％を決める */
-function createPlan(stage: Stage, failed: boolean, done: number, total: number) {
+function createPlan(stage: Stage, failed: boolean, done: number, total: number, creep: number) {
   const at = ORDER.indexOf(stage);
   const state = (start: number, end: number): Status => (at >= end ? "done" : at >= start ? (failed ? "error" : "run") : "wait");
   const tasks: Task[] = [
     { label: "音声を読み込む", status: state(0, 1) },
-    { label: "音声を、文字にする", note: total > 0 && at >= 2 ? `${done} / ${total}` : undefined, status: state(2, 3) },
+    { label: "音声を、文字にする", note: stage === "ready" ? "「逐語録を、作成する」を押すと、始まります" : total > 0 && at >= 2 ? `${done} / ${total}` : undefined, status: state(2, 3) },
     { label: "CL・CCを、振り分ける", note: "相談者とキャリアコンサルタント", status: state(3, 4) },
     { label: "逐語録を、まとめる", status: at >= 4 ? "done" : "wait" },
   ];
   let percent = 0;
   if (stage === "load") percent = 4;
   else if (stage === "ready") percent = 10;
-  else if (stage === "transcribe") percent = 10 + Math.round(75 * (total ? done / total : 0));
-  else if (stage === "assign") percent = 90;
+  else if (stage === "transcribe") percent = 10 + Math.round(75 * Math.min(total ? (done + 0.9 * creep) / total : 0, 0.999));
+  else if (stage === "assign") percent = 85 + Math.round(12 * creep);
   else if (stage === "done") percent = 100;
   return { tasks, percent };
 }
@@ -37,11 +38,20 @@ function evaluatePlan(stage: Stage, failed: boolean) {
 }
 
 export default function TranscriptProgress({ stage, failed, done, total }: { stage: Stage; failed: boolean; done: number; total: number }) {
+  // 返事を待つ間も、止まって見えないように、少しずつ進める（返事が来たら、本当の値に合わせる）。0〜1
+  const [creep, setCreep] = useState(0);
+  useEffect(() => {
+    setCreep(0);
+    if (failed || (stage !== "transcribe" && stage !== "assign")) return;
+    const t0 = Date.now();
+    const id = setInterval(() => setCreep(1 - Math.exp(-(Date.now() - t0) / (stage === "assign" ? 8000 : 25000))), 400);
+    return () => clearInterval(id);
+  }, [stage, done, failed]);
   if (stage === "idle") return null;
   const isEval = stage === "evaluate" || stage === "evaluated";
-  const { tasks, percent } = isEval ? evaluatePlan(stage, failed) : createPlan(stage, failed, done, total);
+  const { tasks, percent } = isEval ? evaluatePlan(stage, failed) : createPlan(stage, failed, done, total, creep);
   const finished = percent === 100 && !failed;
-  const title = failed ? "うまく進みませんでした" : finished ? (isEval ? "評価が、できました" : "逐語録が、できました") : stage === "ready" ? "音声を、読み込みました" : isEval ? "評価しています" : "つくっています";
+  const title = failed ? "うまく進みませんでした" : finished ? (isEval ? "評価が、できました" : "逐語録が、できました") : stage === "ready" ? "音声を、読み込みました。次は、作成ボタンを押してください" : isEval ? "評価しています" : "つくっています";
 
   return (
     <section className="glass mt-4 rounded-2xl p-5" aria-label="進み具合">

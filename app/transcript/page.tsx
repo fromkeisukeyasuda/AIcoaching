@@ -77,9 +77,10 @@ export default function TranscriptPage() {
     const p = pending.current;
     if (!p || lock.current) return;
     lock.current = true; setBusy(true); setError(""); setFailed(false);
+    setSegTotal(p.segments.length); setSegDone(p.segments.filter(Boolean).length); setStage("transcribe");   // 押した瞬間に、動き出したと分かるように
     try {
       const credits = await fetchCredits();
-      if (!p.started && credits && remaining(credits, "transcript") === 0) { dialog.current?.showModal(); return; }
+      if (!p.started && credits && remaining(credits, "transcript") === 0) { setStage("ready"); dialog.current?.showModal(); return; }
       const ranges = segmentRanges(p.samples.length);
       const update = () => { const n = p.segments.filter(Boolean).length; setSegDone(n); setProgress(`文字起こし中 ${n} / ${ranges.length}`); };
       setSegTotal(ranges.length); setStage("transcribe");
@@ -156,7 +157,7 @@ export default function TranscriptPage() {
       <input id="audio-file" type="file" accept="audio/*" disabled={busy} aria-describedby="audio-help" onChange={(e) => { void selectFile(e.target.files?.[0]); }} className="mt-3 block w-full min-w-0 text-sm file:mr-3 file:rounded-xl file:border-0 file:bg-white/10 file:px-4 file:py-3 file:text-white" />
       {fileName && <p className="mt-3 break-words text-sm text-white/75">{fileName}</p>}
       <p className="mt-4 text-xs leading-6 text-white/60">逐語録作成1回で、1クレジットを使います。作成と評価を、含みます。Freeは、お試しの1回だけ。Proは、ひと月4回です。</p>
-      <button className={`${buttonClass} mt-4 w-full`} disabled={!ready || busy} onClick={() => void create()}>{retry ? "同じ音声で、作成を再試行する" : "逐語録を、作成する"}</button>
+      <button className={`${buttonClass} mt-4 w-full ${ready && !busy && stage === "ready" ? "ring-4 ring-[#FF5A36]/40" : ""}`} disabled={!ready || busy} onClick={() => void create()}>{retry ? "同じ音声で、作成を再試行する" : "逐語録を、作成する"}</button>
       {retry && <p className="mt-2 text-xs leading-6 text-white/60">この画面での再試行は、同じ作成IDを使います。追加の回数は、使いません。完了するまで、画面を閉じずにお待ちください。</p>}
     </section>
     <TranscriptProgress stage={stage} failed={failed} done={segDone} total={segTotal} />

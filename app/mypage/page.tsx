@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView, ExamBody, EXAM_BODY_OPTIONS } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
-import { fetchCredits, remaining } from "@/lib/creditsClient";
+import { fetchCredits, remainingMonthly } from "@/lib/creditsClient";
 import { CREDIT_KINDS, type CreditStatus } from "@/lib/creditDefs";
 import { getUid } from "@/lib/track";
 import { usedVoiceNames, voiceCredit, VOICEVOX_SITE } from "@/lib/voiceCredit";
@@ -87,6 +87,16 @@ export default function MyPage() {
     if (r === "error") setLoginMsg({ ok: false, text: "ログイン用のリンクが、無効か、期限切れです。もう一度、リンクを送ってください。" });
     if (r) window.history.replaceState(null, "", "/mypage");
   }, [refresh]);
+  const [code, setCode] = useState("");
+  const redeem = async () => {
+    setSending(true); setLoginMsg(null); setDevLink(null);
+    try {
+      const res = await fetch("/api/pro/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
+      else { setCode(""); setLoginMsg({ ok: true, text: "合言葉を確認しました。ログイン用のリンクを、メールで送りました。メールのリンクを開くと、今月末まで、Proで使えます（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
+    } finally { setSending(false); }
+  };
   const sendLink = async () => {
     setSending(true); setLoginMsg(null); setDevLink(null);
     try {
@@ -168,6 +178,29 @@ export default function MyPage() {
                 <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
                   ログインしなくても、使えます。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
                 </p>
+                <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${V.border}` }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: V.ink }}>noteの有料会員の方（Proにする）</div>
+                  <p style={{ margin: "4px 0 8px", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
+                    会員限定記事にある「合言葉」と、上のメールアドレスを入れてください。ログイン用のリンクが届き、今月末まで、Proで使えます。合言葉は、毎月変わります。
+                  </p>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      placeholder="合言葉"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                    />
+                    <button
+                      onClick={redeem}
+                      disabled={sending || !email.trim() || !code.trim()}
+                      style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() || !code.trim() ? "default" : "pointer", opacity: sending || !email.trim() || !code.trim() ? 0.5 : 1, fontFamily: V.sans }}
+                    >
+                      Proにする
+                    </button>
+                  </div>
+                </div>
               </>
             )}
             {loginMsg && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: loginMsg.ok ? V.green : V.coral, lineHeight: 1.7 }}>{loginMsg.text}</p>}
@@ -223,7 +256,7 @@ export default function MyPage() {
             <div style={cardTitle}>{credits.period === "once" ? "利用回数（お試し）" : "今月の利用回数"}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
               {CREDIT_KINDS.map(({ kind, label }) => {
-                const left = remaining(credits, kind);
+                const left = remainingMonthly(credits, kind);
                 return (
                   <div key={kind} style={{ borderRadius: 12, padding: "10px 8px", background: V.bg, border: `1px solid ${V.border}`, textAlign: "center" }}>
                     <div style={{ fontSize: 11, fontWeight: 700, color: V.ink3 }}>{label}</div>
@@ -240,6 +273,11 @@ export default function MyPage() {
                 : "毎月1日（日本時間）に、元に戻ります。Freeは各1回のお試し、Proは各4回です。"}
               ロープレの練習そのものは、回数に数えません。
             </p>
+            {(credits.extra ?? 0) > 0 && (
+              <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: V.ink, lineHeight: 1.7 }}>
+                追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接・論述・逐語録のどれにも使えます。今月の回数を使い切ると、使われます）</span>
+              </p>
+            )}
           </section>
         )}
 

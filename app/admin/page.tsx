@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { deleteUser, readUsage } from "@/lib/usage";
+import { addExtra, getExtra } from "@/lib/credits";
 import { deleteAccount, isEmail, listAccounts, normalizeEmail, setAccountPlan } from "@/lib/auth/store";
 
 export const dynamic = "force-dynamic";
@@ -48,7 +49,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     await deleteAccount(normalizeEmail(String(formData.get("email") ?? "")));
     revalidatePath("/admin");
   }
+  // 追加の回数（noteで買われた4回分など）を付ける。期限は、付けた月の、翌月末（日本時間）
+  async function grantExtra(formData: FormData) {
+    "use server";
+    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
+    const email = normalizeEmail(String(formData.get("email") ?? ""));
+    const n = Math.min(40, Math.max(1, Math.floor(Number(formData.get("n")) || 0)));
+    if (!isEmail(email)) return;
+    const jst = new Date(Date.now() + 9 * 3600_000);
+    const until = Date.UTC(jst.getUTCFullYear(), jst.getUTCMonth() + 2, 1) - 9 * 3600_000;
+    await addExtra(`a:${email}`, n, until);
+    revalidatePath("/admin");
+  }
   const accounts = await listAccounts();
+  const extras = await Promise.all(accounts.map((a) => getExtra(`a:${a.email}`)));
 
   const accountsSection = (
     <section style={card}>
@@ -61,10 +75,18 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <input name="email" type="email" placeholder="メールアドレス" required style={{ flex: "1 1 220px", fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 12px" }} />
         <button type="submit" style={{ fontSize: 12, color: "#1B1A1F", background: "rgba(27,26,31,0.12)", border: "1px solid rgba(27,26,31,0.2)", borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>Proとして登録</button>
       </form>
+      <form action={grantExtra} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
+        <input type="hidden" name="key" value={key} />
+        <input name="email" type="email" placeholder="追加の回数を付けるメール" required style={{ flex: "1 1 220px", fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 12px" }} />
+        <input name="n" type="number" min={1} max={40} defaultValue={4} style={{ width: 64, fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 10px" }} />
+        <button type="submit" style={{ fontSize: 12, color: "#1B1A1F", background: "rgba(27,26,31,0.12)", border: "1px solid rgba(27,26,31,0.2)", borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>追加の回数を付ける（翌月末まで）</button>
+      </form>
       <table style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
             <th style={{ ...th, textAlign: "left" }}>メール</th>
+            <th style={th}>Proの期限</th>
+            <th style={th}>追加の回数</th>
             <th style={th}>登録</th>
             <th style={th}>最後のログイン</th>
             <th style={th}></th>
@@ -72,11 +94,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </thead>
         <tbody>
           {accounts.length === 0 && (
-            <tr><td style={{ ...td, textAlign: "left" }} colSpan={4}>まだ、登録がありません。</td></tr>
+            <tr><td style={{ ...td, textAlign: "left" }} colSpan={6}>まだ、登録がありません。</td></tr>
           )}
-          {accounts.map((a) => (
+          {accounts.map((a, i) => (
             <tr key={a.email}>
               <td style={{ ...td, textAlign: "left" }}>{a.email}</td>
+              <td style={td}>{a.until ? `${fmt(new Date(a.until).toISOString())}${a.until < Date.now() ? "（切れ）" : ""}` : "期限なし"}</td>
+              <td style={td}>{extras[i]}回</td>
               <td style={td}>{fmt(a.created)}</td>
               <td style={td}>{fmt(a.last)}</td>
               <td style={td}>

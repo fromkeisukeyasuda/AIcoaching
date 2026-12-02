@@ -15,4 +15,7 @@ export async function fetchCredits(): Promise<CreditStatus | null> {
   }
 }
 
-export const remaining = (s: CreditStatus, kind: CreditKind) => Math.max(0, s.limits[kind] - s.used[kind]);
+/** 月の残り（追加の回数は、含めない。表示用） */
+export const remainingMonthly = (s: CreditStatus, kind: CreditKind) => Math.max(0, s.limits[kind] - s.used[kind]);
+/** 使える回数（月の残り ＋ 追加の回数）。使えるかの判定に使う */
+export const remaining = (s: CreditStatus, kind: CreditKind) => remainingMonthly(s, kind) + (s.extra ?? 0);

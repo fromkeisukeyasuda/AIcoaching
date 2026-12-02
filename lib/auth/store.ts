@@ -10,7 +10,7 @@ import { getRedis } from "@/lib/usage";
      loginrate:{メール} … 送信の間隔を空けるための、短い印 */
 
 export type AccountPlan = "free" | "pro";
-export interface Account { email: string; plan: AccountPlan | null; created: string; last: string }
+export interface Account { email: string; plan: AccountPlan | null; created: string; last: string; until?: number }   // until: Pro の期限（ミリ秒）。なければ、期限なし
 
 /* ログインできるのは、管理画面で、登録したメール（Pro の利用者）だけ。ログインしていない人は、Free。
    そのため、「ログイン中の Free」は、ない */
@@ -78,18 +78,31 @@ export async function accountExists(email: string): Promise<boolean> {
 export async function getAccountPlan(email: string): Promise<AccountPlan | null> {
   const r = await getRedis();
   const v = r ? await r.hGet(`acct:${email}`, "plan") : mem.accts.get(email)?.plan;
-  return v === "free" || v === "pro" ? v : null;
+  if (v !== "free" && v !== "pro") return null;
+  if (v === "pro") {
+    // 合言葉で付けた Pro は、期限（月末）を過ぎると、Free に戻る。管理画面で付けた Pro は、期限なし
+    const until = r ? Number(await r.hGet(`acct:${email}`, "until")) || 0 : mem.accts.get(email)?.until ?? 0;
+    if (until && until < Date.now()) return "free";
+  }
+  return v;
 }
 
-export async function setAccountPlan(email: string, plan: AccountPlan) {
+/** Pro の期限（ミリ秒）。なければ 0 */
+export async function getAccountUntil(email: string): Promise<number> {
+  const r = await getRedis();
+  return r ? Number(await r.hGet(`acct:${email}`, "until")) || 0 : mem.accts.get(email)?.until ?? 0;
+}
+
+/** プランを決める。until（ミリ秒）を渡すと、その時刻までの Pro。渡さなければ、期限なし */
+export async function setAccountPlan(email: string, plan: AccountPlan, until?: number) {
   const now = new Date().toISOString();
   const r = await getRedis();
   if (r) {
-    await r.multi().sAdd("accounts", email).hSetNX(`acct:${email}`, "created", now).hSet(`acct:${email}`, "plan", plan).exec();
+    await r.multi().sAdd("accounts", email).hSetNX(`acct:${email}`, "created", now).hSet(`acct:${email}`, { plan, until: String(until ?? 0) }).exec();
     return;
   }
   const cur = mem.accts.get(email);
-  mem.accts.set(email, { email, plan, created: cur?.created ?? now, last: cur?.last ?? "" });
+  mem.accts.set(email, { email, plan, created: cur?.created ?? now, last: cur?.last ?? "", until: until ?? 0 });
 }
 
 export async function deleteAccount(email: string) {
@@ -104,7 +117,7 @@ export async function listAccounts(): Promise<Account[]> {
     const emails = await r.sMembers("accounts");
     const rows = await Promise.all(emails.map((e) => r.hGetAll(`acct:${e}`)));
     return emails
-      .map((email, i) => ({ email, plan: (rows[i].plan === "free" || rows[i].plan === "pro" ? rows[i].plan : null) as AccountPlan | null, created: rows[i].created ?? "", last: rows[i].last ?? "" }))
+      .map((email, i) => ({ email, plan: (rows[i].plan === "free" || rows[i].plan === "pro" ? rows[i].plan : null) as AccountPlan | null, created: rows[i].created ?? "", until: Number(rows[i].until) || 0, last: rows[i].last ?? "" }))
       .sort((a, b) => b.last.localeCompare(a.last));
   }
   return [...mem.accts.values()].sort((a, b) => b.last.localeCompare(a.last));

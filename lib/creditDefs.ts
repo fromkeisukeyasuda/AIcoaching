@@ -22,4 +22,4 @@ export const CREDIT_PERIOD: Record<CreditPlan, "once" | "month"> = { free: "once
 export const TRANSCRIPT_MAX_MINUTES = 30;
 
 /** period は、ひと月ごとなら "YYYY-MM"、最初の1回だけなら "once" */
-export interface CreditStatus { plan: CreditPlan; period: string; limits: Record<CreditKind, number>; used: Record<CreditKind, number> }
+export interface CreditStatus { plan: CreditPlan; period: string; limits: Record<CreditKind, number>; used: Record<CreditKind, number>; extra?: number }

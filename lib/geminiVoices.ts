@@ -9,7 +9,7 @@ export interface GeminiVoice {
 }
 
 export const GEMINI_VOICES: Record<string, GeminiVoice> = {
-  tanaka: { voice: "Orus", style: "a Japanese man in his early 30s, a new team leader, speaking calmly and a little tiredly, natural conversational pace" },
+  tanaka: { voice: "Orus", style: "a Japanese man aged 42, a newly promoted manager, speaking calmly and a little tiredly, natural conversational pace" },
   sato: { voice: "Leda", style: "a Japanese woman in her late 20s, gentle and slightly worried, natural conversational pace" },
   suzuki: { voice: "Iapetus", style: "a Japanese man in his mid 30s, calm and thoughtful, natural conversational pace" },
   interviewer: { voice: "Charon", style: "a Japanese male exam interviewer in his 50s, calm, polite and clear, unhurried" },

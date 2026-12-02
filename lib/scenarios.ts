@@ -8,7 +8,7 @@ export const scenarios: Scenario[] = [
     id: "team-management",
     title: "チームマネジメント",
     clientName: "田中 誠",
-    clientRole: "チームリーダー（30代）",
+    clientRole: "マネージャー（42歳）",
     situation:
       "3ヶ月前にマネージャーに昇進したが、チームの生産性が上がらず悩んでいる。メンバーとのコミュニケーションにも課題を感じている。",
     emotion:

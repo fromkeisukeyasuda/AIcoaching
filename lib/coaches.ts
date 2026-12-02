@@ -88,7 +88,7 @@ export const clients: Coach[] = [
     id: "tanaka",
     name: "田中 誠",
     tagline: "昇進したばかりのマネージャー",
-    role: "チームリーダー（30代）",
+    role: "マネージャー（42歳）",
     tags: ["マネジメント", "リーダーシップ", "チームビルディング"],
     greeting: "",
     persona: "",

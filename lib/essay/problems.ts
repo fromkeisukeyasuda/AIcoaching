@@ -19,7 +19,7 @@ function councilQuestions(answers: string[], rubrics: string[][]): EssayQuestion
 
 const councilProblems: CouncilProblem[] = [
   {
-    id: "council-return", examBody: "council", title: "復職後の働き方", level: "基礎",
+    id: "council-return", examBody: "council", title: "育児休業からの復職", level: "基礎",
     summary: "育児休業から復職した営業職の女性。仕事の手応えと、家庭との両立への不安の間で、働き続けるか迷っています。",
     client: { profile: "Ｍさん、女性、35歳", background: "大学卒業後、住宅設備メーカーに入社。法人営業を担当し、育児休業から復職して半年。現在は短時間勤務。", family: "夫（36歳、会社員）、子（2歳）と同居。双方の実家は遠方。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -83,7 +83,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-reemployment", examBody: "council", title: "再雇用の働き方", level: "基礎",
+    id: "council-reemployment", examBody: "council", title: "定年後の再雇用", level: "基礎",
     summary: "定年を控えたホテルの調理師。再雇用後の勤務条件と体力への不安を整理し、働く日数を考えたいと話しています。",
     client: { profile: "Ｙさん、男性、60歳", background: "調理師学校卒業後、ホテルの厨房で勤務。来春の定年後、再雇用か地域の給食施設への応募を検討中。", family: "妻（58歳、パート勤務）と同居。子は独立。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -115,7 +115,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-offer", examBody: "council", title: "内定を前に、自分の希望が分からない", level: "標準",
+    id: "council-offer", examBody: "council", title: "自分のやりたい事", level: "標準",
     summary: "地元の金融機関から内定を得た大学生。親の安心と、都会へ進む友人が気になり、自分の判断基準を見失っています。",
     client: { profile: "Ｋさん、男性、22歳", background: "私立大学経済学部4年。地元の信用金庫から内定を得ている。都市部の調査会社の選考も継続中。", family: "父（54歳、会社員）、母（52歳、パート勤務）、高校生の妹と同居。" },
     interview: "2026年10月中旬 大学の相談窓口を知り、本人の希望で来談（初回面談）",
@@ -147,7 +147,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-conflict", examBody: "council", title: "職場での伝え方", level: "標準",
+    id: "council-conflict", examBody: "council", title: "転職の意思表示", level: "標準",
     summary: "病院で働く診療放射線技師の男性。先輩とのやり取りから転職を考えていますが、確かめたいことを言えない自分にも戸惑っています。",
     client: { profile: "Ｆさん、男性、31歳", background: "大学卒業後、総合病院の診療放射線技師として勤務。半年前から救急の撮影業務を担当。", family: "一人暮らし。両親は県外在住。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -179,7 +179,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-hometown", examBody: "council", title: "故郷での起業", level: "標準",
+    id: "council-hometown", examBody: "council", title: "起業の準備", level: "標準",
     summary: "都市部の旅行会社で働く女性。故郷で観光案内の事業を始めたい一方、地域の期待に応えなければと準備を急いでいます。",
     client: { profile: "Ｕさん、女性、43歳", background: "大学卒業後、旅行会社に入社。現在は団体旅行の手配担当。故郷での体験観光事業を構想中。", family: "一人暮らし。両親は故郷で暮らし、生活は自立している。" },
     interview: "2026年10月中旬 本人の希望で来談（初回面談）",

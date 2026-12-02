@@ -19,7 +19,7 @@ function councilQuestions(answers: string[], rubrics: string[][]): EssayQuestion
 
 const councilProblems: CouncilProblem[] = [
   {
-    id: "council-return", examBody: "council", title: "復職後の働き方に、迷う", level: "基礎",
+    id: "council-return", examBody: "council", title: "復職後の働き方", level: "基礎",
     summary: "育児休業から復職した営業職の女性。仕事の手応えと、家庭との両立への不安の間で、働き続けるか迷っています。",
     client: { profile: "Ｍさん、女性、35歳", background: "大学卒業後、住宅設備メーカーに入社。法人営業を担当し、育児休業から復職して半年。現在は短時間勤務。", family: "夫（36歳、会社員）、子（2歳）と同居。双方の実家は遠方。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -51,7 +51,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-permanent", examBody: "council", title: "正社員への応募に、迷う", level: "基礎",
+    id: "council-permanent", examBody: "council", title: "正社員への応募", level: "基礎",
     summary: "契約社員として働く図書館スタッフの女性。正社員を目指したいものの、自分に応募できる経験があるのか迷っています。",
     client: { profile: "Ｈさん、女性、28歳", background: "短期大学卒業後、図書館の運営受託会社で契約社員として6年勤務。貸出窓口や展示を担当。", family: "一人暮らし。両親は同じ県内に在住。" },
     interview: "2026年10月中旬 本人の希望で来談（初回面談）",
@@ -83,7 +83,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-reemployment", examBody: "council", title: "再雇用の働き方に、迷う", level: "基礎",
+    id: "council-reemployment", examBody: "council", title: "再雇用の働き方", level: "基礎",
     summary: "定年を控えたホテルの調理師。再雇用後の勤務条件と体力への不安を整理し、働く日数を考えたいと話しています。",
     client: { profile: "Ｙさん、男性、60歳", background: "調理師学校卒業後、ホテルの厨房で勤務。来春の定年後、再雇用か地域の給食施設への応募を検討中。", family: "妻（58歳、パート勤務）と同居。子は独立。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -147,7 +147,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-conflict", examBody: "council", title: "職場での伝え方に、迷う", level: "標準",
+    id: "council-conflict", examBody: "council", title: "職場での伝え方", level: "標準",
     summary: "病院で働く診療放射線技師の男性。先輩とのやり取りから転職を考えていますが、確かめたいことを言えない自分にも戸惑っています。",
     client: { profile: "Ｆさん、男性、31歳", background: "大学卒業後、総合病院の診療放射線技師として勤務。半年前から救急の撮影業務を担当。", family: "一人暮らし。両親は県外在住。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -179,7 +179,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-hometown", examBody: "council", title: "故郷での起業に、迷う", level: "標準",
+    id: "council-hometown", examBody: "council", title: "故郷での起業", level: "標準",
     summary: "都市部の旅行会社で働く女性。故郷で観光案内の事業を始めたい一方、地域の期待に応えなければと準備を急いでいます。",
     client: { profile: "Ｕさん、女性、43歳", background: "大学卒業後、旅行会社に入社。現在は団体旅行の手配担当。故郷での体験観光事業を構想中。", family: "一人暮らし。両親は故郷で暮らし、生活は自立している。" },
     interview: "2026年10月中旬 本人の希望で来談（初回面談）",
@@ -243,7 +243,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-treatment", examBody: "council", title: "治療中の責任の果たし方に、迷う", level: "応用",
+    id: "council-treatment", examBody: "council", title: "治療中の責任の果たし方", level: "応用",
     summary: "治療を続けながら建築設計事務所で働く女性。担当を離れるか迷う背景には、業務の属人化と休むことへの抵抗があります。",
     client: { profile: "Ａさん、女性、47歳", background: "大学卒業後、建築設計事務所に勤務。設計チームのリーダー。病気の治療で定期通院が必要になった。", family: "夫（49歳、会社員）と同居。" },
     interview: "2026年10月下旬 本人の希望で来談（初回面談）",
@@ -275,7 +275,7 @@ const councilProblems: CouncilProblem[] = [
     ]),
   },
   {
-    id: "council-inclusion", examBody: "council", title: "日本での昇進に、迷う", level: "応用",
+    id: "council-inclusion", examBody: "council", title: "日本での昇進", level: "応用",
     summary: "日本で働く外国籍の生産技術者。昇進の機会から距離を置いていますが、評価の不透明さと自身の諦めが絡んでいます。",
     client: { profile: "Ｐさん、男性、39歳、ベトナム国籍", background: "母国の大学卒業後、来日して精密機器メーカーに入社。生産技術を担当して12年。日本語で業務を行う。", family: "妻（37歳、会社員）、子（8歳）と日本で同居。" },
     interview: "2026年10月中旬 本人の希望で来談（初回面談）",
@@ -368,7 +368,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-diagnostics", examBody: "jcda", title: "新しい技術の学び方に、迷う", level: "基礎",
+    id: "jcda-diagnostics", examBody: "jcda", title: "新しい技術の学び方", level: "基礎",
     summary: "電子診断の研修を受ける自動車整備士の女性。同僚との速さの違いから、整備を続ける自信を失いかけています。",
     clientInfo: ["相談者（CLと略）： Ｅさん、26歳 女性", "自動車整備の専門学校卒業後、整備工場に勤務して6年。電気自動車の電子診断を学ぶ社内研修に参加中。", "家族：一人暮らし。両親は隣県在住。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -414,7 +414,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-restart", examBody: "jcda", title: "久しぶりの求職に、迷う", level: "基礎",
+    id: "jcda-restart", examBody: "jcda", title: "久しぶりの求職", level: "基礎",
     summary: "家事を担ってきた40代の男性。再び働きたい一方、就業していなかった期間には何の経験もないと感じています。",
     clientInfo: ["相談者（CLと略）： Ｇさん、46歳 男性", "大学卒業後、通販会社で受注事務を担当。配偶者の海外赴任に同行して退職し、帰国後も家事を担ってきた。離職から9年。", "家族：妻（45歳、会社員）と同居。子はいない。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -506,7 +506,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-delegation", examBody: "jcda", title: "店長として任せることに、迷う", level: "標準",
+    id: "jcda-delegation", examBody: "jcda", title: "店長として任せること", level: "標準",
     summary: "飲食店の店長になった男性。スタッフを育てたいと話しながら、仕事を抱え込み、疲れを募らせています。",
     clientInfo: ["相談者（CLと略）： Ｌさん、41歳 男性", "高校卒業後、飲食業に従事。半年前に現在のレストランの店長へ昇進。調理と店舗運営を担当。", "家族：妻（40歳、会社員）、子（10歳）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -552,7 +552,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-sidework", examBody: "jcda", title: "副業の依頼を断ることに、迷う", level: "標準",
+    id: "jcda-sidework", examBody: "jcda", title: "副業の依頼を断ること", level: "標準",
     summary: "会社勤めと翻訳の副業を両立する女性。頼まれると条件を確認せず引き受け、自分の望む働き方が見えなくなっています。",
     clientInfo: ["相談者（CLと略）： Ｖさん、37歳 女性", "大学卒業後、機械商社で貿易事務を担当。社内手続きを経て、1年前から休日に技術文書の翻訳を受託。", "家族：夫（38歳、会社員）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -644,7 +644,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-teaching", examBody: "jcda", title: "教員を続けることに、迷う", level: "応用",
+    id: "jcda-teaching", examBody: "jcda", title: "教員を続けること", level: "応用",
     summary: "夜間も保護者の連絡に応じる小学校教員。退職を考えるほど疲れていますが、子どもへの責任と勤務の境界を分けられずにいます。",
     clientInfo: ["相談者（CLと略）： Ｂさん、48歳 女性", "大学卒業後、公立小学校の教員として勤務。現在は学年主任と学級担任を兼務。夜間の連絡対応が増えている。", "家族：夫（50歳、会社員）、子（17歳）と同居。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",
@@ -690,7 +690,7 @@ const jcdaProblems: JcdaProblem[] = [
     ]),
   },
   {
-    id: "jcda-contract", examBody: "jcda", title: "舞台の仕事の条件に、迷う", level: "応用",
+    id: "jcda-contract", examBody: "jcda", title: "舞台の仕事の条件", level: "応用",
     summary: "フリーランスの舞台照明技術者。低い報酬や直前変更が続き、好きな仕事を続けるために条件を求めてよいのか揺れています。",
     clientInfo: ["相談者（CLと略）： Ｗさん、56歳 男性", "専門学校卒業後、舞台照明の会社を経て独立。現在は複数の劇団から公演ごとに照明業務を受託している。", "家族：一人暮らし。両親は他界。きょうだいは県外在住。"],
     counselorInfo: "キャリアコンサルタント（CCtと略）： 相談機関のキャリアコンサルティング専任社員",

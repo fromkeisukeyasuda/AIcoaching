@@ -4,7 +4,7 @@
    - アイコンだけをキャッシュする（画面やAPIの通信には一切関与しない）
    画面のデータ（練習履歴など）は localStorage にあり、ネットワークは不要。AIの返答だけがオンライン必須。 */
 
-const VERSION = "rolemate-v2";
+const VERSION = "rolemate-v3";
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [
   OFFLINE_URL,

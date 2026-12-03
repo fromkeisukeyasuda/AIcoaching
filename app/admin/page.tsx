@@ -99,7 +99,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           {accounts.map((a, i) => (
             <tr key={a.email}>
               <td style={{ ...td, textAlign: "left" }}>{a.email}</td>
-              <td style={td}>{a.until ? `${fmt(new Date(a.until).toISOString())}${a.until < Date.now() ? "（切れ）" : ""}` : "期限なし"}</td>
+              <td style={td}>{a.until ? `${fmt(new Date(a.until - 60_000).toISOString())}${a.until < Date.now() ? "（切れ）" : ""}` : "期限なし"}</td>
               <td style={td}>{extras[i]}回</td>
               <td style={td}>{fmt(a.created)}</td>
               <td style={td}>{fmt(a.last)}</td>

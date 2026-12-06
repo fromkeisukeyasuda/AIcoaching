@@ -690,25 +690,30 @@ export default function SessionPage() {
             </div>
           </div>
 
-          {/* 心に響く問いが届いたとき: 光と波紋が、ふわっと広がる（口数が少なめモード） */}
+          {/* 心に響く問いが届いたとき: 相談者の胸（心臓の位置）に、ハートが浮かんで、ドクン、ドクンと脈打つ */}
           {resonance > 0 && (
             <div key={resonance} aria-hidden className="rm-resonance pointer-events-none absolute inset-0 z-[5] overflow-hidden">
-              <div className="rm-res-glow" />
-              <span className="rm-res-ring" style={{ animationDelay: "0s" }} />
-              <span className="rm-res-ring" style={{ animationDelay: "0.35s" }} />
-              <span className="rm-res-ring" style={{ animationDelay: "0.7s" }} />
-              <div className="rm-res-badge">💗 心に響いたようです</div>
+              <div className="rm-heart">
+                <span className="rm-heart-halo" />
+                <svg viewBox="0 0 32 29" className="rm-heart-icon">
+                  <path d="M16 28.5C14.7 27.4 1 17.2 1 8.7 1 4.4 4.3 1.2 8.3 1.2c3 0 5.7 1.7 7.7 4.4 2-2.7 4.7-4.4 7.7-4.4 4 0 7.3 3.200 7.300 7.500C31 17.200 17.300 27.400 16 28.500z" fill="#FF3B5C" stroke="#FFFFFF" strokeWidth="1.6" strokeLinejoin="round" />
+                  <path d="M7.5 6.200C5.700 6.600 4.400 8.300 4.600 10.400" fill="none" stroke="#FFFFFF" strokeOpacity=".65" strokeWidth="1.800" strokeLinecap="round" />
+                </svg>
+              </div>
+              <div className="rm-res-badge">心に響いたようです</div>
             </div>
           )}
           <p className="sr-only" role="status">{resonance > 0 ? "あなたの問いが、相談者の心に響いたようです。" : ""}</p>
           <style>{`
-            .rm-res-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(255,140,110,.55),rgba(255,90,54,.18) 45%,transparent 72%);opacity:0;animation:rmResGlow 2.6s ease-out forwards}
-            .rm-res-ring{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:999px;border:3px solid rgba(255,120,90,.75);opacity:0;animation:rmResRing 2.2s ease-out forwards}
-            .rm-res-badge{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#FFFFFF;color:#D9381E;font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(217,56,30,.28);opacity:0;animation:rmResBadge 3s ease-out forwards;white-space:nowrap}
-            @keyframes rmResGlow{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
-            @keyframes rmResRing{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(5.2)}}
-            @keyframes rmResBadge{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
-            @media (prefers-reduced-motion:reduce){.rm-res-ring{display:none}.rm-res-glow{animation-duration:1.2s}}
+            .rm-heart{position:absolute;left:56%;top:76%;width:64px;height:58px;margin:-29px 0 0 -32px;opacity:0;animation:rmHeartLife 3.6s ease-out forwards}
+            .rm-heart-icon{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 4px 10px rgba(255,59,92,.55));transform-origin:50% 55%;animation:rmHeartBeat 1.05s ease-in-out 3}
+            .rm-heart-halo{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:999px;background:radial-gradient(circle,rgba(255,59,92,.5),rgba(255,59,92,0) 70%);transform-origin:center;animation:rmHeartHalo 1.05s ease-out 3}
+            .rm-res-badge{position:absolute;left:56%;top:76%;margin-top:34px;transform:translateX(-50%);background:#FFFFFF;color:#D9381E;font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px;box-shadow:0 6px 18px rgba(217,56,30,.25);opacity:0;animation:rmResBadge 3.4s ease-out forwards;white-space:nowrap}
+            @keyframes rmHeartLife{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0}}
+            @keyframes rmHeartBeat{0%{transform:scale(.78)}14%{transform:scale(1.18)}28%{transform:scale(.92)}42%{transform:scale(1.1)}60%,100%{transform:scale(.8)}}
+            @keyframes rmHeartHalo{0%{opacity:.9;transform:scale(.6)}60%,100%{opacity:0;transform:scale(2.4)}}
+            @keyframes rmResBadge{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
+            @media (prefers-reduced-motion:reduce){.rm-heart-icon,.rm-heart-halo{animation:none}.rm-heart-icon{transform:scale(1)}}
           `}</style>
 
           {/* 左上: 経過時間と、話しているときの波形 */}

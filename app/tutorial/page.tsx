@@ -10,13 +10,7 @@ import OverallBar from "@/components/OverallBar";
 import { saveSettings } from "@/lib/settings";
 
 /* チュートリアル: 1画面に1つのことだけを示して、順番に進める。
-   はじめに / 面接の型 / 面接（練習画面で、ミッションつき）/ 結果 */
-
-const LAYERS = [
-  { name: "行動層", hint: "やりがい・達成感", color: "#0F8A57" },
-  { name: "役割層", hint: "役割・責任", color: "#D9381E" },
-  { name: "存在層", hint: "生きがい・価値観", color: "#C99500" },
-];
+   はじめに / 面接（練習画面で、ミッションつき）/ 結果 */
 
 function Shell({ index, children }: { index: number; children: React.ReactNode }) {
   return (
@@ -71,33 +65,10 @@ export default function TutorialPage() {
       <Shell index={index}>
         <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面接を、一緒に</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          約15分で、面接の型を知り、佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
+          約15分で、佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
         </p>
-        <NumberedList items={["面接の型を知る", "佐藤さんと面接（ミッションつき）", "口頭試問と、結果の確認"]} />
-        <Primary onClick={() => go("model")}>はじめる</Primary>
-      </Shell>
-    );
-  }
-
-  if (step === "model") {
-    return (
-      <Shell index={index}>
-        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">面接の型：三層モデル</h1>
-        <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          相談者の話は、3つの層に分けて聴くと、整理しやすくなります。表の話から、少しずつ、深いところへ。
-        </p>
-        <div className="mt-5 space-y-3">
-          {LAYERS.map((l, i) => (
-            <div key={l.name} className="glass rounded-2xl p-4" style={{ borderTop: `3px solid ${l.color}` }}>
-              <div className="flex items-baseline gap-3">
-                <span className="tnum text-[12px] font-bold text-white/45">{i + 1}</span>
-                <span className="text-[17px] font-extrabold" style={{ color: l.color }}>{l.name}</span>
-                <span className="text-[13px] text-white/65">{l.hint}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-        <Primary onClick={() => go("practice")}>次へ</Primary>
+        <NumberedList items={["佐藤さんと面接（ミッションつき）", "口頭試問と、結果の確認"]} />
+        <Primary onClick={() => go("practice")}>はじめる</Primary>
       </Shell>
     );
   }

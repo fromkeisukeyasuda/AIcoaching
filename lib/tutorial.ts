@@ -1,10 +1,9 @@
 /* チュートリアル（佐藤 美咲さん・第1回）。1本道のコースで、途中の状態を localStorage に保存する */
 
-export type TutorialStep = "welcome" | "model" | "practice" | "result" | "done";
+export type TutorialStep = "welcome" | "practice" | "result" | "done";
 
 export const TUTORIAL_STEPS: { key: TutorialStep; label: string }[] = [
   { key: "welcome", label: "はじめに" },
-  { key: "model", label: "面接の型" },
   { key: "practice", label: "面接" },
   { key: "result", label: "結果" },
 ];
@@ -32,6 +31,7 @@ const STEP_KEYS: string[] = [...TUTORIAL_STEPS.map((s) => s.key), "done"];
 export function getTutorial(): TutorialProgress {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (raw && raw.step === "model") raw.step = "practice";   // 以前の「面接の型（三層モデル）」の途中だった人は、面接へ進める（なくした）
     if (raw && raw.step === "quiz") raw.step = "practice";   // 以前の「主訴クイズ」の途中だった人は、面接へ進める（クイズは、なくした）
     if (raw && STEP_KEYS.includes(raw.step)) {
       return { step: raw.step, mission: Number.isInteger(raw.mission) ? raw.mission : 0, session: typeof raw.session === "string" ? raw.session : undefined };

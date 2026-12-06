@@ -65,6 +65,7 @@ function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: 
 export default function MyPage() {
   const [hint, setHint] = useState(true);
   const [voice, setVoice] = useState(true);
+  const [quiet, setQuiet] = useState(false);
   const [voiceWait, setVoiceWait] = useState<VoiceWait>("normal");
   const [examBody, setExamBody] = useState<ExamBody>("council");
   const [plan, setPlan] = useState<HistoryView>("standard");   // basic = Free / standard = Pro
@@ -117,6 +118,7 @@ export default function MyPage() {
     const st = getSettings();
     setHint(st.hint);
     setVoice(st.voice);
+    setQuiet(st.quiet);
     setVoiceWait(st.voiceWait);
     setExamBody(st.examBody);
     setPlan(st.historyView);
@@ -126,6 +128,7 @@ export default function MyPage() {
   // 切り替えたら、その場で保存する
   const changeHint = (v: boolean) => { setHint(v); saveSettings({ hint: v }); };
   const changeVoice = (v: boolean) => { setVoice(v); saveSettings({ voice: v }); };
+  const changeQuiet = (v: boolean) => { setQuiet(v); saveSettings({ quiet: v }); };
   const changePlan = (v: HistoryView) => { setPlan(v); saveSettings({ historyView: v }); };
   const changeVoiceWait = (v: VoiceWait) => { setVoiceWait(v); saveSettings({ voiceWait: v }); };
   const changeExamBody = (v: ExamBody) => { setExamBody(v); saveSettings({ examBody: v }); };
@@ -133,6 +136,7 @@ export default function MyPage() {
   const items = [
     { icon: "💡", label: "AIヒント表示", desc: "練習中に「ヒント」ボタンを表示し、押すと、次の一手のヒントをAIが出します。", checked: hint, onChange: changeHint },
     { icon: "🔊", label: "音声読み上げ（TTS）", desc: "相談・練習の返答を音声で読み上げます。VOICEVOXがない場合は、ブラウザの音声を使います。", checked: voice, onChange: changeVoice },
+    { icon: "🤐", label: "相談者の口数を少なめにする", desc: "面接練習で、相談者が、短く、あまり話さなくなります。聞く力を、より試したいときに、使ってください。", checked: quiet, onChange: changeQuiet },
   ];
 
   return (

@@ -12,7 +12,7 @@ import { clients } from "@/lib/coaches";
 import { voiceCredit } from "@/lib/voiceCredit";
 import { geminiVoiceKeyFor } from "@/lib/geminiVoices";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
-import { getSettings, examBodyLabel } from "@/lib/settings";
+import { getSettings, saveSettings, examBodyLabel } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { avatarSrc, avatarVoicePrefs } from "@/lib/avatars";
@@ -93,6 +93,7 @@ export default function SessionPage() {
   const [customScenarios, setCustomScenarios] = useState<Scenario[]>([]);
   const [emotion, setEmotion] = useState("idle");
   const [hintEnabled, setHintEnabled] = useState(false);
+  const [quiet, setQuiet] = useState(false);   // 相談者の口数を少なめにする
   const [hintParts, setHintParts] = useState<{ label: string; text: string }[] | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -108,6 +109,7 @@ export default function SessionPage() {
   const [lockedNote, setLockedNote] = useState<string | null>(null);   // Free で、Pro のものを押したときの案内
   useEffect(() => {
     setHintEnabled(getSettings().hint);
+    setQuiet(getSettings().quiet);
   }, []);
 
   /* 練習の途中の状態を、タブを閉じるまで、保持する（ほかのタブへ移って戻っても、続きから） */
@@ -204,7 +206,7 @@ export default function SessionPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: msgHistory, scenario }),
+        body: JSON.stringify({ messages: msgHistory, scenario, quiet: getSettings().quiet }),
       });
       if (!res.body) throw new Error("レスポンスの取得に失敗しました");
 
@@ -458,6 +460,19 @@ export default function SessionPage() {
               <span className="text-grad">相談者を選ぶ</span>
             </h1>
             <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+              {/* 口数が少なめモード: 相談者が、短く、あまり話さない（聞く力の練習を、むずかしくする） */}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={quiet}
+                onClick={() => { const v = !quiet; setQuiet(v); saveSettings({ quiet: v }); }}
+                title="相談者が、短く、あまり話さなくなります"
+                className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition"
+                style={quiet ? { background: "#1B1A1F", color: "#FFFFFF" } : { boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.16)", color: "rgba(27,26,31,0.7)" }}
+              >
+                <span aria-hidden>🤐</span>口数が少なめ
+                <span className="text-[11px] font-bold" style={{ opacity: 0.75 }}>{quiet ? "ON" : "OFF"}</span>
+              </button>
               {plan === "free" ? (
                 <button
                   type="button"

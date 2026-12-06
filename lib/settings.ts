@@ -4,6 +4,7 @@ export interface AppSettings {
   voice: boolean;          // 返答を音声で読み上げる
   voiceWait: VoiceWait;    // 音声入力で、話し終えたとみなす無音の長さ
   historyView: HistoryView; // ふりかえりの表示（basic: 基本情報と面接官評価だけ / standard: すべて）
+  quiet: boolean;          // 相談者の口数を少なめにする（短く、あまり話さない）
   examBody: ExamBody;      // 受験する団体（面接採点の区分と、口頭試問の質問が変わる）
 }
 
@@ -37,6 +38,7 @@ const KEY = "mypageSettings";
 export const DEFAULT_SETTINGS: AppSettings = {
   hint: true,
   voice: true,
+  quiet: false,
   voiceWait: "normal",
   historyView: "standard",   // 初期状態は Pro（お試し期間）
   examBody: "council",
@@ -48,6 +50,7 @@ export function getSettings(): AppSettings {
     return {
       hint: typeof s.hint === "boolean" ? s.hint : DEFAULT_SETTINGS.hint,
       voice: typeof s.voice === "boolean" ? s.voice : DEFAULT_SETTINGS.voice,
+      quiet: s.quiet === true,
       historyView: s.historyView === "basic" ? "basic" : "standard",
       examBody: toExamBody(s.examBody),
       voiceWait: s.voiceWait === "short" || s.voiceWait === "long" || s.voiceWait === "manual" ? s.voiceWait : "normal",

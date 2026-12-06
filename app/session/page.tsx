@@ -95,7 +95,8 @@ export default function SessionPage() {
   const [hintEnabled, setHintEnabled] = useState(false);
   const [quiet, setQuiet] = useState(false);   // 相談者の口数を少なめにする
   const resonanceShownRef = useRef(false);   // 演出は、1回の練習で1回だけ（出すぎない）
-  const [resonance, setResonance] = useState(0);   // 心に響く問いが届いて、相談者が核心の話題に触れた回数（演出を出す合図）
+  const [resonance, setResonance] = useState(0);
+  const [resonanceMsg, setResonanceMsg] = useState(-1);   // 響いた発言の位置（スマホで、その横にハートを出す）   // 心に響く問いが届いて、相談者が核心の話題に触れた回数（演出を出す合図）
   const [hintParts, setHintParts] = useState<{ label: string; text: string }[] | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -242,7 +243,7 @@ export default function SessionPage() {
         // 口数が少なめモード: 返答の先頭の「【開】」は、核心の話題が開いたしるし。文字としては出さず、演出の合図にする
         const OPEN = "【開】";
         let visible = fullText;
-        if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; if (!resonanceShownRef.current && msgHistory.length >= 5) { resonanceShownRef.current = true; setResonance((n) => n + 1); } } }
+        if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; if (!resonanceShownRef.current && msgHistory.length >= 5) { resonanceShownRef.current = true; setResonance((n) => n + 1); setResonanceMsg(msgHistory.length); } } }
         else if (OPEN.startsWith(visible)) visible = "";   // しるしの途中（まだ、わからない）
         ttsBuf += visible.slice(visibleLen);
         visibleLen = visible.length;
@@ -713,7 +714,10 @@ export default function SessionPage() {
             @keyframes rmHeartBeat{0%{transform:scale(.78)}14%{transform:scale(1.18)}28%{transform:scale(.92)}42%{transform:scale(1.1)}60%,100%{transform:scale(.8)}}
             @keyframes rmHeartHalo{0%{opacity:.9;transform:scale(.6)}60%,100%{opacity:0;transform:scale(2.4)}}
             @keyframes rmResBadge{0%{opacity:0;transform:translate(-50%,6px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}
-            @media (prefers-reduced-motion:reduce){.rm-heart-icon,.rm-heart-halo{animation:none}.rm-heart-icon{transform:scale(1)}}
+            @media (max-width:767px){.rm-resonance{display:none}}
+            .rm-heart-side{flex-shrink:0;width:34px;height:31px;filter:drop-shadow(0 3px 8px rgba(255,59,92,.55));transform-origin:50% 55%;opacity:0;animation:rmHeartBeat 1.05s ease-in-out 3,rmSideLife 3.4s ease-out forwards}
+            @keyframes rmSideLife{0%{opacity:0}10%{opacity:1}82%{opacity:1}100%{opacity:0}}
+            @media (prefers-reduced-motion:reduce){.rm-heart-icon,.rm-heart-halo,.rm-heart-side{animation:none}.rm-heart-icon{transform:scale(1)}.rm-heart-side{opacity:1}}
           `}</style>
 
           {/* 左上: 経過時間と、話しているときの波形 */}
@@ -733,7 +737,7 @@ export default function SessionPage() {
                 <p className="rounded-xl bg-[#FFFFFF]/85 px-3 py-2 text-center text-xs text-white/60">会話は、ここに出ます</p>
               )}
               {shownMessages.map((msg, i) => (
-                <ChatMessage key={i} message={msg} clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} />
+                <ChatMessage key={i} message={msg} clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} heartKey={!inOral && resonance > 0 && i === resonanceMsg ? resonance : undefined} />
               ))}
               {(isLoading || oral.phase === "finishing") && (
                 <TypingIndicator clientName={inOral ? INTERVIEWER_NAME : selectedScenario.clientName} />

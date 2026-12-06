@@ -26,20 +26,44 @@ ${quiet ? `- 【口数少なめのクライアント】1回の発言は、1〜2�
 - 核心の話題に触れるのは、次の条件が、すべてそろったときだけ（めったに起きない、特別な瞬間にする）。コーチが、あなたの気持ちを、言葉にして受け止めたうえで、感じていること・大切にしていること・本当の思いを、直接たずねたとき。会話が、少なくとも3往復を超えたあと
 - 次のときは、決して触れない: 事実の確認や状況の質問、助言、誘導、決めつけ、共感の言葉だけで質問がない、似た浅い質問が続く、会話の序盤。迷ったときは、触れない
 - 触れるのは、1回の練習で、最初の1回だけ。そのとき限り、返答の一番はじめに、「【開】」とだけ書いてから、続けて話す（例: 【開】……実は、前の人と比べられている気がして。）。それ以降は、話題を深めても、「【開】」は、書かない。しるしの説明は、しない
+- 出力は、クライアントのセリフだけ。「思考プロセス」「状況」「ペルソナ」「応答」などの、考えのメモ・分析・箇条書き・字数の表記は、決して書かない
 - 日本語で、自然な会話調で応答する
 - 過度にポジティブにならず、リアルな人間として応答する`;
+
+  /** 考えのメモが、セリフに混ざったか（「思考プロセス: …」など） */
+  const leaked = (t: string) => /^\s*[-*・]?\s*(思考プロセス|思考過程|思考|考え方|分析|状況\s*[:：]|ペルソナ\s*[:：])/.test(t) || /[\r\n]\s*[-*・]\s*(応答|状態|状況|ペルソナ)\s*[:：]/.test(t);
+  /** 混ざったときの、最後の手段: 字数の表記「（36字）」のあとの文、なければ最後の1行を、セリフとする */
+  const salvage = (t: string) => {
+    const m = t.split(/[（(]\d+字[）)]/);
+    const tail = (m.length > 1 ? m[m.length - 1] : t.trim().split(/[\r\n]+/).pop() ?? "").trim().replace(/^[-*・「」\s]+|[」\s]+$/g, "");
+    return tail || "……そうですね。";
+  };
+  const run = async (extra: string) => {
+    let out = "";
+    for await (const text of streamChat({ role: "chat", system: systemPrompt + extra, messages, maxTokens: quiet ? 250 : 600 })) out += text;
+    return out;
+  };
 
   const encoder = new TextEncoder();
   const readable = new ReadableStream({
     async start(controller) {
       try {
-        for await (const text of streamChat({
-          role: "chat",
-          system: systemPrompt,
-          messages: messages,
-          maxTokens: quiet ? 250 : 600,
-        })) {
-          controller.enqueue(encoder.encode(text));
+        // 最初の部分だけ見て、考えのメモが混ざっていたら、やり直す（混ざっていなければ、そのまま流す）
+        let head = "";
+        let mode: "undecided" | "stream" | "leak" = "undecided";
+        for await (const text of streamChat({ role: "chat", system: systemPrompt, messages, maxTokens: quiet ? 250 : 600 })) {
+          if (mode === "stream") { controller.enqueue(encoder.encode(text)); continue; }
+          head += text;
+          if (head.length < 14 && !/[\r\n]/.test(head)) continue;   // 見分けるのに足りない間は、ためておく
+          if (leaked(head)) { mode = "leak"; continue; }
+          if (mode === "undecided") { mode = "stream"; controller.enqueue(encoder.encode(head)); }
+        }
+        if (mode === "undecided") controller.enqueue(encoder.encode(head));
+        else if (mode === "leak") {
+          const all = head;
+          let fixed = "";
+          try { fixed = await run("\n\n【重要】考えのメモや分析は、書かない。クライアントのセリフ1つだけを、そのまま出力する。"); } catch { /* 下で、救う */ }
+          controller.enqueue(encoder.encode(fixed && !leaked(fixed) ? fixed : salvage(fixed || all)));
         }
       } catch (error) {
         const errorMessage =

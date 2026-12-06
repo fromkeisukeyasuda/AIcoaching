@@ -61,7 +61,8 @@ export function useTextToSpeech() {
   const queueRef = useRef<QueueItem[]>([]);
   const isProcessingRef = useRef(false);
   const genRef = useRef(0);                              // stop() のたびに増やす。古い再生ループを止めるための世代番号
-  const fetchChainRef = useRef<Promise<unknown>>(Promise.resolve()); // 音声の取得を、1つずつ順に行う（まとめて頼むと、失敗しやすいため）
+  const fetchChainRef = useRef<Promise<unknown>[]>([Promise.resolve(), Promise.resolve()]); // 音声の取得は、2本の列で行う（多くまとめて頼むと、失敗しやすいため）
+  const laneRef = useRef(0);
 
   useEffect(() => { enabledRef.current = enabled; }, [enabled]);
   // 保存済みの設定（マイページ）を反映
@@ -242,7 +243,9 @@ export function useTextToSpeech() {
         new Promise<void>((r) => setTimeout(r, 25_000)),
       ]);
       // 前の文の取得が終わってから、次を取得する。失敗したら、1回だけやり直す
-      const blobPromise = fetchChainRef.current
+      // 2本の列で、同時に取得する（1つずつだと、次の文の声ができるまで、間が空く）
+      const lane = laneRef.current++ % 2;
+      const blobPromise = fetchChainRef.current[lane]
         .then(() => ready)
         .then(async () => {
           // 1. Gemini の音声（自然な声）。失敗したら、1回だけやり直す
@@ -254,7 +257,7 @@ export function useTextToSpeech() {
           if (!voiceBoxRef.current) return null;
           return (await prefetch(text)) ?? (await prefetch(text));
         });
-      fetchChainRef.current = blobPromise.catch(() => null);
+      fetchChainRef.current[lane] = blobPromise.catch(() => null);
 
       queueRef.current.push({ text, blobPromise });
       processQueue(); // 既に処理中なら即return

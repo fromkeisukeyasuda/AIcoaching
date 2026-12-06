@@ -256,7 +256,7 @@ export default function CharacterAvatar({
     if (video) {
       return (
         <div className="relative h-full w-full overflow-hidden">
-          <VideoStage avatar={video} speaking={speaking} emotion={emotion} nodKey={nodKey} alt={clientName} />
+          <VideoStage key={video.dir} avatar={video}speaking={speaking} emotion={emotion} nodKey={nodKey} alt={clientName} />
           {loading && (
             <div className="absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-black">考えています…</div>
           )}

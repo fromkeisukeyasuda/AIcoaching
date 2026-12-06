@@ -686,7 +686,7 @@ export default function SessionPage() {
                 avatarId={inOral ? undefined : selectedScenario.avatar}
                 imageSrc={inOral ? INTERVIEWER_IMAGE : undefined}
                 videoId={inOral ? "interviewer" : undefined}
-                nodKey={userMsgCount}
+                nodKey={inOral ? undefined : userMsgCount}   /* 面接官は、答えるたびに、お辞儀をしない */
               />
             </div>
           </div>

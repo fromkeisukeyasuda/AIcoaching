@@ -94,6 +94,7 @@ export default function SessionPage() {
   const [emotion, setEmotion] = useState("idle");
   const [hintEnabled, setHintEnabled] = useState(false);
   const [quiet, setQuiet] = useState(false);   // 相談者の口数を少なめにする
+  const resonanceShownRef = useRef(false);   // 演出は、1回の練習で1回だけ（出すぎない）
   const [resonance, setResonance] = useState(0);   // 心に響く問いが届いて、相談者が核心の話題に触れた回数（演出を出す合図）
   const [hintParts, setHintParts] = useState<{ label: string; text: string }[] | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
@@ -241,7 +242,7 @@ export default function SessionPage() {
         // 口数が少なめモード: 返答の先頭の「【開】」は、核心の話題が開いたしるし。文字としては出さず、演出の合図にする
         const OPEN = "【開】";
         let visible = fullText;
-        if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; setResonance((n) => n + 1); } }
+        if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; if (!resonanceShownRef.current && msgHistory.length >= 5) { resonanceShownRef.current = true; setResonance((n) => n + 1); } } }
         else if (OPEN.startsWith(visible)) visible = "";   // しるしの途中（まだ、わからない）
         ttsBuf += visible.slice(visibleLen);
         visibleLen = visible.length;
@@ -322,6 +323,7 @@ export default function SessionPage() {
   const startSession = useCallback(
     async (picked: Scenario) => {
       if (startedRef.current) return;
+      resonanceShownRef.current = false;
       const scenario: Scenario = { ...picked, quiet: getSettings().quiet };   // 口数が少なめモードは、この練習の間、固定する
       startedRef.current = true;
       tts.unlock(); // タップの中で、スマホの自動再生の制限を解除しておく

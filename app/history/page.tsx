@@ -106,16 +106,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-const LAYER_META = [
-  { key: "action" as const, name: "行動層", hint: "やりがい・達成感", color: V.amber },
-  { key: "role" as const, name: "役割層", hint: "役割・責任", color: V.coral },
-  { key: "being" as const, name: "存在層", hint: "生きがい・価値観", color: "#FF5A36" },
-];
-
-function dimmed(v: string) {
-  return v.trim() === "—" || v.trim() === "未実施" || v.trim() === "";
-}
-
 function NumberInput({ value, onChange, placeholder }: { value?: number; onChange: (v: number | undefined) => void; placeholder: string }) {
   return (
     <input
@@ -410,7 +400,7 @@ function ReflectionSheetView({
       {basic ? null : !sheet ? (
         <section style={{ ...SHEET_BOX, padding: "22px", textAlign: "center" }}>
           <div style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>このセッションの詳しい評価結果は、まだ作成されていません</div>
-          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>会話の記録から、面接プロセス・口頭試問の整合性・キークエスチョンを自動でまとめます。</p>
+          <p style={{ margin: "0 0 14px", fontSize: 12.5, color: V.ink3, lineHeight: 1.8 }}>会話の記録から、口頭試問の整合性・キークエスチョンを自動でまとめます。</p>
           <button
             onClick={generate}
             disabled={generating || record.session.messages.length === 0}
@@ -424,42 +414,9 @@ function ReflectionSheetView({
         </section>
       ) : (
         <>
-          {/* ── A. 面接プロセス分析 ── */}
-          <section>
-            <SheetTitle badge="A" title="面接プロセス分析" sub="三層モデルの推移" />
-
-            {(sheet.layers.role || sheet.layers.action || sheet.layers.being) && (
-              <div className="rs-grid-1" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
-                {LAYER_META.map((l) => (
-                  <div key={l.key} style={{ ...SHEET_BOX, padding: "12px 14px", borderTop: `3px solid ${l.color}` }}>
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 6 }}>
-                      <span style={{ fontSize: 13, fontWeight: 800, color: l.color }}>{l.name}</span>
-                      <span style={{ fontSize: 10.5, color: V.ink3 }}>{l.hint}</span>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 12.5, color: V.ink2, lineHeight: 1.75 }}>{sheet.layers[l.key] || "—"}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="sheet-table">
-              <div className="sheet-head">
-                <span>フェーズ</span><span>クライエントの状態・発言の要点</span><span>CCの意図的な関わり・発問</span><span>変化・内省の深化度</span>
-              </div>
-              {sheet.phases.map((p, i) => (
-                <div key={p.phase} className="sheet-row" style={{ opacity: dimmed(p.change) ? 0.55 : 1 }}>
-                  <div className="sheet-phase"><span className="tnum" style={{ color: "#D9381E", marginRight: 6 }}>{i + 1}</span>{p.phase.replace("（役割・行動層）", "").replace("（価値観）", "")}</div>
-                  <div><span className="sheet-lab">クライエントの状態・発言の要点</span>{p.client}</div>
-                  <div><span className="sheet-lab">CCの意図的な関わり・発問</span>{p.cc}</div>
-                  <div><span className="sheet-lab">変化・内省の深化度</span>{p.change}</div>
-                </div>
-              ))}
-            </div>
-          </section>
-
           {/* ── B. 口頭試問 整合性マトリクス ── */}
           <section>
-            <SheetTitle badge="B" title="口頭試問 整合性マトリクス" sub="5問が一つのストーリーになっているか" />
+            <SheetTitle badge="A" title="口頭試問 整合性マトリクス" sub="5問が一つのストーリーになっているか" />
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {[
                 { n: "①", title: "できたこと", hint: "CCの具体的介入 → クライエントの気づき", body: sheet.oral.done },
@@ -487,7 +444,7 @@ function ReflectionSheetView({
 
           {/* ── C. キークエスチョン ── */}
           <section>
-            <SheetTitle badge="C" title="決め手になったキークエスチョン" sub="再現できる問いとして蓄積" />
+            <SheetTitle badge="B" title="決め手になったキークエスチョン" sub="再現できる問いとして蓄積" />
             {sheet.keyQuestions.length === 0 ? (
               <p style={{ margin: 0, fontSize: 12.5, color: V.ink3 }}>今回は、決め手になった問いを抽出できませんでした。</p>
             ) : (
@@ -511,7 +468,7 @@ function ReflectionSheetView({
 
       {/* ── D. 総合得点・自己フィードバック ── */}
       {!basic && <section>
-        <SheetTitle badge="D" title="総合得点・自己フィードバック" />
+        <SheetTitle badge="C" title="総合得点・自己フィードバック" />
         <div style={{ ...SHEET_BOX, padding: "16px 18px" }}>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: "14px 28px" }}>
             <div>

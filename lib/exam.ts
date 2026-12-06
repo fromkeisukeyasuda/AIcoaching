@@ -19,20 +19,39 @@ const JCDA: ExamCategory[] = [
 
 export const examCategories = (body: ExamBody = "council"): ExamCategory[] => (body === "jcda" ? JCDA : COUNCIL);
 
-/** キャリ協の「自己評価」: 口頭試問の各問の点数（100点満点）の平均を、10点満点にして、評価区分に加える。
+/** 口頭試問の答えで採点する区分（面接の会話では、採点しない）。JCDA の「主訴・問題の把握」は、口頭試問の「主訴」「見立て」の答えから出す */
+const ORAL_CATEGORY: Record<ExamBody, { name: string; keys: string[] } | null> = {
+  council: { name: "自己評価", keys: [] },   // 口頭試問の全問の平均
+  jcda: { name: "主訴・問題の把握", keys: ["complaint", "view"] },
+};
+
+/** 面接の会話から採点する評価区分（口頭試問で採点する区分は、除く） */
+export const interviewCategories = (body: ExamBody = "council"): ExamCategory[] => {
+  const o = ORAL_CATEGORY[body];
+  return examCategories(body).filter((c) => c.name !== o?.name);
+};
+
+/** 面接では採点しない区分の名前（プロンプトの注意書き用） */
+export const oralCategoryName = (body: ExamBody = "council") => ORAL_CATEGORY[body]?.name;
+
+/** 口頭試問で採点する区分: 口頭試問の各問の点数（100点満点）の平均を、10点満点にして、評価区分に加える。
+    キャリ協は「自己評価」（全問の平均）、JCDA は「主訴・問題の把握」（主訴・見立ての答えの平均）。
     口頭試問を受けていなければ、加えない。overallScore は、加えたあとの区分の合計から、100点に換算し直す */
 export function withSelfEvaluation<T extends { overallScore: number; scores: { category: string; score: number; maxScore: number; feedback: string }[] }>(
   evaluation: T,
   oral: { items: { key: string; score?: number; headline?: string; improve?: string }[] } | undefined,
   body: ExamBody,
 ): T {
-  if (body !== "council" || !oral || evaluation.scores.some((s) => s.category === "自己評価")) return evaluation;
-  const items = oral.items.filter((i) => typeof i.score === "number");
+  const o = ORAL_CATEGORY[body];
+  if (!o || !oral || evaluation.scores.some((s) => s.category === o.name)) return evaluation;
+  const items = oral.items.filter((i) => typeof i.score === "number" && (o.keys.length === 0 || o.keys.includes(i.key)));
   if (items.length === 0) return evaluation;
   const avg = items.reduce((a, i) => a + (i.score as number), 0) / items.length;
   const feedback = items.map((i) => [i.headline, i.improve].filter(Boolean).join(" ")).filter(Boolean).join(" ／ ")
     || "口頭試問の答えから、採点しました。";
-  const scores = [...evaluation.scores, { category: "自己評価", score: Math.round(avg / 10), maxScore: 10, feedback }];
+  const added = { category: o.name, score: Math.round(avg / 10), maxScore: 10, feedback };
+  // JCDA は、評価区分の並び（傾聴・主訴・問題の把握・具体的展開）の2番目に入れる
+  const scores = body === "jcda" ? [evaluation.scores[0], added, ...evaluation.scores.slice(1)].filter(Boolean) : [...evaluation.scores, added];
   const max = scores.reduce((a, s) => a + s.maxScore, 0);
   const overallScore = max > 0 ? Math.round((scores.reduce((a, s) => a + s.score, 0) / max) * 100) : evaluation.overallScore;
   return { ...evaluation, scores, overallScore };

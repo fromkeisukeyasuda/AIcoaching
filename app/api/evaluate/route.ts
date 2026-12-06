@@ -3,7 +3,7 @@ import { Message, Scenario, EvaluationResult } from "@/types";
 import { sheetInstructions, SHEET_JSON_EXAMPLE, normalizeSheet } from "@/lib/sheet";
 import { refundCredit, useCredit } from "@/lib/credits";
 import { whoAmI } from "@/lib/auth/who";
-import { examCategories } from "@/lib/exam";
+import { interviewCategories, oralCategoryName } from "@/lib/exam";
 import { examBodyLabel, toExamBody } from "@/lib/settings";
 
 
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
 
   // 評価区分は、受験する団体（キャリ協 / JCDA）に合わせる
   const body = toExamBody(examBody);
-  const cats = examCategories(body);
+  const cats = interviewCategories(body);
 
   const prompt = `あなたは、キャリアコンサルタント国家試験（${examBodyLabel(body)}）の、実技（面接）試験の評価者です。
 以下の面接（ロールプレイ）を、${examBodyLabel(body)}の評価区分に沿って採点してください。受験者（ユーザー）を「CC」、相談者を「CL」と呼びます。
@@ -69,7 +69,7 @@ ${conversation}
 
 【評価区分（${examBodyLabel(body)}の実技・面接に合わせる）】
 ${cats.map((c, i) => `${i + 1}. ${c.name}: ${c.rubric}`).join("\n")}
-${body === "council" ? "（キャリ協の評価区分「自己評価」は、口頭試問の答えで別に採点するので、ここでは採点しない）\n" : ""}
+（評価区分「${oralCategoryName(body)}」は、口頭試問の答えで別に採点するので、ここでは採点しない）
 ${scenario.quiet ? `【口数少なめモードの練習】
 この練習の相談者は、口数が少ないクライアントでした。相談者には、まだ話していない、次の核心の話題がありました。
 核心の話題: ${scenario.hiddenTopic ?? "（状況や気持ちの奥にある、本当の悩み）"}

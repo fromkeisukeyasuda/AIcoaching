@@ -94,6 +94,7 @@ export default function SessionPage() {
   const [emotion, setEmotion] = useState("idle");
   const [hintEnabled, setHintEnabled] = useState(false);
   const [quiet, setQuiet] = useState(false);   // 相談者の口数を少なめにする
+  const [resonance, setResonance] = useState(0);   // 心に響く問いが届いて、相談者が核心の話題に触れた回数（演出を出す合図）
   const [hintParts, setHintParts] = useState<{ label: string; text: string }[] | null>(null);
   const [hintLoading, setHintLoading] = useState(false);
   const [hintError, setHintError] = useState<string | null>(null);
@@ -213,6 +214,8 @@ export default function SessionPage() {
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let fullText = "";
+      let visibleLen = 0;   // 画面・音声に出した文字数（しるし「【開】」は、出さない）
+      let markedOpen = false;
       let ttsBuf = "";
       let spokeFirst = false; // 最初の1文は、長いとき、読点で区切って、早く声を出し始める
 
@@ -235,10 +238,16 @@ export default function SessionPage() {
         }
         const chunk = decoder.decode(value);
         fullText += chunk;
-        ttsBuf += chunk;
+        // 口数が少なめモード: 返答の先頭の「【開】」は、核心の話題が開いたしるし。文字としては出さず、演出の合図にする
+        const OPEN = "【開】";
+        let visible = fullText;
+        if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; setResonance((n) => n + 1); } }
+        else if (OPEN.startsWith(visible)) visible = "";   // しるしの途中（まだ、わからない）
+        ttsBuf += visible.slice(visibleLen);
+        visibleLen = visible.length;
         // エラーが確定する前は暫定テキストとして表示しない
         if (!fullText.startsWith("[ERROR]:")) {
-          setMessages([...msgHistory, { role: "assistant", content: fullText }]);
+          setMessages([...msgHistory, { role: "assistant", content: visible }]);
           while (true) {
             const match = ttsBuf.match(/^([\s\S]*?[。！？])/);
             if (!match) {
@@ -311,8 +320,9 @@ export default function SessionPage() {
 
   /* ── Start session ── */
   const startSession = useCallback(
-    async (scenario: Scenario) => {
+    async (picked: Scenario) => {
       if (startedRef.current) return;
+      const scenario: Scenario = { ...picked, quiet: getSettings().quiet };   // 口数が少なめモードは、この練習の間、固定する
       startedRef.current = true;
       tts.unlock(); // タップの中で、スマホの自動再生の制限を解除しておく
       track("session", "practice");
@@ -677,6 +687,27 @@ export default function SessionPage() {
               />
             </div>
           </div>
+
+          {/* 心に響く問いが届いたとき: 光と波紋が、ふわっと広がる（口数が少なめモード） */}
+          {resonance > 0 && (
+            <div key={resonance} aria-hidden className="rm-resonance pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+              <div className="rm-res-glow" />
+              <span className="rm-res-ring" style={{ animationDelay: "0s" }} />
+              <span className="rm-res-ring" style={{ animationDelay: "0.35s" }} />
+              <span className="rm-res-ring" style={{ animationDelay: "0.7s" }} />
+              <div className="rm-res-badge">💗 心に響いたようです</div>
+            </div>
+          )}
+          <p className="sr-only" role="status">{resonance > 0 ? "あなたの問いが、相談者の心に響いたようです。" : ""}</p>
+          <style>{`
+            .rm-res-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,rgba(255,140,110,.55),rgba(255,90,54,.18) 45%,transparent 72%);opacity:0;animation:rmResGlow 2.6s ease-out forwards}
+            .rm-res-ring{position:absolute;left:50%;top:42%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:999px;border:3px solid rgba(255,120,90,.75);opacity:0;animation:rmResRing 2.2s ease-out forwards}
+            .rm-res-badge{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#FFFFFF;color:#D9381E;font-weight:800;font-size:13px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(217,56,30,.28);opacity:0;animation:rmResBadge 3s ease-out forwards;white-space:nowrap}
+            @keyframes rmResGlow{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+            @keyframes rmResRing{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(5.2)}}
+            @keyframes rmResBadge{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
+            @media (prefers-reduced-motion:reduce){.rm-res-ring{display:none}.rm-res-glow{animation-duration:1.2s}}
+          `}</style>
 
           {/* 左上: 経過時間と、話しているときの波形 */}
           <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-[11px] font-bold text-black shadow-sm">

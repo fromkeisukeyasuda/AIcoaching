@@ -70,7 +70,15 @@ ${conversation}
 【評価区分（${examBodyLabel(body)}の実技・面接に合わせる）】
 ${cats.map((c, i) => `${i + 1}. ${c.name}: ${c.rubric}`).join("\n")}
 ${body === "council" ? "（キャリ協の評価区分「自己評価」は、口頭試問の答えで別に採点するので、ここでは採点しない）\n" : ""}
-【採点のしかた】
+${scenario.quiet ? `【口数が少なめモードの練習】
+この練習の相談者は、口数が少ないクライアントでした。相談者には、まだ話していない、次の核心の話題がありました。
+核心の話題: ${scenario.hiddenTopic ?? "（状況や気持ちの奥にある、本当の悩み）"}
+会話の中で、相談者が、この話題（またはその内容）を、実際に話したかを判定してください（opened）。
+- 話した場合: どのコーチの発言（「」で引用）が、話題を開いたか。なぜ、心に響いたか
+- 話さなかった場合: 問いが届かなかった理由（事実の確認が中心、助言や誘導、気持ちへの寄り添いの不足など）と、この相談者に届いたと思われる問いの例（そのまま言える形）
+評価区分の採点にも、この結果（相談者の本音に近づけたか）を、反映してください。
+
+` : ""}【採点のしかた】
 - 各区分 10点満点の整数で、会話の事実だけに基づいて採点する。決まった点数に寄せず、良い応答には高い点を、足りない応答には低い点を、はっきりつける
 - 目安: 9〜10＝模範的（相談者の感情・事実を正確に受け止め、気づきを促す応答が続いている） / 7〜8＝適切（大きな問題なく、概ね区分の観点を満たしている） / 5〜6＝基本はできているが、助言の先走りや、受け止めの浅さなど、課題が目立つ / 3〜4＝課題が多い / 0〜2＝観点がほとんど満たされていない
 - 区分ごとの feedback には、会話の発言を「」で引用して、根拠を示す。減点した場合は、どの発言の何が足りなかったかを、書く
@@ -87,13 +95,23 @@ ${cats.map((c) => `    { "category": "${c.name}", "score": <0〜10の整数>, "m
   ],
   "strengths": ["強みの具体例1", "強みの具体例2", "強みの具体例3"],
   "improvements": ["改善点の具体例1", "改善点の具体例2"],
-  "nextSteps": "次の練習に向けた具体的なアドバイス（2〜3文）",
+  "nextSteps": "次の練習に向けた具体的なアドバイス（2〜3文）",${scenario.quiet ? `
+  "quietReview": { "topic": "核心の話題（1文）", "opened": true または false, "comment": "上の指示に沿った、具体的なコメント（2〜4文）" },` : ""}
   "sheet": ${SHEET_JSON_EXAMPLE}${prevJsonField}
 }`;
 
   try {
     const result = await completeJson<EvaluationResult>({ role: "eval", prompt, maxTokens: 8000 });
     result.sheet = normalizeSheet(result.sheet);
+    // 口数が少なめモード: 話題にたどり着けたかを、整えて返す。たどり着けなかったときは、改善点の先頭にも入れる
+    if (scenario.quiet) {
+      const q = (result as { quietReview?: { topic?: unknown; opened?: unknown; comment?: unknown } }).quietReview;
+      const comment = typeof q?.comment === "string" ? q.comment.trim() : "";
+      if (q && comment) {
+        result.quietReview = { topic: scenario.hiddenTopic ?? (typeof q.topic === "string" ? q.topic : ""), opened: q.opened === true, comment };
+        if (!result.quietReview.opened) result.improvements = [`相談者の核心の話題に、たどり着けませんでした。${comment}`, ...(Array.isArray(result.improvements) ? result.improvements : [])];
+      } else delete (result as { quietReview?: unknown }).quietReview;
+    } else delete (result as { quietReview?: unknown }).quietReview;
 
     return Response.json(result);
   } catch (error) {

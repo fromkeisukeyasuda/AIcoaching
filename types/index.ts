@@ -15,9 +15,9 @@ export interface Scenario {
   icon: string;
   avatar?: string;   // 作成時に選んだ見た目（lib/avatars.ts の id）
   isCustom?: boolean;
-  /* 口数が少なめモード用。まだ話していない、核心の話題（心に響く問いが来たときだけ、話す）。 */
+  /* 口数少なめモード用。まだ話していない、核心の話題（心に響く問いが来たときだけ、話す）。 */
   hiddenTopic?: string;
-  /* この練習を、口数が少なめモードで始めたか（練習の記録に残る。評価でも使う） */
+  /* この練習を、口数少なめモードで始めたか（練習の記録に残る。評価でも使う） */
   quiet?: boolean;
 }
 
@@ -69,7 +69,7 @@ export interface ReflectionNotes {
   memo?: string;
 }
 
-/** 口数が少なめモード: 相談者が隠していた話題に、たどり着けたか */
+/** 口数少なめモード: 相談者が隠していた話題に、たどり着けたか */
 export interface QuietReview {
   topic: string;      // 相談者が、まだ話していなかった話題
   opened: boolean;    // 話題が、開いたか（相談者が、実際に話したか）
@@ -83,7 +83,7 @@ export interface EvaluationResult {
   strengths: string[];
   improvements: string[];
   nextSteps: string;
-  quietReview?: QuietReview;   // 口数が少なめモードのときだけ
+  quietReview?: QuietReview;   // 口数少なめモードのときだけ
   previousImprovementsReview?: ImprovementReview[];
   sheet?: ReflectionSheet;
 }

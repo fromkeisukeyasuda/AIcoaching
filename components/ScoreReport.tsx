@@ -69,11 +69,11 @@ export default function ScoreReport({ ev, examLabel }: { ev: EvaluationResult; e
         </div>
       )}
 
-      {/* 口数が少なめモード: 相談者が隠していた話題に、たどり着けたか */}
+      {/* 口数少なめモード: 相談者が隠していた話題に、たどり着けたか */}
       {ev.quietReview && (
         <div style={{ background: ev.quietReview.opened ? "#EAF6EF" : "#FFF4D6", borderRadius: 16, boxShadow: `inset 0 0 0 1px ${ev.quietReview.opened ? "#BFE3CF" : "#EBDDB0"}`, padding: "14px 18px" }}>
           <div style={{ fontSize: 12, fontWeight: 800, color: INK, marginBottom: 6 }}>
-            口数が少なめの相談者　{ev.quietReview.opened ? "核心の話題に、たどり着けました" : "核心の話題に、たどり着けませんでした"}
+            口数少なめの相談者　{ev.quietReview.opened ? "核心の話題に、たどり着けました" : "核心の話題に、たどり着けませんでした"}
           </div>
           {ev.quietReview.topic && <p style={{ margin: "0 0 6px", fontSize: 12.5, lineHeight: 1.8, color: INK2 }}><b>相談者が話していなかったこと：</b>{ev.quietReview.topic}</p>}
           <p style={{ margin: 0, fontSize: 13, lineHeight: 1.9, color: INK2 }}>{ev.quietReview.comment}</p>

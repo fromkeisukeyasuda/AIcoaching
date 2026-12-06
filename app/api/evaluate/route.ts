@@ -70,7 +70,7 @@ ${conversation}
 【評価区分（${examBodyLabel(body)}の実技・面接に合わせる）】
 ${cats.map((c, i) => `${i + 1}. ${c.name}: ${c.rubric}`).join("\n")}
 ${body === "council" ? "（キャリ協の評価区分「自己評価」は、口頭試問の答えで別に採点するので、ここでは採点しない）\n" : ""}
-${scenario.quiet ? `【口数が少なめモードの練習】
+${scenario.quiet ? `【口数少なめモードの練習】
 この練習の相談者は、口数が少ないクライアントでした。相談者には、まだ話していない、次の核心の話題がありました。
 核心の話題: ${scenario.hiddenTopic ?? "（状況や気持ちの奥にある、本当の悩み）"}
 会話の中で、相談者が、この話題（またはその内容）を、実際に話したかを判定してください（opened）。
@@ -103,7 +103,7 @@ ${cats.map((c) => `    { "category": "${c.name}", "score": <0〜10の整数>, "m
   try {
     const result = await completeJson<EvaluationResult>({ role: "eval", prompt, maxTokens: 8000 });
     result.sheet = normalizeSheet(result.sheet);
-    // 口数が少なめモード: 話題にたどり着けたかを、整えて返す。たどり着けなかったときは、改善点の先頭にも入れる
+    // 口数少なめモード: 話題にたどり着けたかを、整えて返す。たどり着けなかったときは、改善点の先頭にも入れる
     if (scenario.quiet) {
       const q = (result as { quietReview?: { topic?: unknown; opened?: unknown; comment?: unknown } }).quietReview;
       const comment = typeof q?.comment === "string" ? q.comment.trim() : "";

@@ -240,7 +240,7 @@ export default function SessionPage() {
         }
         const chunk = decoder.decode(value);
         fullText += chunk;
-        // 口数が少なめモード: 返答の先頭の「【開】」は、核心の話題が開いたしるし。文字としては出さず、演出の合図にする
+        // 口数少なめモード: 返答の先頭の「【開】」は、核心の話題が開いたしるし。文字としては出さず、演出の合図にする
         const OPEN = "【開】";
         let visible = fullText;
         if (visible.startsWith(OPEN)) { visible = visible.slice(OPEN.length).replace(/^\s+/, ""); if (!markedOpen) { markedOpen = true; if (!resonanceShownRef.current && msgHistory.length >= 5) { resonanceShownRef.current = true; setResonance((n) => n + 1); setResonanceMsg(msgHistory.length); } } }
@@ -325,7 +325,7 @@ export default function SessionPage() {
     async (picked: Scenario) => {
       if (startedRef.current) return;
       resonanceShownRef.current = false;
-      const scenario: Scenario = { ...picked, quiet: getSettings().quiet };   // 口数が少なめモードは、この練習の間、固定する
+      const scenario: Scenario = { ...picked, quiet: getSettings().quiet };   // 口数少なめモードは、この練習の間、固定する
       startedRef.current = true;
       tts.unlock(); // タップの中で、スマホの自動再生の制限を解除しておく
       track("session", "practice");
@@ -473,7 +473,7 @@ export default function SessionPage() {
               <span className="text-grad">相談者を選ぶ</span>
             </h1>
             <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
-              {/* 口数が少なめモード: 相談者が、短く、あまり話さない（聞く力の練習を、むずかしくする） */}
+              {/* 口数少なめモード: 相談者が、短く、あまり話さない（聞く力の練習を、むずかしくする） */}
               <button
                 type="button"
                 role="switch"
@@ -483,7 +483,7 @@ export default function SessionPage() {
                 className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition"
                 style={quiet ? { background: "#1B1A1F", color: "#FFFFFF" } : { boxShadow: "inset 0 0 0 1px rgba(27,26,31,0.16)", color: "rgba(27,26,31,0.7)" }}
               >
-                <span aria-hidden>🤐</span>口数が少なめ
+                <span aria-hidden>🤐</span>口数少なめ
                 <span className="text-[11px] font-bold" style={{ opacity: 0.75 }}>{quiet ? "ON" : "OFF"}</span>
               </button>
               {plan === "free" ? (

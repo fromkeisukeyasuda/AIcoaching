@@ -136,7 +136,7 @@ export default function MyPage() {
   const items = [
     { icon: "💡", label: "AIヒント表示", desc: "練習中に「ヒント」ボタンを表示し、押すと、次の一手のヒントをAIが出します。", checked: hint, onChange: changeHint },
     { icon: "🔊", label: "音声読み上げ（TTS）", desc: "相談・練習の返答を音声で読み上げます。VOICEVOXがない場合は、ブラウザの音声を使います。", checked: voice, onChange: changeVoice },
-    { icon: "🤐", label: "相談者の口数を少なめにする", desc: "面接練習で、相談者が、短く、あまり話さなくなります。聞く力を、より試したいときに、使ってください。", checked: quiet, onChange: changeQuiet },
+    { icon: "🤐", label: "口数少なめモード", desc: "面接練習で、相談者が、短く、あまり話さなくなります。聞く力を、より試したいときに、使ってください。", checked: quiet, onChange: changeQuiet },
   ];
 
   return (

@@ -38,20 +38,20 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   // 動画を置いたら、ここに書く（あるものだけ）
   tanaka: {
     dir: "/characters/video/tanaka", prefix: "tanaka_",
-    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "nod", "smile", "worried", "sad", "surprised"],
-    seconds: { nod: 3.5, surprised: 5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている
+    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "smile", "worried", "sad", "surprised"],
+    seconds: { surprised: 5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている（うなずき nod は、お辞儀に見えるので、使わない）
     backdrop: "/characters/video/tanaka/tanaka_backdrop.webp",
   },
   sato: {
     dir: "/characters/video/sato", prefix: "sato_",
-    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "nod", "smile", "worried", "sad", "surprised"],
-    seconds: { nod: 3, surprised: 4.5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている
+    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "smile", "worried", "sad", "surprised"],
+    seconds: { surprised: 4.5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている（うなずき nod は、お辞儀に見えるので、使わない）
     backdrop: "/characters/video/sato/sato_backdrop.webp",
   },
   suzuki: {
     dir: "/characters/video/suzuki", prefix: "suzuki_",
-    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "nod", "smile", "worried", "sad", "surprised"],
-    seconds: { nod: 4, surprised: 5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている
+    clips: ["idle", "talk", "talk_worried", "talk_sad", "talk_smile", "smile", "worried", "sad", "surprised"],
+    seconds: { surprised: 5 },   // 1回だけ流す動画。この秒数で、ほぼ元の姿勢に戻っている（うなずき nod は、お辞儀に見えるので、使わない）
     backdrop: "/characters/video/suzuki/suzuki_backdrop.webp",
   },
   interviewer: {

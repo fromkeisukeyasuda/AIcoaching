@@ -56,8 +56,7 @@ export const VIDEO_AVATARS: Record<string, VideoAvatar> = {
   },
   interviewer: {
     dir: "/characters/video/interviewer", prefix: "interviewer_",
-    clips: ["idle", "talk", "nod"],
-    seconds: { nod: 4 },   // うなずきは、この秒数で、ほぼ元の姿勢に戻る
+    clips: ["idle", "talk"],   // 面接官は、お辞儀（interviewer_nod.mp4）を使わない
     backdrop: "/characters/video/interviewer/interviewer_backdrop.webp",
   },
 };

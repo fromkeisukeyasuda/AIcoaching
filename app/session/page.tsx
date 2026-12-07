@@ -686,7 +686,7 @@ export default function SessionPage() {
                 avatarId={inOral ? undefined : selectedScenario.avatar}
                 imageSrc={inOral ? INTERVIEWER_IMAGE : undefined}
                 videoId={inOral ? "interviewer" : undefined}
-                nodKey={inOral ? undefined : userMsgCount}   /* 面接官は、答えるたびに、お辞儀をしない */
+                nodKey={inOral ? undefined : Math.min(userMsgCount, 1)}   /* うなずき（お辞儀）は、面接のはじめの「よろしくお願いします」の1回だけ。面接官は、しない */
               />
             </div>
           </div>

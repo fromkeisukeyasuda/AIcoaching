@@ -415,13 +415,14 @@ export default function MyPage() {
             onClick={() => {
               if (confirm("すべての練習履歴・設定を削除しますか？この操作は取り消せません。")) {
                 try {
-                  // 相談の会話・プロフィール・レベル（talk_ で始まるもの）と、練習の履歴・設定を、すべて消す
-                  const keys = ["sessionHistory", "coachingSession", "mypageSettings", "customScenarios", "rm_uid", "quizProgress", "tutorialProgress"];
+                  // 練習の履歴・下書き・設定と、相談の会話（talk_）を、すべて消す。保存する項目を増やしたら、ここにも足す
+                  const keys = ["sessionHistory", "coachingSession", "coachingEval", "coachingOral", "essayHistory", "transcriptHistory", "mypageSettings", "customScenarios", "rm_uid", "quizProgress", "tutorialProgress"];
                   for (let i = 0; i < localStorage.length; i++) {
                     const k = localStorage.key(i);
-                    if (k?.startsWith("talk_")) keys.push(k);
+                    if (k?.startsWith("talk_") || k?.startsWith("essayDraft:")) keys.push(k);
                   }
                   keys.forEach((k) => localStorage.removeItem(k));
+                  sessionStorage.removeItem("sessionInProgress");   // 練習の途中の会話
                 } catch { /* 削除できない環境では、そのまま進む */ }
                 alert("データを削除しました。");
                 window.location.reload();

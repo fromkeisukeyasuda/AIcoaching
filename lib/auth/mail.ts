@@ -1,10 +1,35 @@
-/* ログイン用リンクの、メール送信。Resend（https://resend.com）の API を使う。
-   環境変数: RESEND_API_KEY（API キー）、MAIL_FROM（送信元。例: RoleMate <login@example.com>）
-   未設定の開発環境では、メールを送らず、リンクを、サーバーのログと、応答に出す */
+/* ログイン用リンクの、メール送信。次のどちらかを使う（両方あれば、Gmail）。
+   1. Gmail（独自ドメインが不要）: GMAIL_USER（送信に使う Gmail のアドレス）、GMAIL_APP_PASSWORD（Google の「アプリ パスワード」16文字）
+   2. Resend（独自ドメインが必要）: RESEND_API_KEY（API キー）、MAIL_FROM（送信元。例: RoleMate <login@example.com>）
+   どちらも未設定の開発環境では、メールを送らず、リンクを、サーバーのログと、応答に出す */
+
+import nodemailer from "nodemailer";
 
 export interface SendResult { sent: boolean; devLink?: string; error?: string }
 
+const SUBJECT = "RoleMate のログインリンク";
+const body = (link: string) =>
+  `RoleMate にログインするには、次のリンクを開いてください（15分間、1回だけ有効です）。\n\n${link}\n\n心当たりがない場合は、このメールを無視してください。`;
+const FAILED = "メールを送れませんでした。しばらくして、もう一度、お試しください。";
+
 export async function sendLoginLink(email: string, link: string): Promise<SendResult> {
+  const gmailUser = process.env.GMAIL_USER?.trim();
+  const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");   // Google の画面では4文字ごとに空白が入る
+  if (gmailUser && gmailPass) {
+    try {
+      const transport = nodemailer.createTransport({
+        service: "gmail",
+        auth: { user: gmailUser, pass: gmailPass },
+        connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
+      });
+      await transport.sendMail({ from: { name: "RoleMate", address: gmailUser }, to: email, subject: SUBJECT, text: body(link) });
+      return { sent: true };
+    } catch (e) {
+      console.error("[mail] Gmail で送れませんでした:", e instanceof Error ? e.message : e);
+      return { sent: false, error: FAILED };
+    }
+  }
+
   const key = process.env.RESEND_API_KEY?.trim();
   const from = process.env.MAIL_FROM?.trim();
   if (!key || !from) {
@@ -18,16 +43,11 @@ export async function sendLoginLink(email: string, link: string): Promise<SendRe
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: "RoleMate のログインリンク",
-        text: `RoleMate にログインするには、次のリンクを開いてください（15分間、1回だけ有効です）。\n\n${link}\n\n心当たりがない場合は、このメールを無視してください。`,
-      }),
+      body: JSON.stringify({ from, to: [email], subject: SUBJECT, text: body(link) }),
     });
-    if (!res.ok) return { sent: false, error: "メールを送れませんでした。しばらくして、もう一度、お試しください。" };
+    if (!res.ok) return { sent: false, error: FAILED };
     return { sent: true };
   } catch {
-    return { sent: false, error: "メールを送れませんでした。しばらくして、もう一度、お試しください。" };
+    return { sent: false, error: FAILED };
   }
 }

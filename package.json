@@ -12,6 +12,7 @@
     "@anthropic-ai/sdk": "^0.55.0",
     "budoux": "^0.10.0",
     "next": "^15.3.2",
+    "nodemailer": "^10.6.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "redis": "^6.3.0",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.180.0",

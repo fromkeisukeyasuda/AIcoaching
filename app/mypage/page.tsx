@@ -89,6 +89,21 @@ export default function MyPage() {
     if (r) window.history.replaceState(null, "", "/mypage");
   }, [refresh]);
   const [code, setCode] = useState("");
+  // 回数券のキー（Pro でログイン中の人が使う）
+  const [ticket, setTicket] = useState("");
+  const [ticketMsg, setTicketMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [ticketBusy, setTicketBusy] = useState(false);
+  const redeemTicketKey = async () => {
+    setTicketBusy(true); setTicketMsg(null);
+    try {
+      const res = await fetch("/api/ticket/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: ticket }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setTicketMsg({ ok: false, text: data.error ?? "使えませんでした。" });
+      else { setTicket(""); setTicketMsg({ ok: true, text: `${data.added}回分を追加しました。` }); setCredits(await fetchCredits()); }
+    } catch {
+      setTicketMsg({ ok: false, text: "通信できませんでした。もう一度、お試しください。" });
+    } finally { setTicketBusy(false); }
+  };
   const redeem = async () => {
     setSending(true); setLoginMsg(null); setDevLink(null);
     try {
@@ -280,7 +295,18 @@ export default function MyPage() {
             {(credits.extra ?? 0) > 0 && (
               <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: V.ink, lineHeight: 1.7 }}>
                 追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接・論述・逐語録のどれにも使えます。今月の回数を使い切ると、使われます）</span>
+                {credits.extraUntil && <span style={{ display: "block", fontWeight: 500, fontSize: 12, color: V.ink3 }}>いちばん近い期限：{new Date(credits.extraUntil - 60_000).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}まで</span>}
               </p>
+            )}
+            {loggedIn && effectivePlan === "pro" && (
+              <form onSubmit={(e) => { e.preventDefault(); void redeemTicketKey(); }} style={{ marginTop: 14 }}>
+                <label htmlFor="ticket" style={{ display: "block", fontSize: 12, fontWeight: 700, color: V.ink3, marginBottom: 6 }}>回数券のキー</label>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  <input id="ticket" value={ticket} onChange={(e) => setTicket(e.target.value)} placeholder="RM10-XXXX-XXXX-XXXX" autoComplete="off" style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: V.bg, border: `1px solid ${V.border}`, borderRadius: 10, padding: "8px 12px" }} />
+                  <button type="submit" disabled={ticketBusy || !ticket.trim()} style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "rgba(27,26,31,0.92)", border: "none", borderRadius: 999, padding: "8px 18px", cursor: ticketBusy || !ticket.trim() ? "default" : "pointer", opacity: ticketBusy || !ticket.trim() ? 0.45 : 1 }}>回数を追加する</button>
+                </div>
+                {ticketMsg && <p role="status" style={{ margin: "8px 0 0", fontSize: 12.5, color: ticketMsg.ok ? V.ink : V.coral }}>{ticketMsg.text}</p>}
+              </form>
             )}
           </section>
         )}

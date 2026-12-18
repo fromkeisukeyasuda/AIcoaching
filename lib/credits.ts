@@ -16,50 +16,74 @@ const month = (d = new Date()) => new Date(d.getTime() + 9 * 3600_000).toISOStri
 /** 数える期間の名前。Free は "once"（ずっと同じ）、Pro は、その月 */
 const periodOf = (plan: CreditPlan) => (CREDIT_PERIOD[plan] === "once" ? "once" : month());
 
-const g = globalThis as unknown as { __rmCredits?: { used: Map<string, number>; refs: Set<string> }; __rmExtra?: Map<string, { n: number; until: number }> };
+const g = globalThis as unknown as { __rmCredits?: { used: Map<string, number>; refs: Set<string> } };
 const mem = (g.__rmCredits ??= { used: new Map(), refs: new Set() });
 
-/* 追加の回数（Pro が、あとから買う4回分など）。面接・論述・逐語録の、どれにでも使える。
-   月の上限を使い切ったあとに、使う。期限（ミリ秒）を過ぎると、消える。
-   Redis: creditextra:{相手}（数。期限で消える） / creditxuse:{相手}:{種類}:{参照}（追加分を使った印。失敗時に戻すため） */
-const memExtra = (g.__rmExtra ??= new Map<string, { n: number; until: number }>());
+/* 追加の回数（回数券や、管理画面で付ける分）。面接・論述・逐語録の、どれにでも使える。Pro が、月の上限を使い切ったあとに使う。
+   付けた分ごとに、期限が違うので、分けて持つ。期限の近いものから使い、期限（ミリ秒）を過ぎた分は消える。
+   Redis: creditlot:{相手}（ハッシュ。項目は「期限:印」、値は残りの回数）
+          creditxuse:{相手}:{種類}:{参照}（どの分を使ったか。失敗時に戻すため）
+          creditextra:{相手} は、以前の形。残っていれば、読むときに移す */
+const g2 = globalThis as unknown as { __rmLots?: Map<string, Map<string, number>>; __rmXuse?: Map<string, string> };
+const memLots = (g2.__rmLots ??= new Map());
+const memXuse = (g2.__rmXuse ??= new Map());
 
-export async function getExtra(subject: string): Promise<number> {
+interface Lot { field: string; n: number; until: number }
+const lotField = (until: number) => `${until}:${Math.random().toString(36).slice(2, 10)}`;
+
+/** 期限内で残りのある分を、期限の近い順に返す */
+async function lots(subject: string): Promise<Lot[]> {
   const r = await getRedis();
-  if (r) return Math.max(0, Number(await r.get(`creditextra:${subject}`)) || 0);
-  const v = memExtra.get(subject);
-  return v && v.until > Date.now() ? v.n : 0;
+  let rows: [string, number][];
+  if (r) {
+    const ttl = await r.pTTL(`creditextra:${subject}`);
+    if (ttl > 0) {
+      const old = Number(await r.getDel(`creditextra:${subject}`)) || 0;
+      if (old > 0) await r.hSet(`creditlot:${subject}`, lotField(Date.now() + ttl), String(old));
+    }
+    rows = Object.entries(await r.hGetAll(`creditlot:${subject}`)).map(([f, v]) => [f, Number(v) || 0]);
+  } else {
+    rows = [...(memLots.get(subject) ?? [])];
+  }
+  return rows
+    .map(([field, n]) => ({ field, n, until: Number(field.split(":")[0]) || 0 }))
+    .filter((l) => l.n > 0 && l.until > Date.now())
+    .sort((a, b) => a.until - b.until);
 }
 
-/** 追加の回数を足す。期限は、足したときに、延ばす（until は、ミリ秒） */
+/** 追加の回数の合計と、いちばん近い期限 */
+export async function getExtraInfo(subject: string): Promise<{ extra: number; until?: number }> {
+  const list = await lots(subject);
+  return { extra: list.reduce((a, l) => a + l.n, 0), until: list[0]?.until };
+}
+
+export const getExtra = async (subject: string) => (await getExtraInfo(subject)).extra;
+
+/** 追加の回数を足す。until（ミリ秒）は、この分の期限 */
 export async function addExtra(subject: string, n: number, until: number) {
   const r = await getRedis();
-  if (r) {
-    await r.incrBy(`creditextra:${subject}`, n);
-    await r.pExpireAt(`creditextra:${subject}`, until);
-    return;
-  }
-  memExtra.set(subject, { n: (await getExtra(subject)) + n, until });
+  if (r) { await r.hSet(`creditlot:${subject}`, lotField(until), String(n)); return; }
+  const m = memLots.get(subject) ?? new Map<string, number>();
+  m.set(lotField(until), n);
+  memLots.set(subject, m);
 }
 
-async function takeExtra(subject: string): Promise<boolean> {
+/** 追加の回数を1回使う。使えたら、どの分を使ったかを返す */
+async function takeExtra(subject: string): Promise<string | null> {
   const r = await getRedis();
-  if (r) {
-    const left = await r.decr(`creditextra:${subject}`);
-    if (left < 0) { await r.incr(`creditextra:${subject}`); return false; }
-    return true;
+  for (const { field, n } of await lots(subject)) {
+    if (!r) { memLots.get(subject)!.set(field, n - 1); return field; }
+    if ((await r.hIncrBy(`creditlot:${subject}`, field, -1)) >= 0) return field;
+    await r.hIncrBy(`creditlot:${subject}`, field, 1);
   }
-  const v = memExtra.get(subject);
-  if (!v || v.until <= Date.now() || v.n <= 0) return false;
-  v.n -= 1;
-  return true;
+  return null;
 }
 
-async function giveBackExtra(subject: string) {
+async function giveBackExtra(subject: string, field: string) {
   const r = await getRedis();
-  if (r) { if (await r.exists(`creditextra:${subject}`)) await r.incr(`creditextra:${subject}`); return; }
-  const v = memExtra.get(subject);
-  if (v) v.n += 1;
+  if (r) { if (await r.hExists(`creditlot:${subject}`, field)) await r.hIncrBy(`creditlot:${subject}`, field, 1); return; }
+  const m = memLots.get(subject);
+  if (m?.has(field)) m.set(field, m.get(field)! + 1);
 }
 
 export async function creditStatus(subject: string, plan: CreditPlan): Promise<CreditStatus> {
@@ -72,7 +96,8 @@ export async function creditStatus(subject: string, plan: CreditPlan): Promise<C
   } else {
     for (const { kind } of CREDIT_KINDS) used[kind] = mem.used.get(`${subject}:${m}:${kind}`) ?? 0;
   }
-  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: plan === "pro" ? await getExtra(subject) : 0 };
+  const info = plan === "pro" ? await getExtraInfo(subject) : { extra: 0, until: undefined };
+  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: info.extra, extraUntil: info.until };
 }
 
 /**
@@ -90,9 +115,10 @@ export async function useCredit(subject: string, plan: CreditPlan, kind: CreditK
     if (n > limit) {
       await r.hIncrBy(key, kind, -1);
       // 月の回数を使い切った Pro は、追加の回数を使う
-      if (plan === "pro" && (await takeExtra(subject))) {
+      const lot = plan === "pro" ? await takeExtra(subject) : null;
+      if (lot) {
         if (ref) {
-          await r.set(`creditxuse:${subject}:${kind}:${ref}`, "1", { EX: 40 * 86400 });
+          await r.set(`creditxuse:${subject}:${kind}:${ref}`, lot, { EX: 40 * 86400 });
           await r.set(`creditref:${subject}:${kind}:${ref}`, "1", { EX: 40 * 86400 });
         }
         return true;
@@ -107,8 +133,9 @@ export async function useCredit(subject: string, plan: CreditPlan, kind: CreditK
   const k = `${subject}:${m}:${kind}`;
   const n = (mem.used.get(k) ?? 0) + 1;
   if (n > limit) {
-    if (plan === "pro" && (await takeExtra(subject))) {
-      if (ref) { mem.refs.add(`${subject}:${kind}:${ref}`); mem.refs.add(`x:${subject}:${kind}:${ref}`); }
+    const lot = plan === "pro" ? await takeExtra(subject) : null;
+    if (lot) {
+      if (ref) { mem.refs.add(`${subject}:${kind}:${ref}`); memXuse.set(`${subject}:${kind}:${ref}`, lot); }
       return true;
     }
     return false;
@@ -124,8 +151,9 @@ export async function refundCredit(subject: string, plan: CreditPlan, kind: Cred
   const r = await getRedis();
   if (r) {
     // 追加の回数で使っていたときは、追加の回数を戻す
-    if (ref && (await r.exists(`creditxuse:${subject}:${kind}:${ref}`))) {
-      await giveBackExtra(subject);
+    const lot = ref ? await r.get(`creditxuse:${subject}:${kind}:${ref}`) : null;
+    if (lot) {
+      await giveBackExtra(subject, lot);
       await r.del([`creditxuse:${subject}:${kind}:${ref}`, `creditref:${subject}:${kind}:${ref}`]);
       return;
     }
@@ -133,9 +161,10 @@ export async function refundCredit(subject: string, plan: CreditPlan, kind: Cred
     if (ref) await r.del(`creditref:${subject}:${kind}:${ref}`);
     return;
   }
-  if (ref && mem.refs.has(`x:${subject}:${kind}:${ref}`)) {
-    await giveBackExtra(subject);
-    mem.refs.delete(`x:${subject}:${kind}:${ref}`); mem.refs.delete(`${subject}:${kind}:${ref}`);
+  const lot = ref ? memXuse.get(`${subject}:${kind}:${ref}`) : undefined;
+  if (lot) {
+    await giveBackExtra(subject, lot);
+    memXuse.delete(`${subject}:${kind}:${ref}`); mem.refs.delete(`${subject}:${kind}:${ref}`);
     return;
   }
   const k = `${subject}:${m}:${kind}`;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { revalidatePath } from "next/cache";
 import { deleteUser, readUsage } from "@/lib/usage";
 import { addExtra, getExtra } from "@/lib/credits";
+import { deleteTicket, formatCode, issueTickets, listTickets, TICKET_USES } from "@/lib/tickets";
 import { deleteAccount, isEmail, listAccounts, normalizeEmail, setAccountPlan } from "@/lib/auth/store";
 
 export const dynamic = "force-dynamic";
@@ -61,6 +62,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     await addExtra(`a:${email}`, n, until);
     revalidatePath("/admin");
   }
+  // 回数券のキー。購入のたびに発行して、購入者へ個別に送る
+  async function issue(formData: FormData) {
+    "use server";
+    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
+    await issueTickets(Math.min(20, Math.max(1, Math.floor(Number(formData.get("count")) || 1))));
+    revalidatePath("/admin");
+  }
+  async function revoke(formData: FormData) {
+    "use server";
+    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
+    await deleteTicket(String(formData.get("code")));
+    revalidatePath("/admin");
+  }
+  const tickets = await listTickets();
   const accounts = await listAccounts();
   const extras = await Promise.all(accounts.map((a) => getExtra(`a:${a.email}`)));
 
@@ -117,12 +132,60 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     </section>
   );
 
+  const ticketsSection = (
+    <section style={card}>
+      <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>回数券のキー（{TICKET_USES}回分）</h2>
+      <p style={{ fontSize: 12, color: "#8A8691", margin: "0 0 10px", lineHeight: 1.7 }}>
+        キーは、1回使うと無効になります。キーも、付いた回数も、発行日から6か月で切れるので、購入のたびに発行してください。同じキーを、2人に送らないでください。
+      </p>
+      <form action={issue} style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center" }}>
+        <input type="hidden" name="key" value={key} />
+        <input name="count" type="number" min={1} max={20} defaultValue={1} aria-label="発行する枚数" style={{ width: 64, fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 10px" }} />
+        <button type="submit" style={{ fontSize: 12, color: "#1B1A1F", background: "rgba(27,26,31,0.12)", border: "1px solid rgba(27,26,31,0.2)", borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>キーを発行する</button>
+      </form>
+      <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <thead>
+          <tr>
+            <th style={{ ...th, textAlign: "left" }}>キー</th>
+            <th style={th}>発行</th>
+            <th style={th}>期限</th>
+            <th style={{ ...th, textAlign: "left" }}>使った人</th>
+            <th style={th}></th>
+          </tr>
+        </thead>
+        <tbody>
+          {tickets.length === 0 && (
+            <tr><td style={{ ...td, textAlign: "left" }} colSpan={5}>まだ、発行していません。</td></tr>
+          )}
+          {tickets.map((t) => (
+            <tr key={t.code}>
+              <td style={{ ...td, textAlign: "left", fontFamily: "monospace" }}>{formatCode(t.code)}</td>
+              <td style={td}>{fmt(t.created)}</td>
+              <td style={td}>{fmt(new Date(t.until - 60_000).toISOString())}{t.until < Date.now() ? "（切れ）" : ""}</td>
+              <td style={{ ...td, textAlign: "left" }}>{t.usedBy ? `${t.usedBy}（${fmt(t.usedAt)}）` : "未使用"}</td>
+              <td style={td}>
+                {!t.usedBy && (
+                  <form action={revoke}>
+                    <input type="hidden" name="key" value={key} />
+                    <input type="hidden" name="code" value={t.code} />
+                    <button type="submit" style={{ fontSize: 11, color: "#8A8691", background: "transparent", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 999, padding: "3px 10px", cursor: "pointer" }}>無効にする</button>
+                  </form>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+
   const data = await readUsage(14);
   if (!data) {
     return (
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 20px 80px", display: "flex", flexDirection: "column", gap: 18 }}>
         <p style={{ margin: 0 }}>Redis に接続できません（REDIS_URL を確認してください）。</p>
         {accountsSection}
+        {ticketsSection}
       </main>
     );
   }
@@ -198,6 +261,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       {accountsSection}
+
+      {ticketsSection}
 
       <section style={card}>
         <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 8px" }}>日ごと（直近14日、日本時間）</h2>

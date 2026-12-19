@@ -43,7 +43,7 @@ export default function TutorialCoach({ target, text, step, total, nextLabel, on
         <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#D9381E" }}>チュートリアル {step} / {total}</p>
         <p style={{ margin: "4px 0 12px", fontSize: 15, fontWeight: 700, lineHeight: 1.7 }}>{text}</p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-          <button onClick={onClose} style={{ fontSize: 12, color: "#8A8691", background: "none", border: "none", cursor: "pointer" }}>案内を閉じる</button>
+          <button onClick={onClose} style={{ fontSize: 12, color: "#8A8691", background: "none", border: "none", cursor: "pointer" }}>閉じる</button>
           {onNext && <button onClick={onNext} style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#1B1A1F", border: "none", borderRadius: 999, padding: "8px 18px", cursor: "pointer" }}>{nextLabel}</button>}
         </div>
       </div>

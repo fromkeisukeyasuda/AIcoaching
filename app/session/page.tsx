@@ -373,12 +373,13 @@ export default function SessionPage() {
   /* チュートリアル: 入力 → ヒント → 終了 の順に、実際の画面で操作してもらう。最初の返事が届いてから始める */
   const [hintShown, setHintShown] = useState(false);   // ヒントを出したことがある
   const [hintRead, setHintRead] = useState(false);     // ヒントの説明で「次へ」を押した
-  const [coachClosed, setCoachClosed] = useState(false);
+  const [closedStep, setClosedStep] = useState("");   // 閉じた案内。閉じるのは、その1つだけで、次の段階の案内は出る
   useEffect(() => { if (hintParts || hintError) setHintShown(true); }, [hintParts, hintError]);
   const said = Math.max(0, messages.filter((m) => m.role === "user").length - 1);   // あいさつを除いた、発言の数
   const lesson = said === 0 ? 0 : hintRead || (hintShown && said >= 2) ? 2 : 1;
   const showingHint = lesson === 1 && Boolean(hintParts || hintError);
-  const showCoach = tutorial && !coachClosed && messages.length >= 2 && !isLoading && !isStarting;
+  const coachKey = `${lesson}-${showingHint}`;
+  const showCoach = tutorial && closedStep !== coachKey && messages.length >= 2 && !isLoading && !isStarting;
   const coachStep = lesson === 0
     ? { target: "inputRow", text: "ここに入力して、右の送信ボタンを押してみましょう。マイクを押すと、声でも入力できます。" }
     : showingHint
@@ -681,7 +682,7 @@ export default function SessionPage() {
       </div>
 
       {showCoach && (
-        <TutorialCoach {...coachStep} step={lesson + 1} total={LESSONS.length} onClose={() => setCoachClosed(true)} />
+        <TutorialCoach {...coachStep} step={lesson + 1} total={LESSONS.length} onClose={() => setClosedStep(coachKey)} />
       )}
 
       {/* ── チュートリアルの、いま覚える操作 ── */}

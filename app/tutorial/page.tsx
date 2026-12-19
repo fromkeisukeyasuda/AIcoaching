@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SessionRecord } from "@/types";
 import { getChallenge, getOverall } from "@/lib/skills";
-import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS, FEATURES } from "@/lib/tutorial";
+import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS } from "@/lib/tutorial";
 import OverallBar from "@/components/OverallBar";
 import { saveSettings } from "@/lib/settings";
 
@@ -82,15 +82,7 @@ export default function TutorialPage() {
         </p>
         <NumberedList items={MISSIONS.map((m) => m.title)} />
         <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">あなたが1回話すたびに、次のミッションへ進みます。</p>
-        <h2 className="mt-7 text-[13px] font-bold text-white/70">使える機能</h2>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {FEATURES.map((f) => (
-            <li key={f.title} className="rounded-xl bg-white/[0.05] px-4 py-3">
-              <p className="text-[13.5px] font-bold text-white"><span aria-hidden className="mr-2">{f.icon}</span>{f.title}</p>
-              <p className="mt-1 text-[12.5px] leading-[1.7] text-white/60">{f.detail}</p>
-            </li>
-          ))}
-        </ul>
+        <p className="mt-4 text-[12.5px] leading-[1.8] text-white/55">面接が始まると、実際の画面の上で、使い方を案内します。</p>
         <Primary onClick={() => router.push("/session?tutorial=1")}>面接をはじめる</Primary>
       </Shell>
     );

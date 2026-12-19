@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { OralResult, ReflectionNotes, SessionRecord } from "@/types";
 import { ORAL_QUESTIONS } from "@/lib/oral";
+import { examBodyLabel, getSettings, type ExamBody } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import SkillDiagnosis from "@/components/SkillDiagnosis";
 import ScoreReport from "@/components/ScoreReport";
@@ -331,6 +332,17 @@ function UtteranceFeedbackView({
   );
 }
 
+/** その練習を、どちらの団体の形式で受けたか。記録の内容から判断し、分からなければ、いまの設定 */
+function examBodyOf(record: SessionRecord): ExamBody {
+  const keys = record.oral?.items.map((i) => i.key) ?? [];
+  if (keys.includes("concern") || keys.includes("reason")) return "council";
+  if (keys.includes("done") || keys.includes("career")) return "jcda";
+  const names = record.evaluation.scores.map((s) => s.category);
+  if (names.includes("傾聴")) return "jcda";
+  if (names.includes("態度")) return "council";
+  return getSettings().examBody;
+}
+
 /** 1件分の振り返りシート */
 function ReflectionSheetView({
   record, onUpdate, onDelete, basic,
@@ -343,6 +355,23 @@ function ReflectionSheetView({
   const sc = record.session.scenario;
   const ev = record.evaluation;
   const sheet = ev.sheet;
+  const body = examBodyOf(record);
+  // 整合性マトリクス（口頭試問の項目）は、団体の形式に合わせる
+  const matrix = !sheet ? [] : body === "jcda"
+    ? [
+        { n: "①", title: "できたこと", hint: "CCの具体的介入 → クライエントの気づき", body: sheet.oral.done },
+        { n: "②", title: "改善点", hint: "やり残した点・もう一歩寄り添えた感情", body: sheet.oral.improve },
+        { n: "③", title: "主訴", hint: "客観的事実＋主観的苦悩・葛藤", body: sheet.oral.complaint },
+        { n: "④", title: "見立て", hint: "心理的課題・自己概念の歪み", body: sheet.oral.view },
+        { n: "⑤", title: "今後の面接方針", hint: "次回以降の具体的支援（スモールステップ）", body: sheet.oral.plan },
+      ]
+    : [
+        { n: "①", title: "一番気になった事", hint: "CCとして考える、相談者の問題", body: sheet.oral.concern },
+        { n: "②", title: "気になった理由", hint: "相談者の語りに基づく根拠", body: sheet.oral.reason },
+        { n: "③", title: "今後の展開", hint: "この後、どう支援するか", body: sheet.oral.plan },
+      ];
+  // 以前の記録には、キャリ協の項目がないので、作り直せるようにする
+  const needsRemake = !!sheet && body === "council" && !sheet.oral.concern && !sheet.oral.reason;
   const notes = record.reflection ?? {};
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState<string | null>(null);
@@ -356,7 +385,7 @@ function ReflectionSheetView({
       const res = await fetch("/api/reflect", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: record.session.messages, scenario: sc }),
+        body: JSON.stringify({ messages: record.session.messages, scenario: sc, examBody: body }),
       });
       const data = await res.json();
       if (!res.ok || data.error) throw new Error(data.error ?? "評価結果を作成できませんでした");
@@ -416,15 +445,18 @@ function ReflectionSheetView({
         <>
           {/* ── B. 口頭試問 整合性マトリクス ── */}
           <section>
-            <SheetTitle badge="A" title="口頭試問 整合性マトリクス" sub="5問が一つのストーリーになっているか" />
+            <SheetTitle badge="A" title="口頭試問 整合性マトリクス" sub={`${examBodyLabel(body)}の${matrix.length}問が一つのストーリーになっているか`} />
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {[
-                { n: "①", title: "できたこと", hint: "CCの具体的介入 → クライエントの気づき", body: sheet.oral.done },
-                { n: "②", title: "改善点", hint: "やり残した点・もう一歩寄り添えた感情", body: sheet.oral.improve },
-                { n: "③", title: "主訴", hint: "客観的事実＋主観的苦悩・葛藤", body: sheet.oral.complaint },
-                { n: "④", title: "見立て", hint: "心理的課題・自己概念の歪み", body: sheet.oral.view },
-                { n: "⑤", title: "今後の面接方針", hint: "次回以降の具体的支援（スモールステップ）", body: sheet.oral.plan },
-              ].map((o) => (
+              {needsRemake && (
+                <div style={{ ...SHEET_BOX, padding: "13px 16px" }}>
+                  <p style={{ margin: "0 0 10px", fontSize: 12.5, color: V.ink2, lineHeight: 1.8 }}>この記録は、以前の形式で作られています。キャリ協の3問の形式に作り直せます。</p>
+                  <button onClick={generate} disabled={generating || record.session.messages.length === 0} style={{ border: "none", cursor: generating ? "default" : "pointer", background: V.accent, color: "white", fontWeight: 700, fontSize: 12.5, padding: "9px 20px", borderRadius: 999, opacity: generating || record.session.messages.length === 0 ? 0.5 : 1, fontFamily: V.sans }}>
+                    {generating ? "作成中…（1分ほどかかります）" : "作り直す"}
+                  </button>
+                  {genError && <p style={{ margin: "8px 0 0", fontSize: 12, color: V.coral }}>{genError}</p>}
+                </div>
+              )}
+              {!needsRemake && matrix.map((o) => (
                 <div key={o.n} style={{ ...SHEET_BOX, padding: "13px 16px" }}>
                   <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", marginBottom: 6 }}>
                     <span style={{ fontSize: 13, fontWeight: 800 }}><span style={{ color: "#D9381E", marginRight: 6 }}>{o.n}</span>{o.title}</span>
@@ -433,7 +465,7 @@ function ReflectionSheetView({
                   <p style={{ margin: 0, fontSize: 13, color: V.ink2, lineHeight: 1.85 }}>{o.body || "—"}</p>
                 </div>
               ))}
-              {sheet.consistency && (
+              {!needsRemake && sheet.consistency && (
                 <div style={{ borderRadius: 14, background: V.navyLt, padding: "11px 14px" }}>
                   <span style={{ fontSize: 11, fontWeight: 700, color: "#D9381E", marginRight: 8 }}>整合性</span>
                   <span style={{ fontSize: 12.5, color: V.ink, lineHeight: 1.8 }}>{sheet.consistency}</span>

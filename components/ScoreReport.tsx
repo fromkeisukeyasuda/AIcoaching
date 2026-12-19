@@ -32,6 +32,7 @@ function Ring({ score }: { score: number }) {
 
 export default function ScoreReport({ ev, examLabel }: { ev: EvaluationResult; examLabel?: string }) {
   const passed = ev.overallScore >= PASS_SCORE;
+  const scores = ev.scores.map((s) => ({ ...s, maxScore: s.maxScore || 10 }));   // 以前の記録で、満点が抜けているものは、10点満点として表示する
   return (
     <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
@@ -45,7 +46,7 @@ export default function ScoreReport({ ev, examLabel }: { ev: EvaluationResult; e
       <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap", background: "#FFFFFF", borderRadius: 16, boxShadow: `inset 0 0 0 1px ${LINE}`, padding: "16px 18px" }}>
         <Ring score={ev.overallScore} />
         <div style={{ flex: "1 1 220px", minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
-          {ev.scores.map((s) => {
+          {scores.map((s) => {
             const pct = s.maxScore > 0 ? Math.round((s.score / s.maxScore) * 100) : 0;
             return (
               <div key={s.category} style={{ display: "grid", gridTemplateColumns: "minmax(0, 7.5em) 1fr auto", alignItems: "center", gap: 10 }}>
@@ -82,7 +83,7 @@ export default function ScoreReport({ ev, examLabel }: { ev: EvaluationResult; e
 
       {/* 区分ごとの、今後に向けたアドバイス */}
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {ev.scores.map((s) => (
+        {scores.map((s) => (
           <div key={s.category} className="score-advice" style={{ display: "grid", gridTemplateColumns: "8.5em 1fr", background: "#FFFFFF", borderRadius: 16, boxShadow: `inset 0 0 0 1px ${LINE}`, overflow: "hidden" }}>
             <div style={{ background: "#F3EEE6", padding: "14px 14px" }}>
               <div style={{ fontSize: 12.5, fontWeight: 800, color: INK, lineHeight: 1.5 }}>{s.category}</div>

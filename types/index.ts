@@ -54,7 +54,9 @@ export interface ReflectionSheet {
     improve: string;    // ② 改善点
     complaint: string;  // ③ 主訴
     view: string;       // ④ 見立て
-    plan: string;       // ⑤ 今後の面接方針
+    plan: string;       // ⑤ 今後の面接方針（キャリ協では、今後の展開）
+    concern?: string;   // キャリ協: 一番気になった事
+    reason?: string;    // キャリ協: 気になった理由
   };
   consistency: string;                             // 5問の整合性コメント
   keyQuestions: { label: string; question: string; effect: string }[]; // C. キークエスチョン

@@ -251,17 +251,16 @@ export default function SessionPage() {
         if (!fullText.startsWith("[ERROR]:")) {
           setMessages([...msgHistory, { role: "assistant", content: visible }]);
           while (true) {
+            // 長い文は、読点でも区切る。短いほど声の合成が早く終わり、次の発話までの間が空きにくい
             const match = ttsBuf.match(/^([\s\S]*?[。！？])/);
-            if (!match) {
-              const early = spokeFirst ? null : ttsBuf.match(/^([\s\S]{10,}?、)/);
-              if (early) {
-                tts.pushChunk(early[1].trim());
-                spokeFirst = true;
-                ttsBuf = ttsBuf.slice(early[1].length);
-                continue;
-              }
-              break;
+            const early = ttsBuf.match(spokeFirst ? /^([\s\S]{14,}?、)/ : /^([\s\S]{10,}?、)/);
+            if (early && (!match || early[1].length < match[1].length)) {
+              tts.pushChunk(early[1].trim());
+              spokeFirst = true;
+              ttsBuf = ttsBuf.slice(early[1].length);
+              continue;
             }
+            if (!match) break;
             const sentence = match[1].trim();
             if (sentence.length >= 2) { tts.pushChunk(sentence); spokeFirst = true; }
             ttsBuf = ttsBuf.slice(match[1].length);

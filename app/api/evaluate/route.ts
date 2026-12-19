@@ -1,6 +1,6 @@
 import { completeJson } from "@/lib/json";
 import { Message, Scenario, EvaluationResult } from "@/types";
-import { sheetInstructions, SHEET_JSON_EXAMPLE, normalizeSheet } from "@/lib/sheet";
+import { sheetInstructions, sheetJsonExample, normalizeSheet } from "@/lib/sheet";
 import { refundCredit, useCredit } from "@/lib/credits";
 import { whoAmI } from "@/lib/auth/who";
 import { interviewCategories, oralCategoryName } from "@/lib/exam";
@@ -85,7 +85,7 @@ ${scenario.quiet ? `【口数少なめモードの練習】
 - overallScore は、各区分の合計を100点に換算した値（合格の目安は、60点以上）
 - 強み・改善点も、評価区分の言葉で書く
 - 区分ごとに、advice（今後に向けたアドバイス。2〜3文。次の面接で、何を、どうするか）と、example（その区分を伸ばす、CCの言い方の例を1つ。この面接の相談者に、実際にかけられる一言。「」は付けない。60文字以内）を書く
-${sheetInstructions(scenario)}
+${sheetInstructions(scenario, body)}
 以下のJSON形式のみで返答してください（他のテキストは一切含めないこと）:
 {
   "overallScore": <0〜100の整数>,
@@ -97,12 +97,14 @@ ${cats.map((c) => `    { "category": "${c.name}", "score": <0〜10の整数>, "m
   "improvements": ["改善点の具体例1", "改善点の具体例2"],
   "nextSteps": "次の練習に向けた具体的なアドバイス（2〜3文）",${scenario.quiet ? `
   "quietReview": { "topic": "核心の話題（1文）", "opened": true または false, "comment": "上の指示に沿った、具体的なコメント（2〜4文）" },` : ""}
-  "sheet": ${SHEET_JSON_EXAMPLE}${prevJsonField}
+  "sheet": ${sheetJsonExample(body)}${prevJsonField}
 }`;
 
   try {
     const result = await completeJson<EvaluationResult>({ role: "eval", prompt, maxTokens: 8000 });
     result.sheet = normalizeSheet(result.sheet);
+    // 区分の点数は、10点満点にそろえる（AI が、満点の項目を省くことがある）
+    result.scores = (Array.isArray(result.scores) ? result.scores : []).map((s) => ({ ...s, score: Math.max(0, Math.min(10, Math.round(parseFloat(String(s.score)) || 0))), maxScore: 10 }));
     // 口数少なめモード: 話題にたどり着けたかを、整えて返す。たどり着けなかったときは、改善点の先頭にも入れる
     if (scenario.quiet) {
       const q = (result as { quietReview?: { topic?: unknown; opened?: unknown; comment?: unknown } }).quietReview;

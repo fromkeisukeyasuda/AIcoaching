@@ -361,6 +361,7 @@ export default function SessionPage() {
 
   /* ── チュートリアル: ?tutorial=1 で開いたら、相談者を選んでもらい、面接の中で操作を1つずつ案内する ── */
   const [tutorial, setTutorial] = useState(false);
+  const [pickGuided, setPickGuided] = useState(false);   // 相談者を選ぶ画面の案内で「次へ」を押した
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("tutorial")) setTutorial(true);
   }, []);
@@ -483,7 +484,7 @@ export default function SessionPage() {
           {/* ヘッダー（1行にまとめて、カードを画面内に収める） */}
           <div className="reveal flex min-h-[44px] md:h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3" style={{ ["--i" as string]: 0 }}>
             <h1 className="text-[30px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              <span className="text-grad">{tutorial ? "相談者を選択してください。" : "相談者を選ぶ"}</span>
+              <span className="text-grad">相談者を選ぶ</span>
             </h1>
             <div className={`w-full flex-wrap items-center gap-3 md:w-auto ${tutorial ? "hidden" : "flex"}`}>   {/* チュートリアルでは、選ぶことだけ */}
               {/* 口数少なめモード: 相談者が、短く、あまり話さない（聞く力の練習を、むずかしくする） */}
@@ -519,6 +520,17 @@ export default function SessionPage() {
               )}
             </div>
           </div>
+
+          {/* チュートリアル: 画面の上に重ねて、何をするかを先に伝える */}
+          {tutorial && !pickGuided && (
+            <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/55 px-6">
+              <div role="dialog" aria-modal="true" aria-label="使い方の案内" className="w-full max-w-[320px] rounded-2xl p-5 text-center shadow-2xl" style={{ background: "#FFFFFF", color: "#1B1A1F" }}>
+                <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#D9381E" }}>チュートリアル</p>
+                <p style={{ margin: "8px 0 16px", fontSize: 17, fontWeight: 800, lineHeight: 1.7 }}>相談者を選択してください。</p>
+                <button onClick={() => setPickGuided(true)} style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", background: "#1B1A1F", border: "none", borderRadius: 999, padding: "10px 32px", cursor: "pointer" }}>次へ</button>
+              </div>
+            </div>
+          )}
 
           {lockedNote && (
             <p className="mt-3 text-[13px] leading-relaxed text-[#D9381E]">

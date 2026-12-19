@@ -50,6 +50,12 @@ export default function TutorialPage() {
   const [step, setStep] = useState<TutorialStep | null>(null);
 
   useEffect(() => {
+    // /tutorial?restart=1 で開くと、終えた人も、最初から見直せる
+    if (new URLSearchParams(window.location.search).get("restart")) {
+      saveTutorial({ step: "welcome", mission: 0, session: undefined });
+      try { sessionStorage.removeItem("sessionInProgress"); } catch { /* noop */ }
+      window.history.replaceState(null, "", "/tutorial");
+    }
     const s = getTutorial().step;
     if (s === "done") router.replace("/");
     else setStep(s);

@@ -19,7 +19,7 @@ import { avatarSrc, avatarVoicePrefs } from "@/lib/avatars";
 import { track } from "@/lib/track";
 import { useOralExam } from "@/hooks/useOralExam";
 import { INTERVIEWER_IMAGE, INTERVIEWER_NAME } from "@/lib/oral";
-import { MISSIONS, TUTORIAL_ORAL_QUESTIONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
+import { MISSIONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 /* ── Sound wave bars ── */
@@ -417,7 +417,7 @@ export default function SessionPage() {
   const spoken = Math.max(0, userMsgCount - 1); // 面接の最初に自動で送る、あいさつの分を除いた、あなたの発言の数
 
   /* 終了後の、口頭試問と面接官評価（「はい」を選んだとき） */
-  const oral = useOralExam({ tts, scenario: selectedScenario, messages, startedAt: sessionStartTime, onSkip: endWithoutOral, questionCount: tutorial ? TUTORIAL_ORAL_QUESTIONS : undefined });
+  const oral = useOralExam({ tts, scenario: selectedScenario, messages, startedAt: sessionStartTime, onSkip: endWithoutOral });
   oralRef.current = oral;
   const inOral = oral.phase === "oral" || oral.phase === "finishing" || oral.phase === "result";
 
@@ -438,7 +438,7 @@ export default function SessionPage() {
   const [noCredit, setNoCredit] = useState<{ limit: number; once: boolean } | null>(null);
 
   const onEndClick = async () => {
-    if (tutorial) { if (userMsgCount >= MIN_EVAL_USER_MESSAGES) oral.accept(); return; } // チュートリアルは、確認なしで、口頭試問へ（採点の回数は、数えない）
+    if (tutorial) { if (userMsgCount >= MIN_EVAL_USER_MESSAGES) endWithoutOral(); return; } // チュートリアルは、口頭試問をせず、そのまま評価へ（採点の回数は、数えない）
     if (userMsgCount < MIN_EVAL_USER_MESSAGES) { endWithoutOral(); return; }
     // 面接採点は、クレジットを1回使う。残りがなければ、採点せずに終えるかを、たずねる
     const c = await fetchCredits();
@@ -670,9 +670,10 @@ export default function SessionPage() {
               <p className="text-[14px] font-extrabold leading-snug text-white">{MISSIONS[spoken].title}</p>
               <p className="hidden text-[12px] leading-snug text-white/70 sm:block">{MISSIONS[spoken].detail}</p>
               <p className="mt-0.5 text-[12px] leading-snug text-pink-100/90">例）{MISSIONS[spoken].example}</p>
+              <p className="mt-1 text-[12px] font-bold leading-snug text-white/80">{MISSIONS[spoken].tip}</p>
             </div>
           ) : (
-            <p className="text-[13px] font-bold leading-snug text-white">ミッション完了です。右上の「終了」を押して、口頭試問へ進みましょう。</p>
+            <p className="text-[13px] font-bold leading-snug text-white">ミッション完了です。右上の「終了」を押して、評価結果へ進みましょう。</p>
           )}
         </div>
       )}
@@ -795,7 +796,7 @@ export default function SessionPage() {
               <div className="flex items-end gap-2">
 
                 {/* ヒントボタン（マイページで、オンのとき） */}
-                {hintEnabled && !inOral && (
+                {(hintEnabled || tutorial) && !inOral && (   /* チュートリアルでは、ヒントの案内をするので、必ず出す */
                   <button
                     onClick={requestHint}
                     disabled={isLoading || isStarting || hintLoading || messages.length < 2}

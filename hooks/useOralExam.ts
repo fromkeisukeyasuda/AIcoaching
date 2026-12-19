@@ -45,14 +45,11 @@ export function useOralExam(opts: {
   startedAt: string | null;
   /** 口頭試問を受けないとき（「いいえ」・やめる）の、いつもの終了処理 */
   onSkip: () => void;
-  /** 質問の数（チュートリアルは、短く2問。指定がなければ、団体の質問ぜんぶ） */
-  questionCount?: number;
 }) {
   const { tts, scenario, messages, startedAt, onSkip } = opts;
   // 質問は、マイページで選んだ団体（キャリ協 / JCDA）に合わせる
   const [examBody] = useState(() => (typeof window === "undefined" ? "council" : getSettings().examBody));
-  const ALL = oralQuestions(examBody);
-  const QUESTIONS = ALL.slice(0, opts.questionCount ?? ALL.length);
+  const QUESTIONS = oralQuestions(examBody);
   const router = useRouter();
 
   const [phase, setPhase] = useState<OralPhase>("idle");

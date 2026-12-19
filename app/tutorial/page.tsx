@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SessionRecord } from "@/types";
 import { getChallenge, getOverall } from "@/lib/skills";
-import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS } from "@/lib/tutorial";
+import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS, FEATURES } from "@/lib/tutorial";
 import OverallBar from "@/components/OverallBar";
 import { saveSettings } from "@/lib/settings";
 
@@ -65,9 +65,9 @@ export default function TutorialPage() {
       <Shell index={index}>
         <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面接を、一緒に</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          約15分で、佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
+          佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
         </p>
-        <NumberedList items={["佐藤さんと面接（ミッションつき）", "口頭試問と、結果の確認"]} />
+        <NumberedList items={["佐藤さんと面接（ミッションつき）", "評価結果の確認"]} />
         <Primary onClick={() => go("practice")}>はじめる</Primary>
       </Shell>
     );
@@ -82,7 +82,15 @@ export default function TutorialPage() {
         </p>
         <NumberedList items={MISSIONS.map((m) => m.title)} />
         <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">あなたが1回話すたびに、次のミッションへ進みます。</p>
-        <p className="mt-4 text-[12.5px] leading-[1.8] text-white/55">終わったら、面接官から、2つだけ質問されます。</p>
+        <h2 className="mt-7 text-[13px] font-bold text-white/70">使える機能</h2>
+        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="rounded-xl bg-white/[0.05] px-4 py-3">
+              <p className="text-[13.5px] font-bold text-white"><span aria-hidden className="mr-2">{f.icon}</span>{f.title}</p>
+              <p className="mt-1 text-[12.5px] leading-[1.7] text-white/60">{f.detail}</p>
+            </li>
+          ))}
+        </ul>
         <Primary onClick={() => router.push("/session?tutorial=1")}>面接をはじめる</Primary>
       </Shell>
     );

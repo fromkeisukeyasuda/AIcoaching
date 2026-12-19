@@ -70,6 +70,7 @@ function detectEmotion(text: string): string {
 }
 
 const IN_PROGRESS_KEY = "sessionInProgress";
+const SHORT_OPENING_CHARS = 12;   // これより短い最初の文は、次の声が間に合いにくい
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
 
 /** 相談者を選ぶ画面の、いまの絵（写真風）。絵を差し替えたら ?v= の数字を上げる（古い絵がブラウザに残らないように）。動画のもとの絵から、頭のてっぺんから肩までを切り出したもの（4:5） */
@@ -220,6 +221,7 @@ export default function SessionPage() {
       let markedOpen = false;
       let ttsBuf = "";
       let spokeFirst = false; // 最初の1文は、長いとき、読点で区切って、早く声を出し始める
+      let afterShortOpening = false; // 直前に読んだのが、短い出だしか
 
       setMessages([...msgHistory, { role: "assistant", content: "" }]);
 
@@ -253,16 +255,22 @@ export default function SessionPage() {
           while (true) {
             // 長い文は、読点でも区切る。短いほど声の合成が早く終わり、次の発話までの間が空きにくい
             const match = ttsBuf.match(/^([\s\S]*?[。！？])/);
-            const early = ttsBuf.match(spokeFirst ? /^([\s\S]{14,}?、)/ : /^([\s\S]{10,}?、)/);
+            // 短い出だし（「そうですね。」など）のすぐ後は、短く区切る。次の声が早くできて、間が空きにくい
+            const early = ttsBuf.match(!spokeFirst ? /^([\s\S]{10,}?、)/ : afterShortOpening ? /^([\s\S]{6,}?、)/ : /^([\s\S]{14,}?、)/);
             if (early && (!match || early[1].length < match[1].length)) {
               tts.pushChunk(early[1].trim());
+              afterShortOpening = false;
               spokeFirst = true;
               ttsBuf = ttsBuf.slice(early[1].length);
               continue;
             }
             if (!match) break;
             const sentence = match[1].trim();
-            if (sentence.length >= 2) { tts.pushChunk(sentence); spokeFirst = true; }
+            if (sentence.length >= 2) {
+              tts.pushChunk(sentence);
+              afterShortOpening = !spokeFirst && sentence.length < SHORT_OPENING_CHARS;
+              spokeFirst = true;
+            }
             ttsBuf = ttsBuf.slice(match[1].length);
           }
         }

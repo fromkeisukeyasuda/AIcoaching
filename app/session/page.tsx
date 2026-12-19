@@ -70,7 +70,6 @@ function detectEmotion(text: string): string {
 }
 
 const IN_PROGRESS_KEY = "sessionInProgress";
-const FIRST_CHUNK_CHARS = 25;   // 最初に読み上げる声の、最低の文字数
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
 
 /** 相談者を選ぶ画面の、いまの絵（写真風）。絵を差し替えたら ?v= の数字を上げる（古い絵がブラウザに残らないように）。動画のもとの絵から、頭のてっぺんから肩までを切り出したもの（4:5） */
@@ -220,8 +219,7 @@ export default function SessionPage() {
       let visibleLen = 0;   // 画面・音声に出した文字数（しるし「【開】」は、出さない）
       let markedOpen = false;
       let ttsBuf = "";
-      let spokeFirst = false; // 最初の声を、読み上げに回したか
-      let held = "";   // まだ読み上げに回していない文
+      let spokeFirst = false; // 最初の1文は、長いとき、読点で区切って、早く声を出し始める
 
       setMessages([...msgHistory, { role: "assistant", content: "" }]);
 
@@ -236,7 +234,7 @@ export default function SessionPage() {
             }]);
             return;
           }
-          const remaining = (held + ttsBuf).trim();
+          const remaining = ttsBuf.trim();
           if (remaining) tts.pushChunk(remaining);
           break;
         }
@@ -255,14 +253,17 @@ export default function SessionPage() {
           while (true) {
             // 長い文は、読点でも区切る。短いほど声の合成が早く終わり、次の発話までの間が空きにくい
             const match = ttsBuf.match(/^([\s\S]*?[。！？])/);
-            const early = ttsBuf.match(/^([\s\S]{14,}?、)/);
-            const piece = early && (!match || early[1].length < match[1].length) ? early[1] : match?.[1];
-            if (!piece) break;
-            ttsBuf = ttsBuf.slice(piece.length);
-            held += piece;
-            // 最初の声が短いと、次の声の合成が間に合わず、間が空く。最初だけは、ある程度の長さをまとめて読む
-            if (!spokeFirst && held.trim().length < FIRST_CHUNK_CHARS) continue;
-            if (held.trim().length >= 2) { tts.pushChunk(held.trim()); spokeFirst = true; held = ""; }
+            const early = ttsBuf.match(spokeFirst ? /^([\s\S]{14,}?、)/ : /^([\s\S]{10,}?、)/);
+            if (early && (!match || early[1].length < match[1].length)) {
+              tts.pushChunk(early[1].trim());
+              spokeFirst = true;
+              ttsBuf = ttsBuf.slice(early[1].length);
+              continue;
+            }
+            if (!match) break;
+            const sentence = match[1].trim();
+            if (sentence.length >= 2) { tts.pushChunk(sentence); spokeFirst = true; }
+            ttsBuf = ttsBuf.slice(match[1].length);
           }
         }
       }

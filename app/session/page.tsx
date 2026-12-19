@@ -20,7 +20,7 @@ import { track } from "@/lib/track";
 import { useOralExam } from "@/hooks/useOralExam";
 import { INTERVIEWER_IMAGE, INTERVIEWER_NAME } from "@/lib/oral";
 import TutorialCoach from "@/components/TutorialCoach";
-import { MISSIONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
+import { LESSONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 /* ── Sound wave bars ── */
@@ -359,7 +359,7 @@ export default function SessionPage() {
     [streamResponse, tts]
   );
 
-  /* ── チュートリアル: ?tutorial=1 で開いたら、佐藤さんの面接を自動で始め、ミッションを1つずつ出す ── */
+  /* ── チュートリアル: ?tutorial=1 で開いたら、佐藤さんの面接を自動で始め、操作を1つずつ案内する ── */
   const [tutorial, setTutorial] = useState(false);
   const [ttsWaited, setTtsWaited] = useState(false);
   useEffect(() => {
@@ -380,19 +380,22 @@ export default function SessionPage() {
     if (tutorial && sessionStartTime) saveTutorial({ step: "practice", session: sessionStartTime });
   }, [tutorial, sessionStartTime]);
 
-  /* チュートリアルの使い方の案内（実際の画面に重ねて出す）。最初の返事が届いてから始める */
-  const [coach, setCoach] = useState(0);   // 0:入力 1:ヒントのボタン 2:ヒント 3:終了 4:終わり
-  useEffect(() => {
-    if (coach === 1 && (hintParts || hintError)) setCoach(2);
-  }, [coach, hintParts, hintError]);
-  const showCoach = tutorial && coach < 4 && messages.length >= 2 && !isLoading && !isStarting
-    && messages.filter((m) => m.role === "user").length <= 1;
-  const coachSteps = [
-    { target: "input", text: "下の欄に入力するか、マイクのボタンを押して話します。", next: "次へ", onNext: () => setCoach(1) },
-    { target: "hint", text: hintLoading ? "ヒントを作っています…" : "ここをクリックするとヒントが出ます。", next: "ヒントを見る", onNext: requestHint },
-    { target: "hintPanel", text: hintError ? "ヒントを作れませんでした。あとで、もう一度押してください。" : "これがヒントです。参考にして、自分の言葉で話してみましょう。", next: "次へ", onNext: () => setCoach(3) },
-    { target: "end", text: "面接を終えるときは、ここを押します。AIが評価します。", next: "面接を始める", onNext: () => setCoach(4) },
-  ];
+  /* チュートリアル: 入力 → ヒント → 終了 の順に、実際の画面で操作してもらう。最初の返事が届いてから始める */
+  const [hintShown, setHintShown] = useState(false);   // ヒントを出したことがある
+  const [hintRead, setHintRead] = useState(false);     // ヒントの説明で「次へ」を押した
+  const [coachClosed, setCoachClosed] = useState(false);
+  useEffect(() => { if (hintParts || hintError) setHintShown(true); }, [hintParts, hintError]);
+  const said = Math.max(0, messages.filter((m) => m.role === "user").length - 1);   // あいさつを除いた、発言の数
+  const lesson = said === 0 ? 0 : hintRead || (hintShown && said >= 2) ? 2 : 1;
+  const showingHint = lesson === 1 && Boolean(hintParts || hintError);
+  const showCoach = tutorial && !coachClosed && messages.length >= 2 && !isLoading && !isStarting;
+  const coachStep = lesson === 0
+    ? { target: "inputRow", text: "ここに入力して、右の送信ボタンを押してみましょう。マイクを押すと、声でも入力できます。" }
+    : showingHint
+    ? { target: "hintPanel", text: hintError ? "ヒントを作れませんでした。あとで、もう一度押してください。" : "これがヒントです。参考にして、自分の言葉で話せます。", nextLabel: "次へ", onNext: () => setHintRead(true) }
+    : lesson === 1
+    ? { target: "hint", text: hintLoading ? "ヒントを作っています…" : "ここをクリックするとヒントが出ます。押してみましょう。" }
+    : { target: "end", text: "ここを押すと面接が終わり、AIの評価が出ます。押してみましょう。" };
 
   const sendMessage = () => {
     const text = input.trim();
@@ -429,7 +432,6 @@ export default function SessionPage() {
   };
 
   const userMsgCount = messages.filter((m) => m.role === "user").length;
-  const spoken = Math.max(0, userMsgCount - 1); // 面接の最初に自動で送る、あいさつの分を除いた、あなたの発言の数
 
   /* 終了後の、口頭試問と面接官評価（「はい」を選んだとき） */
   const oral = useOralExam({ tts, scenario: selectedScenario, messages, startedAt: sessionStartTime, onSkip: endWithoutOral });
@@ -678,22 +680,15 @@ export default function SessionPage() {
       </div>
 
       {showCoach && (
-        <TutorialCoach {...coachSteps[coach]} step={coach + 1} total={coachSteps.length} nextLabel={coachSteps[coach].next} busy={coach === 1 && hintLoading} onClose={() => setCoach(4)} />
+        <TutorialCoach {...coachStep} step={lesson + 1} total={LESSONS.length} onClose={() => setCoachClosed(true)} />
       )}
 
-      {/* ── チュートリアルのミッション。あなたが1回話すたびに、次のミッションへ進む ── */}
+      {/* ── チュートリアルの、いま覚える操作 ── */}
       {tutorial && !inOral && (
         <div className="flex-shrink-0 border-b border-[#FF5A36]/20 bg-[#FF5A36]/10 px-4 py-2.5 md:px-5">
-          {spoken < MISSIONS.length ? (
-            <div className="min-w-0">
-              <p className="tnum text-[10.5px] font-bold text-[#D9381E]">ミッション {spoken + 1} / {MISSIONS.length}</p>
-              <p className="text-[14px] font-extrabold leading-snug text-white">{MISSIONS[spoken].title}</p>
-              <p className="hidden text-[12px] leading-snug text-white/70 sm:block">{MISSIONS[spoken].detail}</p>
-              <p className="mt-0.5 text-[12px] leading-snug text-pink-100/90">例）{MISSIONS[spoken].example}</p>
-            </div>
-          ) : (
-            <p className="text-[13px] font-bold leading-snug text-white">ミッション完了です。右上の「終了」を押して、評価結果へ進みましょう。</p>
-          )}
+          <p className="tnum text-[10.5px] font-bold text-[#D9381E]">チュートリアル {lesson + 1} / {LESSONS.length}</p>
+          <p className="text-[14px] font-extrabold leading-snug text-white">{LESSONS[lesson].title}</p>
+          <p className="text-[12px] leading-snug text-white/70">{LESSONS[lesson].detail}</p>
         </div>
       )}
 
@@ -757,7 +752,7 @@ export default function SessionPage() {
           {/* 会話の吹き出し（スクロールで、前の会話も見られる） */}
           <div
             ref={messagesContainerRef}
-            className={`scrollbar-hide absolute inset-x-3 bottom-3 overflow-y-auto md:inset-x-auto md:right-3 md:top-3 md:max-h-none md:w-[380px] ${showCoach && coach === 2 ? "max-h-[96%]" : "max-h-[46%]"}`}   /* 案内でヒントを見せる間は、全体が見えるように広げる */
+            className={`scrollbar-hide absolute inset-x-3 bottom-3 overflow-y-auto md:inset-x-auto md:right-3 md:top-3 md:max-h-none md:w-[380px] ${showCoach && showingHint ? "max-h-[96%]" : "max-h-[46%]"}`}   /* 案内でヒントを見せる間は、全体が見えるように広げる */
           >
             <div className="flex min-h-full flex-col justify-end space-y-2">
               {shownMessages.length === 0 && !isLoading && !isStarting && (
@@ -812,7 +807,7 @@ export default function SessionPage() {
           {/* ── 入力バー ── */}
           <div className={`flex-shrink-0 border-t border-white/10 bg-[#FFFFFF] px-4 py-3 md:px-5 md:py-4 ${oral.phase === "result" ? "hidden" : ""}`}>
             <div className="max-w-2xl mx-auto">
-              <div className="flex items-end gap-2">
+              <div data-coach="inputRow" className="flex items-end gap-2">
 
                 {/* ヒントボタン（マイページで、オンのとき） */}
                 {(hintEnabled || tutorial) && !inOral && (   /* チュートリアルでは、ヒントの案内をするので、必ず出す */
@@ -829,7 +824,7 @@ export default function SessionPage() {
                 )}
 
                 {/* テキスト入力 */}
-                <div data-coach="input" className={`flex flex-1 items-end rounded-xl border transition-colors [-webkit-tap-highlight-color:transparent] ${
+                <div className={`flex flex-1 items-end rounded-xl border transition-colors [-webkit-tap-highlight-color:transparent] ${
                   voice.status === "recording"
                     ? "bg-red-400/10 border-red-500/40"
                     : "bg-[#FFFFFF] border-white/10 focus-within:border-[#FF5A36] focus-within:bg-[#FFFFFF]"

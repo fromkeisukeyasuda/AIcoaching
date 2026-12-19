@@ -11,11 +11,11 @@ export const TUTORIAL_STEPS: { key: TutorialStep; label: string }[] = [
 export const TUTORIAL_SCENARIO_ID = "career-change";   // 佐藤 美咲さん
 
 
-/** 面接の中で、1つずつ出すミッション。あなたが1回話すたびに、次へ進む（例は、そのまま使える言い方） */
-export const MISSIONS = [
-  { title: "受けとめる", detail: "相談者の言葉を、そのまま返して、受けとめましょう。", example: "「今の仕事に、モヤモヤしているのですね」" },
-  { title: "気持ちを聴く", detail: "「どんなところが」「どのように」で、気持ちや背景を聴きましょう。", example: "「どんなところに、一番モヤモヤしますか」" },
-  { title: "小さな一歩で終える", detail: "話を短くまとめて、今日からできる小さな一歩を、一緒に決めましょう。", example: "「ここまでをまとめると…。まず、何から始められそうですか」" },
+/** 面接の画面で、順番に体験する3つの操作。終わると、評価結果の見方を案内する */
+export const LESSONS = [
+  { title: "入力方法", detail: "下の欄に入力して送信するか、マイクで話します。" },
+  { title: "ヒントの出し方", detail: "💡ボタンを押すと、次の一言の例が出ます。" },
+  { title: "終了方法", detail: "右上の「終了」を押すと、AIの評価が出ます。" },
 ];
 
 export interface TutorialProgress {

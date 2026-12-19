@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 
 /* チュートリアルの案内。実際の画面の上に重ねて、押す場所（data-coach="名前"）を囲んで示す。
    囲んだ所は、そのまま押せる。まわりは、押せないようにする */
-export default function TutorialCoach({ target, text, step, total, nextLabel, onNext, onClose, busy = false }: {
-  target: string; text: string; step: number; total: number; nextLabel: string;
-  onNext: () => void; onClose: () => void; busy?: boolean;
+export default function TutorialCoach({ target, text, step, total, nextLabel, onNext, onClose }: {
+  target: string; text: string; step: number; total: number; onClose: () => void;
+  /** 「次へ」のボタン。ないときは、利用者が、囲んだ所を実際に操作すると進む */
+  nextLabel?: string; onNext?: () => void;
 }) {
   const [box, setBox] = useState<{ top: number; left: number; width: number; height: number; vw: number; vh: number } | null>(null);
 
@@ -39,11 +40,11 @@ export default function TutorialCoach({ target, text, step, total, nextLabel, on
       <div className={`${dim} right-0 z-[70]`} style={{ top, height, left: left + width }} />
       <div aria-hidden className="pointer-events-none fixed z-[71] animate-pulse rounded-2xl" style={{ top, left, width, height, boxShadow: "0 0 0 3px #FF5A36" }} />
       <div role="dialog" aria-label="使い方の案内" className="fixed z-[72] rounded-2xl p-4 shadow-2xl" style={{ left: bubbleLeft, width: bubbleWidth, background: "#FFFFFF", color: "#1B1A1F", ...(above ? { bottom: vh - top + 12 } : { top: top + height + 12 }) }}>
-        <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#D9381E" }}>使い方 {step} / {total}</p>
+        <p style={{ margin: 0, fontSize: 11, fontWeight: 700, color: "#D9381E" }}>チュートリアル {step} / {total}</p>
         <p style={{ margin: "4px 0 12px", fontSize: 15, fontWeight: 700, lineHeight: 1.7 }}>{text}</p>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
           <button onClick={onClose} style={{ fontSize: 12, color: "#8A8691", background: "none", border: "none", cursor: "pointer" }}>案内を閉じる</button>
-          <button onClick={onNext} disabled={busy} style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#1B1A1F", border: "none", borderRadius: 999, padding: "8px 18px", cursor: busy ? "default" : "pointer", opacity: busy ? 0.5 : 1 }}>{nextLabel}</button>
+          {onNext && <button onClick={onNext} style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#1B1A1F", border: "none", borderRadius: 999, padding: "8px 18px", cursor: "pointer" }}>{nextLabel}</button>}
         </div>
       </div>
     </div>

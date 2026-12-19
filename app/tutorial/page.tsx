@@ -4,28 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SessionRecord } from "@/types";
-import { getChallenge, getOverall } from "@/lib/skills";
-import { getTutorial, saveTutorial, TutorialStep, TUTORIAL_STEPS, MISSIONS } from "@/lib/tutorial";
-import OverallBar from "@/components/OverallBar";
+import { getTutorial, saveTutorial, TutorialStep, LESSONS } from "@/lib/tutorial";
 import { saveSettings } from "@/lib/settings";
 
-/* チュートリアル: 1画面に1つのことだけを示して、順番に進める。
-   はじめに / 面接（練習画面で、ミッションつき）/ 結果 */
+/* チュートリアル: はじめに → 面接の画面で3つの操作（入力・ヒント・終了） → 評価結果の見方 */
 
-function Shell({ index, children }: { index: number; children: React.ReactNode }) {
+function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="screen-minh px-5 pb-10 pt-4 sm:px-8 sm:pt-8">
       <div className="mx-auto w-full max-w-[640px]">
-        <div className="flex items-center justify-between text-[12px] font-bold text-white/55">
-          <span>チュートリアル</span>
-          <span className="tnum">{index + 1} / {TUTORIAL_STEPS.length}</span>
-        </div>
-        <div className="mt-2 flex gap-1.5" aria-hidden>
-          {TUTORIAL_STEPS.map((s, i) => (
-            <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i <= index ? "bg-gradient-to-r from-[#FF5A36] to-[#B04BFF]" : "bg-white/10"}`} />
-          ))}
-        </div>
-        <div className="mt-6">{children}</div>
+        <div className="text-[12px] font-bold text-white/55">チュートリアル</div>
+        <div className="mt-4">{children}</div>
       </div>
     </main>
   );
@@ -61,65 +50,53 @@ export default function TutorialPage() {
     else setStep(s);
   }, [router]);
 
-  const go = (next: TutorialStep) => { saveTutorial({ step: next }); setStep(next); window.scrollTo({ top: 0 }); };
-
   if (step === null || step === "done") return null;
-  const index = TUTORIAL_STEPS.findIndex((s) => s.key === step);
 
-  if (step === "welcome") {
+  if (step !== "result") {
     return (
-      <Shell index={index}>
+      <Shell>
         <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面接を、一緒に</h1>
         <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          佐藤 美咲さんと1回面接して、評価結果の確認までを体験します。画面の案内に沿って、1つずつ進めてください。
+          会社員の佐藤 美咲さんと面接しながら、3つの操作を覚えます。実際の画面の上に、案内が出ます。
         </p>
-        <NumberedList items={["佐藤さんと面接（ミッションつき）", "評価結果の確認"]} />
-        <Primary onClick={() => go("practice")}>はじめる</Primary>
+        <NumberedList items={LESSONS.map((l) => l.title)} />
+        <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">終わると、評価結果の見方を案内します。</p>
+        <Primary onClick={() => { saveTutorial({ step: "practice" }); router.push("/session?tutorial=1"); }}>はじめる</Primary>
       </Shell>
     );
   }
 
-  if (step === "practice") {
-    return (
-      <Shell index={index}>
-        <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">佐藤さんと、面接してみよう</h1>
-        <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          会社員の佐藤 美咲さん（28歳）が、キャリアの悩みを話します。画面の上に、ミッションが出ます。
-        </p>
-        <NumberedList items={MISSIONS.map((m) => m.title)} />
-        <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">あなたが1回話すたびに、次のミッションへ進みます。</p>
-        <p className="mt-4 text-[12.5px] leading-[1.8] text-white/55">面接が始まると、実際の画面の上で、使い方を案内します。</p>
-        <Primary onClick={() => router.push("/session?tutorial=1")}>面接をはじめる</Primary>
-      </Shell>
-    );
-  }
-
-  return <ResultStep index={index} onFinish={() => { saveTutorial({ step: "done" }); router.push("/"); }} />;
+  return <ResultStep onFinish={() => { saveTutorial({ step: "done" }); router.push("/"); }} />;
 }
 
 /* ── 結果 ── */
-function ResultStep({ index, onFinish }: { index: number; onFinish: () => void }) {
+function ResultStep({ onFinish }: { onFinish: () => void }) {
   const [records, setRecords] = useState<SessionRecord[] | null>(null);
   useEffect(() => {
     try { setRecords(JSON.parse(localStorage.getItem("sessionHistory") ?? "[]")); } catch { setRecords([]); }
   }, []);
   if (records === null) return null;
-  const overall = getOverall(records);
-  const challenge = getChallenge(records);
   const latest = records[0];
 
   return (
-    <Shell index={index}>
-      <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">おつかれさまでした</h1>
-      <p className="mt-2 text-[14px] leading-[1.9] text-white/75">はじめての面接が、できました。いまの力は、こちらです。</p>
-      <div className="glass mt-5 rounded-2xl p-5">
-        <OverallBar overall={overall} />
-        <div className="mt-5 text-[11px] font-bold text-white/45">今日のチャレンジ</div>
-        <div className="mt-0.5 text-[20px] font-extrabold text-white">{challenge.title}</div>
-      </div>
+    <Shell>
+      <h1 className="text-grad text-[26px] font-extrabold leading-tight tracking-tight">評価結果の見方</h1>
+      <p className="mt-2 text-[14px] leading-[1.9] text-white/75">面接が終わると、AIが採点します。今回の結果はこちらです。</p>
+      {latest && (
+        <div className="glass mt-5 rounded-2xl p-5">
+          <p className="text-[11px] font-bold text-white/45">総合点（合格の目安は60点）</p>
+          <p className="tnum text-4xl font-extrabold text-white">{latest.evaluation.overallScore}<span className="ml-1 text-sm font-medium text-white/45">/ 100点</span></p>
+          <ul className="mt-4 space-y-1.5">
+            {latest.evaluation.scores.map((s) => (
+              <li key={s.category} className="flex justify-between text-[13.5px] font-bold text-white/80"><span>{s.category}</span><span className="tnum">{s.score} / {s.maxScore || 10}</span></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="mt-4 text-[13px] leading-[1.9] text-white/70">詳しい画面では、総評と、次の面接へのアドバイスが読めます。結果は、メニューの「評価結果」からいつでも見返せます。</p>
       {latest && (
         <Link href={`/history?open=${encodeURIComponent(latest.id)}`} onClick={() => { saveTutorial({ step: "done" }); saveSettings({ historyView: "basic" }); }} /* チュートリアルのあとは、Free */ className="mt-4 block rounded-xl bg-white/10 py-3 text-center text-[13.5px] font-semibold text-white/85 hover:bg-white/15">
-          評価結果を見る
+          詳しい評価を見る
         </Link>
       )}
       <Primary onClick={onFinish}>ホームへ</Primary>

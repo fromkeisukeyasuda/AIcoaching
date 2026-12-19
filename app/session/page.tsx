@@ -20,7 +20,7 @@ import { track } from "@/lib/track";
 import { useOralExam } from "@/hooks/useOralExam";
 import { INTERVIEWER_IMAGE, INTERVIEWER_NAME } from "@/lib/oral";
 import TutorialCoach from "@/components/TutorialCoach";
-import { LESSONS, TUTORIAL_SCENARIO_ID, saveTutorial } from "@/lib/tutorial";
+import { LESSONS, getTutorial, saveTutorial } from "@/lib/tutorial";
 import { useTextToSpeech } from "@/hooks/useTextToSpeech";
 
 /* ── Sound wave bars ── */
@@ -126,8 +126,8 @@ export default function SessionPage() {
       // 30分以上、放置されていたら、途中状態を捨てて、最初から（保存の時刻がない古い保存も、捨てる）
       if (!saved?.savedAt || Date.now() - saved.savedAt > IN_PROGRESS_MAX_IDLE_MS) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       if (!saved?.scenario || !Array.isArray(saved.messages) || saved.messages.length === 0) return;
-      // チュートリアルとして開いたときは、チュートリアルの面接だけを復元する（別の練習の途中は、使わない）
-      if (new URLSearchParams(window.location.search).get("tutorial") && saved.scenario.id !== TUTORIAL_SCENARIO_ID) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
+      // チュートリアルとして開いたときは、チュートリアルの面接だけを復元する（別の練習の途中は、使わず、相談者を選ぶところから）
+      if (new URLSearchParams(window.location.search).get("tutorial") && saved.startedAt !== getTutorial().session) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       startedRef.current = true;
       setSelectedScenario(saved.scenario);
       setMessages(saved.messages);
@@ -359,22 +359,11 @@ export default function SessionPage() {
     [streamResponse, tts]
   );
 
-  /* ── チュートリアル: ?tutorial=1 で開いたら、佐藤さんの面接を自動で始め、操作を1つずつ案内する ── */
+  /* ── チュートリアル: ?tutorial=1 で開いたら、相談者を選んでもらい、面接の中で操作を1つずつ案内する ── */
   const [tutorial, setTutorial] = useState(false);
-  const [ttsWaited, setTtsWaited] = useState(false);
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).get("tutorial")) return;
-    setTutorial(true);
-    const timer = setTimeout(() => setTtsWaited(true), 6000); // 声の準備が遅くても、6秒で始める
-    return () => clearTimeout(timer);
+    if (new URLSearchParams(window.location.search).get("tutorial")) setTutorial(true);
   }, []);
-  /* 声の準備（VOICEVOXの確認）が終わってから始める。ほかのモードと同じ声で、最初の一言から読み上げるため */
-  useEffect(() => {
-    if (!tutorial || startedRef.current || !(tts.checked || ttsWaited)) return;
-    const scenario = builtInScenarios.find((s) => s.id === TUTORIAL_SCENARIO_ID);
-    if (scenario) startSession(scenario);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tutorial, tts.checked, ttsWaited]);
   /* チュートリアルの面接の ID（開始時刻）を覚えておく。評価のあと、結果の画面へ進めるため */
   useEffect(() => {
     if (tutorial && sessionStartTime) saveTutorial({ step: "practice", session: sessionStartTime });
@@ -494,9 +483,9 @@ export default function SessionPage() {
           {/* ヘッダー（1行にまとめて、カードを画面内に収める） */}
           <div className="reveal flex min-h-[44px] md:h-11 flex-wrap items-center justify-between gap-x-6 gap-y-3" style={{ ["--i" as string]: 0 }}>
             <h1 className="text-[30px] font-extrabold leading-tight tracking-tight sm:text-4xl">
-              <span className="text-grad">相談者を選ぶ</span>
+              <span className="text-grad">{tutorial ? "相談者を選択してください。" : "相談者を選ぶ"}</span>
             </h1>
-            <div className="flex w-full flex-wrap items-center gap-3 md:w-auto">
+            <div className={`w-full flex-wrap items-center gap-3 md:w-auto ${tutorial ? "hidden" : "flex"}`}>   {/* チュートリアルでは、選ぶことだけ */}
               {/* 口数少なめモード: 相談者が、短く、あまり話さない（聞く力の練習を、むずかしくする） */}
               <button
                 type="button"
@@ -539,9 +528,9 @@ export default function SessionPage() {
 
           {/* 相談者カード（PCでは画面の高さいっぱいに収める） */}
           <div className="fit-rows mt-4 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
-            {scenarios.map((scenario, idx) => {
+            {(tutorial ? builtInScenarios : scenarios).map((scenario, idx) => {
               const portrait = PORTRAIT_3D[scenario.id] ?? clients.find((c) => c.scenarioId === scenario.id)?.images?.idle ?? avatarSrc(scenario.avatar);
-              const locked = plan === "free" && !scenario.isCustom && !FREE_SCENARIO_IDS.includes(scenario.id);
+              const locked = !tutorial && plan === "free" && !scenario.isCustom   /* チュートリアルは、3人から選べる */ && !FREE_SCENARIO_IDS.includes(scenario.id);
               return (
                 <div key={scenario.id} className="reveal group/card relative min-h-0" style={{ ["--i" as string]: idx + 1 }}>
                   <button

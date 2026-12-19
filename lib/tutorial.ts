@@ -8,7 +8,6 @@ export const TUTORIAL_STEPS: { key: TutorialStep; label: string }[] = [
   { key: "result", label: "結果" },
 ];
 
-export const TUTORIAL_SCENARIO_ID = "career-change";   // 佐藤 美咲さん
 
 
 /** 面接の画面で、順番に体験する3つの操作。終わると、評価結果の見方を案内する */

@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SessionRecord } from "@/types";
-import { getTutorial, saveTutorial, TutorialStep, LESSONS } from "@/lib/tutorial";
+import { getTutorial, saveTutorial, TutorialStep } from "@/lib/tutorial";
 import { saveSettings } from "@/lib/settings";
 
-/* チュートリアル: はじめに → 面接の画面で3つの操作（入力・ヒント・終了） → 評価結果の見方 */
+/* チュートリアル: 相談者を選ぶ → 面接の画面で3つの操作（入力・ヒント・終了） → 評価結果の見方。
+   このページが表示するのは、最後の「評価結果の見方」だけ */
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -24,16 +25,6 @@ const Primary = ({ onClick, children }: { onClick: () => void; children: React.R
   <button onClick={onClick} className="mt-6 w-full rounded-full bg-white px-6 py-3.5 text-[15px] font-bold text-black hover:bg-white/90">{children}</button>
 );
 
-const NumberedList = ({ items }: { items: string[] }) => (
-  <ol className="mt-5 space-y-2 text-[13.5px] text-white/80">
-    {items.map((t, i) => (
-      <li key={t} className="flex items-center gap-3 rounded-xl bg-white/[0.05] px-4 py-3">
-        <span className="tnum flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-white/15 text-[12px] font-bold">{i + 1}</span>{t}
-      </li>
-    ))}
-  </ol>
-);
-
 export default function TutorialPage() {
   const router = useRouter();
   const [step, setStep] = useState<TutorialStep | null>(null);
@@ -47,24 +38,11 @@ export default function TutorialPage() {
     }
     const s = getTutorial().step;
     if (s === "done") router.replace("/");
-    else setStep(s);
+    else if (s === "result") setStep(s);
+    else { saveTutorial({ step: "practice" }); router.replace("/session?tutorial=1"); }   // 相談者を選ぶ画面から始める
   }, [router]);
 
-  if (step === null || step === "done") return null;
-
-  if (step !== "result") {
-    return (
-      <Shell>
-        <h1 className="text-grad text-[28px] font-extrabold leading-tight tracking-tight">はじめての面接を、一緒に</h1>
-        <p className="mt-3 text-[14px] leading-[1.9] text-white/75">
-          会社員の佐藤 美咲さんと面接しながら、3つの操作を覚えます。実際の画面の上に、案内が出ます。
-        </p>
-        <NumberedList items={LESSONS.map((l) => l.title)} />
-        <p className="mt-3 text-[12.5px] leading-[1.8] text-white/55">終わると、評価結果の見方を案内します。</p>
-        <Primary onClick={() => { saveTutorial({ step: "practice" }); router.push("/session?tutorial=1"); }}>はじめる</Primary>
-      </Shell>
-    );
-  }
+  if (step !== "result") return null;
 
   return <ResultStep onFinish={() => { saveTutorial({ step: "done" }); router.push("/"); }} />;
 }

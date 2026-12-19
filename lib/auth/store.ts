@@ -7,10 +7,12 @@ import { getRedis } from "@/lib/usage";
      acct:{メール}      … ハッシュ。plan（free / pro）/ created / last
      accounts           … メールの集合
      login:{トークン}   … ログイン用リンクのトークン（15分で消える）。値は、メール
-     loginrate:{メール} … 送信の間隔を空けるための、短い印 */
+     loginrate:{メール} … 送信の間隔を空けるための、短い印
+     noteid:{note ID}   … その note ID を登録したメール（1つの ID は、1つのメールだけ）
+   acct には、noteId と、anchor（回数を30日ごとに戻すときの、起点）も入る */
 
 export type AccountPlan = "free" | "pro";
-export interface Account { email: string; plan: AccountPlan | null; created: string; last: string; until?: number }   // until: Pro の期限（ミリ秒）。なければ、期限なし
+export interface Account { email: string; plan: AccountPlan | null; created: string; last: string; until?: number; noteId?: string; anchor?: number }   // until: Pro の期限（ミリ秒）。なければ、期限なし
 
 /* ログインできるのは、管理画面で、登録したメール（Pro の利用者）だけ。ログインしていない人は、Free。
    そのため、「ログイン中の Free」は、ない */
@@ -80,7 +82,7 @@ export async function getAccountPlan(email: string): Promise<AccountPlan | null>
   const v = r ? await r.hGet(`acct:${email}`, "plan") : mem.accts.get(email)?.plan;
   if (v !== "free" && v !== "pro") return null;
   if (v === "pro") {
-    // 合言葉で付けた Pro は、期限（月末）を過ぎると、Free に戻る。管理画面で付けた Pro は、期限なし
+    // 期限（until）がある Pro は、過ぎると Free に戻る（以前の、月末までの合言葉）。いまの登録は、期限なしで、退会の確認で削除する
     const until = r ? Number(await r.hGet(`acct:${email}`, "until")) || 0 : mem.accts.get(email)?.until ?? 0;
     if (until && until < Date.now()) return "free";
   }
@@ -102,12 +104,17 @@ export async function setAccountPlan(email: string, plan: AccountPlan, until?: n
     return;
   }
   const cur = mem.accts.get(email);
-  mem.accts.set(email, { email, plan, created: cur?.created ?? now, last: cur?.last ?? "", until: until ?? 0 });
+  mem.accts.set(email, { ...cur, email, plan, created: cur?.created ?? now, last: cur?.last ?? "", until: until ?? 0 });
 }
 
 export async function deleteAccount(email: string) {
   const r = await getRedis();
-  if (r) { await r.multi().sRem("accounts", email).del(`acct:${email}`).exec(); return; }
+  if (r) {
+    const noteId = await r.hGet(`acct:${email}`, "noteId");
+    if (noteId && (await r.get(`noteid:${noteId}`)) === email) await r.del(`noteid:${noteId}`);
+    await r.multi().sRem("accounts", email).del(`acct:${email}`).exec();
+    return;
+  }
   mem.accts.delete(email);
 }
 
@@ -117,8 +124,51 @@ export async function listAccounts(): Promise<Account[]> {
     const emails = await r.sMembers("accounts");
     const rows = await Promise.all(emails.map((e) => r.hGetAll(`acct:${e}`)));
     return emails
-      .map((email, i) => ({ email, plan: (rows[i].plan === "free" || rows[i].plan === "pro" ? rows[i].plan : null) as AccountPlan | null, created: rows[i].created ?? "", until: Number(rows[i].until) || 0, last: rows[i].last ?? "" }))
+      .map((email, i) => ({ email, plan: (rows[i].plan === "free" || rows[i].plan === "pro" ? rows[i].plan : null) as AccountPlan | null, created: rows[i].created ?? "", until: Number(rows[i].until) || 0, last: rows[i].last ?? "", noteId: rows[i].noteId ?? "", anchor: Number(rows[i].anchor) || 0 }))
       .sort((a, b) => b.last.localeCompare(a.last));
   }
   return [...mem.accts.values()].sort((a, b) => b.last.localeCompare(a.last));
+}
+
+const DAY = 86400_000;
+/** その日（日本時間）の 0 時 */
+export const startOfDayJst = (now = Date.now()) => Math.floor((now + 9 * 3600_000) / DAY) * DAY - 9 * 3600_000;
+
+/** 30日周期の起点。まだなければ、今日にする。restart なら、今日から数え直す */
+export async function ensureAnchor(email: string, restart = false): Promise<number> {
+  const today = startOfDayJst();
+  const r = await getRedis();
+  if (r) {
+    if (restart) await r.hSet(`acct:${email}`, "anchor", String(today));
+    else await r.hSetNX(`acct:${email}`, "anchor", String(today));
+    return Number(await r.hGet(`acct:${email}`, "anchor")) || today;
+  }
+  const cur = mem.accts.get(email);
+  if (!cur) return today;
+  if (restart || !cur.anchor) cur.anchor = today;
+  return cur.anchor;
+}
+
+export async function getNoteId(email: string): Promise<string> {
+  const r = await getRedis();
+  return (r ? await r.hGet(`acct:${email}`, "noteId") : mem.accts.get(email)?.noteId) ?? "";
+}
+
+/** note ID を、このメールのものにする。ほかのメールが使っている、またはこのメールに別の ID があるときは false */
+export async function claimNoteId(email: string, noteId: string): Promise<boolean> {
+  const current = await getNoteId(email);
+  if (current) return current === noteId;
+  const r = await getRedis();
+  if (r) {
+    if (!(await r.set(`noteid:${noteId}`, email, { NX: true })) && (await r.get(`noteid:${noteId}`)) !== email) return false;
+    return true;
+  }
+  return ![...mem.accts.values()].some((a) => a.noteId === noteId && a.email !== email);
+}
+
+export async function saveNoteId(email: string, noteId: string) {
+  const r = await getRedis();
+  if (r) { await r.hSet(`acct:${email}`, "noteId", noteId); return; }
+  const cur = mem.accts.get(email);
+  if (cur) cur.noteId = noteId;
 }

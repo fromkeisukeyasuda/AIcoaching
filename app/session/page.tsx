@@ -887,7 +887,7 @@ export default function SessionPage() {
       {noCredit !== null && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 px-6" role="dialog" aria-modal="true" aria-labelledby="nocredit-title">
           <div className="w-full max-w-sm rounded-2xl border border-white/10 bg-[#FFFFFF] p-6 shadow-2xl">
-            <p id="nocredit-title" className="text-base font-bold text-white">{noCredit.once ? "Freeの面接採点は、使い切りました" : "今月の面接採点は、使い切りました"}</p>
+            <p id="nocredit-title" className="text-base font-bold text-white">{noCredit.once ? "Freeの面接採点は、使い切りました" : "面接採点の回数を、使い切りました"}</p>
             <p className="mt-2 text-xs leading-relaxed text-white/60">
               {noCredit.once
                 ? `Freeの面接採点は、お試しの${noCredit.limit}回だけです。Proでは、ひと月に4回、採点を受けられます。`

@@ -1,4 +1,5 @@
 import { getRedis } from "@/lib/usage";
+import { ensureAnchor } from "@/lib/auth/store";
 
 /* 利用回数のクレジット。論述評価・面接採点・逐語録作成を、1回ごとに数える（ロープレの練習そのものは、数えない）。
    数える相手は、ログイン中はメール（a:メール）、していなければ、端末の匿名ID（u:ID）。
@@ -13,8 +14,16 @@ import { CREDIT_KINDS, CREDIT_LIMITS, CREDIT_PERIOD, type CreditKind, type Credi
 export { CREDIT_KINDS, CREDIT_LIMITS, CREDIT_PERIOD, type CreditKind, type CreditPlan, type CreditStatus };
 
 const month = (d = new Date()) => new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 7); // 日本時間の YYYY-MM
-/** 数える期間の名前。Free は "once"（ずっと同じ）、Pro は、その月 */
-const periodOf = (plan: CreditPlan) => (CREDIT_PERIOD[plan] === "once" ? "once" : month());
+const CYCLE_MS = 30 * 86400_000;
+/** 数える期間。Free は "once"（ずっと同じ）。ログインした Pro は、登録日から30日ごと（next は、次に戻る時刻）。
+    ログインが使えない開発環境の Pro は、ひと月ごと */
+async function periodOf(subject: string, plan: CreditPlan): Promise<{ id: string; next?: number }> {
+  if (CREDIT_PERIOD[plan] === "once") return { id: "once" };
+  if (!subject.startsWith("a:")) return { id: month() };
+  const anchor = await ensureAnchor(subject.slice(2));
+  const start = anchor + Math.max(0, Math.floor((Date.now() - anchor) / CYCLE_MS)) * CYCLE_MS;
+  return { id: `d${new Date(start + 9 * 3600_000).toISOString().slice(0, 10)}`, next: start + CYCLE_MS };
+}
 
 const g = globalThis as unknown as { __rmCredits?: { used: Map<string, number>; refs: Set<string> } };
 const mem = (g.__rmCredits ??= { used: new Map(), refs: new Set() });
@@ -87,7 +96,7 @@ async function giveBackExtra(subject: string, field: string) {
 }
 
 export async function creditStatus(subject: string, plan: CreditPlan): Promise<CreditStatus> {
-  const m = periodOf(plan);
+  const { id: m, next } = await periodOf(subject, plan);
   const r = await getRedis();
   const used: Record<CreditKind, number> = { essay: 0, interview: 0, transcript: 0 };
   if (r) {
@@ -97,7 +106,7 @@ export async function creditStatus(subject: string, plan: CreditPlan): Promise<C
     for (const { kind } of CREDIT_KINDS) used[kind] = mem.used.get(`${subject}:${m}:${kind}`) ?? 0;
   }
   const info = plan === "pro" ? await getExtraInfo(subject) : { extra: 0, until: undefined };
-  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: info.extra, extraUntil: info.until };
+  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: info.extra, extraUntil: info.until, nextReset: next };
 }
 
 /**
@@ -105,7 +114,7 @@ export async function creditStatus(subject: string, plan: CreditPlan): Promise<C
  * ref（同じ練習の ID など）を渡すと、同じ ref では、2回目以降は、数えずに true を返す（やり直しのため）
  */
 export async function useCredit(subject: string, plan: CreditPlan, kind: CreditKind, ref?: string): Promise<boolean> {
-  const m = periodOf(plan);
+  const { id: m } = await periodOf(subject, plan);
   const limit = CREDIT_LIMITS[plan][kind];
   const r = await getRedis();
   if (r) {
@@ -147,7 +156,7 @@ export async function useCredit(subject: string, plan: CreditPlan, kind: CreditK
 
 /** AI の処理に失敗したときに、使った1回を戻す */
 export async function refundCredit(subject: string, plan: CreditPlan, kind: CreditKind, ref?: string) {
-  const m = periodOf(plan);
+  const { id: m } = await periodOf(subject, plan);
   const r = await getRedis();
   if (r) {
     // 追加の回数で使っていたときは、追加の回数を戻す

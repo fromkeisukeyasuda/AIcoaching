@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { deleteUser, readUsage } from "@/lib/usage";
 import { addExtra, getExtra } from "@/lib/credits";
 import { deleteTicket, formatCode, issueTickets, listTickets, TICKET_USES } from "@/lib/tickets";
-import { deleteAccount, isEmail, listAccounts, normalizeEmail, setAccountPlan } from "@/lib/auth/store";
+import { claimNoteId, deleteAccount, ensureAnchor, isEmail, listAccounts, normalizeEmail, saveNoteId, setAccountPlan } from "@/lib/auth/store";
+import { isNoteId, normalizeNoteId } from "@/lib/noteId";
+import MemberCheck from "./MemberCheck";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "利用状況", robots: { index: false, follow: false } };
@@ -41,7 +43,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     "use server";
     if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
     const email = normalizeEmail(String(formData.get("email") ?? ""));
-    if (isEmail(email)) await setAccountPlan(email, "pro");   // 登録したメールは、Pro の利用者
+    const noteId = normalizeNoteId(String(formData.get("noteId") ?? ""));
+    if (isEmail(email)) {
+      await setAccountPlan(email, "pro");   // 登録したメールは、Pro の利用者
+      await ensureAnchor(email);
+      if (isNoteId(noteId) && (await claimNoteId(email, noteId))) await saveNoteId(email, noteId);
+    }
     revalidatePath("/admin");
   }
   async function removeAccount(formData: FormData) {
@@ -83,11 +90,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <section style={card}>
       <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>Proの利用者（メールでログインする人）</h2>
       <p style={{ fontSize: 12, color: "#8A8691", margin: "0 0 10px", lineHeight: 1.7 }}>
-        ここに登録したメールだけが、ログインして、Proを使えます。ログインしていない人は、Freeです。登録を削除すると、その人は、Freeに戻ります。
+        ここに登録したメールだけが、ログインして、Proを使えます（合言葉で登録した人も、ここに入ります）。回数は、登録した日から30日ごとに戻ります。登録を削除すると、その人は、Freeに戻ります。
       </p>
       <form action={addAccount} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <input type="hidden" name="key" value={key} />
         <input name="email" type="email" placeholder="メールアドレス" required style={{ flex: "1 1 220px", fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 12px" }} />
+        <input name="noteId" placeholder="note ID（任意）" style={{ flex: "1 1 140px", fontSize: 13, color: "#1B1A1F", background: "rgba(27,26,31,0.06)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 10, padding: "8px 12px" }} />
         <button type="submit" style={{ fontSize: 12, color: "#1B1A1F", background: "rgba(27,26,31,0.12)", border: "1px solid rgba(27,26,31,0.2)", borderRadius: 999, padding: "8px 16px", cursor: "pointer" }}>Proとして登録</button>
       </form>
       <form action={grantExtra} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12, alignItems: "center" }}>
@@ -100,6 +108,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <thead>
           <tr>
             <th style={{ ...th, textAlign: "left" }}>メール</th>
+            <th style={{ ...th, textAlign: "left" }}>note ID</th>
             <th style={th}>Proの期限</th>
             <th style={th}>追加の回数</th>
             <th style={th}>登録</th>
@@ -109,11 +118,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         </thead>
         <tbody>
           {accounts.length === 0 && (
-            <tr><td style={{ ...td, textAlign: "left" }} colSpan={6}>まだ、登録がありません。</td></tr>
+            <tr><td style={{ ...td, textAlign: "left" }} colSpan={7}>まだ、登録がありません。</td></tr>
           )}
           {accounts.map((a, i) => (
             <tr key={a.email}>
               <td style={{ ...td, textAlign: "left" }}>{a.email}</td>
+              <td style={{ ...td, textAlign: "left" }}>{a.noteId || "—"}</td>
               <td style={td}>{a.until ? `${fmt(new Date(a.until - 60_000).toISOString())}${a.until < Date.now() ? "（切れ）" : ""}` : "期限なし"}</td>
               <td style={td}>{extras[i]}回</td>
               <td style={td}>{fmt(a.created)}</td>
@@ -129,6 +139,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           ))}
         </tbody>
       </table>
+    </section>
+  );
+
+  const memberSection = (
+    <section style={card}>
+      <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>退会の確認（月に1回）</h2>
+      <MemberCheck accounts={accounts.map((a) => ({ email: a.email, noteId: a.noteId ?? "" }))} adminKey={key} remove={removeAccount} />
     </section>
   );
 
@@ -185,6 +202,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 20px 80px", display: "flex", flexDirection: "column", gap: 18 }}>
         <p style={{ margin: 0 }}>Redis に接続できません（REDIS_URL を確認してください）。</p>
         {accountsSection}
+        {memberSection}
         {ticketsSection}
       </main>
     );
@@ -261,6 +279,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       </section>
 
       {accountsSection}
+
+      {memberSection}
 
       {ticketsSection}
 

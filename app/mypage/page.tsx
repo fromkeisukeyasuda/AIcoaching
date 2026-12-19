@@ -89,6 +89,7 @@ export default function MyPage() {
     if (r) window.history.replaceState(null, "", "/mypage");
   }, [refresh]);
   const [code, setCode] = useState("");
+  const [noteId, setNoteId] = useState("");
   // 回数券のキー（Pro でログイン中の人が使う）
   const [ticket, setTicket] = useState("");
   const [ticketMsg, setTicketMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -107,10 +108,10 @@ export default function MyPage() {
   const redeem = async () => {
     setSending(true); setLoginMsg(null); setDevLink(null);
     try {
-      const res = await fetch("/api/pro/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) });
+      const res = await fetch("/api/pro/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code, noteId }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
-      else { setCode(""); setLoginMsg({ ok: true, text: "合言葉を確認しました。ログイン用のリンクを、メールで送りました。メールのリンクを開くと、今月末まで、Proで使えます（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
+      else { setCode(""); setLoginMsg({ ok: true, text: "合言葉を確認しました。ログイン用のリンクを、メールで送りました。メールのリンクを開くと、Proで使えます（リンクは15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
     } finally { setSending(false); }
   };
   const sendLink = async () => {
@@ -200,9 +201,18 @@ export default function MyPage() {
                 <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${V.border}` }}>
                   <div style={{ fontSize: 13, fontWeight: 800, color: V.ink }}>noteの有料会員の方（Proにする）</div>
                   <p style={{ margin: "4px 0 8px", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
-                    会員限定記事にある「合言葉」と、上のメールアドレスを入れてください。ログイン用のリンクが届き、今月末まで、Proで使えます。合言葉は、毎月変わります。
+                    会員限定記事にある「合言葉」、あなたの note ID、上のメールアドレスを入れてください。最初の1回だけで、次からは、ログインリンクで入れます。note ID とメールアドレスは、会員資格の確認とログインにだけ使います。
                   </p>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      aria-label="note ID"
+                      placeholder="note ID（note.com/ の後ろの部分）"
+                      value={noteId}
+                      onChange={(e) => setNoteId(e.target.value)}
+                      style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                    />
                     <input
                       type="text"
                       autoComplete="off"
@@ -213,8 +223,8 @@ export default function MyPage() {
                     />
                     <button
                       onClick={redeem}
-                      disabled={sending || !email.trim() || !code.trim()}
-                      style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() || !code.trim() ? "default" : "pointer", opacity: sending || !email.trim() || !code.trim() ? 0.5 : 1, fontFamily: V.sans }}
+                      disabled={sending || !email.trim() || !code.trim() || !noteId.trim()}
+                      style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() || !code.trim() || !noteId.trim() ? "default" : "pointer", opacity: sending || !email.trim() || !code.trim() || !noteId.trim() ? 0.5 : 1, fontFamily: V.sans }}
                     >
                       Proにする
                     </button>
@@ -272,7 +282,7 @@ export default function MyPage() {
         {/* 今月の利用回数（クレジット） */}
         {credits && (
           <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>
-            <div style={cardTitle}>{credits.period === "once" ? "利用回数（お試し）" : "今月の利用回数"}</div>
+            <div style={cardTitle}>{credits.period === "once" ? "利用回数（お試し）" : "利用回数"}</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
               {CREDIT_KINDS.map(({ kind, label }) => {
                 const left = remainingMonthly(credits, kind);
@@ -288,13 +298,15 @@ export default function MyPage() {
             </div>
             <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
               残りの回数です。{credits.period === "once"
-                ? "Freeは、各1回のお試しです（月が変わっても、戻りません）。Proは、各4回で、毎月1日（日本時間）に戻ります。"
-                : "毎月1日（日本時間）に、元に戻ります。Freeは各1回のお試し、Proは各4回です。"}
+                ? "Freeは、各1回のお試しです（戻りません）。Proは、各4回で、登録した日から30日ごとに戻ります。"
+                : credits.nextReset
+                  ? `${new Date(credits.nextReset).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}に、元に戻ります（30日ごと。使い残しは、持ち越しません）。`
+                  : "毎月1日（日本時間）に、元に戻ります。"}
               ロープレの練習そのものは、回数に数えません。
             </p>
             {(credits.extra ?? 0) > 0 && (
               <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: V.ink, lineHeight: 1.7 }}>
-                追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接・論述・逐語録のどれにも使えます。今月の回数を使い切ると、使われます）</span>
+                追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接・論述・逐語録のどれにも使えます。30日ごとの回数を使い切ると、使われます）</span>
                 {credits.extraUntil && <span style={{ display: "block", fontWeight: 500, fontSize: 12, color: V.ink3 }}>いちばん近い期限：{new Date(credits.extraUntil - 60_000).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}まで</span>}
               </p>
             )}

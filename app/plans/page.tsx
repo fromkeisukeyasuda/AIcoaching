@@ -50,7 +50,7 @@ export default function PlansPage() {
               <tr style={{ borderTop: line }}>
                 <th><span className="sr-only">申し込み</span></th>
                 <td className="p-2.5"><Link href="/session" className={button} style={{ border: "1px solid rgba(27,26,31,0.24)" }}>無料で練習</Link></td>
-                <td className="p-2.5" style={{ background: proBg }}><Link href="/billing?item=pro" className={button} style={{ background: "#FF5A36", color: "#FFFFFF" }}>Proに申し込む</Link></td>
+                <td className="p-2.5" style={{ background: proBg }}><Link href="/billing?item=pro" className={button} style={{ background: "#FF5A36", color: "#FFFFFF" }}>申し込む</Link></td>
               </tr>
             </tbody>
           </table>

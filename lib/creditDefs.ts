@@ -15,6 +15,9 @@ export const CREDIT_LIMITS: Record<CreditPlan, Record<CreditKind, number>> = {
   pro: { essay: 4, interview: 4, transcript: 4 },
 };
 
+/** Pro の会話練習の予備。毎日の1回を使ったあとでも、30日ごとにこの回数まで会話できる */
+export const PRO_TALK_BONUS = 4;
+
 /** 回数を数える期間。"once" は、最初の1回だけ（戻らない）。"month" は、周期ごと（ログインした Pro は、登録日から30日ごと） */
 export const CREDIT_PERIOD: Record<CreditPlan, "once" | "month"> = { free: "once", pro: "month" };
 
@@ -22,4 +25,4 @@ export const CREDIT_PERIOD: Record<CreditPlan, "once" | "month"> = { free: "once
 export const TRANSCRIPT_MAX_MINUTES = 30;
 
 /** period は、ひと月ごとなら "YYYY-MM"、最初の1回だけなら "once" */
-export interface CreditStatus { plan: CreditPlan; period: string; limits: Record<CreditKind, number>; used: Record<CreditKind, number>; extra?: number; extraUntil?: number; nextReset?: number }
+export interface CreditStatus { plan: CreditPlan; period: string; limits: Record<CreditKind, number>; used: Record<CreditKind, number>; extra?: number; extraUntil?: number; nextReset?: number; talkLeft?: number }

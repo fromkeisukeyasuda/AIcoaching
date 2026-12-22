@@ -1,14 +1,24 @@
 import { streamChat } from "@/lib/llm";
 import { whoAmI } from "@/lib/auth/who";
+import { claimTalkBonus, hasTalkBonus, releaseTalkBonus, talkBonus } from "@/lib/credits";
 import { chatPassNextAt, claimChatPass, releaseChatPass, type ChatBucket } from "@/lib/chatPass";
 import { Message, Scenario } from "@/types";
 
+
+/** Pro が毎日の1回を使ったあと、次に始められる時刻。予備が残っていれば null */
+async function proNextAt(subject: string, daily: number): Promise<number | null> {
+  const b = await talkBonus(subject);
+  return b.left > 0 ? null : Math.min(daily, b.next ?? daily);
+}
 
 /** 通常の会話練習を、次に始められる時刻（今すぐ始められるなら null） */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const me = await whoAmI(q.get("uid"), q.get("plan"));
-  return Response.json({ nextAt: me ? await chatPassNextAt(me.subject, "practice") : null });
+  if (!me) return Response.json({ nextAt: null });
+  const daily = await chatPassNextAt(me.subject, "practice");
+  if (!daily || me.plan === "free") return Response.json({ nextAt: daily });
+  return Response.json({ nextAt: await proNextAt(me.subject, daily) });
 }
 
 export async function POST(req: Request) {
@@ -21,12 +31,19 @@ export async function POST(req: Request) {
   const bucket: ChatBucket = tutorial ? "tutorial" : "practice";
   let refund: (() => Promise<void>) | null = null;
   const id = typeof sessionId === "string" ? sessionId.slice(0, 64) : "";
-  // 会話練習は、Free も Pro も24時間に1回（採点の回数とは別）。Pro のチュートリアルは数えない
+  // 会話練習は24時間に1回（採点の回数とは別）。Pro は、そのほかに予備が30日ごとに4回ある。Pro のチュートリアルは数えない
   if (me.plan === "free" || !tutorial) {
     if (!id) return Response.json({ error: "ページを、再読み込みしてください。" }, { status: 400 });
-    const pass = await claimChatPass(me.subject, bucket, id);
-    if (!pass.ok) return Response.json({ code: "chat_limit", nextAt: pass.nextAt }, { status: 429 });
-    if (pass.fresh) refund = () => releaseChatPass(me.subject, bucket, id);
+    if (me.plan === "free" || !(await hasTalkBonus(me.subject, id))) {   // 予備で始めた面接の続きは、数えない
+      const pass = await claimChatPass(me.subject, bucket, id);
+      if (pass.ok) {
+        if (pass.fresh) refund = () => releaseChatPass(me.subject, bucket, id);
+      } else if (me.plan === "pro" && (await claimTalkBonus(me.subject, id))) {
+        refund = () => releaseTalkBonus(me.subject, id);
+      } else {
+        return Response.json({ code: "chat_limit", nextAt: me.plan === "pro" ? await proNextAt(me.subject, pass.nextAt) : pass.nextAt }, { status: 429 });
+      }
+    }
   }
   const quiet = Boolean(scenario?.quiet ?? quietFlag);   // 口数少なめモード（練習の始めに、場面へ書き込まれる）
 

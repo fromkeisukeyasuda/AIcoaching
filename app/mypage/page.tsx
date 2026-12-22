@@ -300,7 +300,7 @@ export default function MyPage() {
                 : credits.nextReset
                   ? `${new Date(credits.nextReset).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}に、元に戻ります（30日ごと。使い残しは、持ち越しません）。`
                   : "毎月1日（日本時間）に、元に戻ります。"}
-              面接練習の会話は、ここの回数とは別で、24時間に1回です。
+              面接練習の会話は、ここの回数とは別で、24時間に1回です。{credits.talkLeft !== undefined && `Proはさらに、あと${credits.talkLeft}回会話できます（30日ごとに4回）。`}
             </p>
             {(credits.extra ?? 0) > 0 && (
               <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: V.ink, lineHeight: 1.7 }}>

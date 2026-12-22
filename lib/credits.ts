@@ -10,7 +10,7 @@ import { ensureAnchor } from "@/lib/auth/store";
      credit:{相手}:{YYYY-MM|once}    … ハッシュ。種類ごとの、使った回数（once は、Free の、期限なし）
      creditref:{相手}:{種類}:{参照}  … 同じもの（同じ練習の採点など）を、2回数えないための印（40日で消える） */
 
-import { CREDIT_KINDS, CREDIT_LIMITS, CREDIT_PERIOD, type CreditKind, type CreditPlan, type CreditStatus } from "@/lib/creditDefs";
+import { CREDIT_KINDS, CREDIT_LIMITS, CREDIT_PERIOD, PRO_TALK_BONUS, type CreditKind, type CreditPlan, type CreditStatus } from "@/lib/creditDefs";
 export { CREDIT_KINDS, CREDIT_LIMITS, CREDIT_PERIOD, type CreditKind, type CreditPlan, type CreditStatus };
 
 const month = (d = new Date()) => new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 7); // 日本時間の YYYY-MM
@@ -95,6 +95,54 @@ async function giveBackExtra(subject: string, field: string) {
   if (m?.has(field)) m.set(field, m.get(field)! + 1);
 }
 
+/* Pro の会話練習の予備。使った面接の ID を、30日の周期ごとに持つ。Redis: talkbonus:{相手}:{周期}（集合） */
+const g3 = globalThis as unknown as { __rmTalk?: Map<string, Set<string>> };
+const memTalk = (g3.__rmTalk ??= new Map<string, Set<string>>());
+const talkKey = async (subject: string) => {
+  const p = await periodOf(subject, "pro");
+  return { key: `talkbonus:${subject}:${p.id}`, next: p.next };
+};
+
+/** この面接が、予備の回数で始めたものか */
+export async function hasTalkBonus(subject: string, id: string): Promise<boolean> {
+  const { key } = await talkKey(subject);
+  const r = await getRedis();
+  return r ? Boolean(await r.sIsMember(key, id)) : memTalk.get(key)?.has(id) ?? false;
+}
+
+/** 予備を1回使う。残りがなければ false */
+export async function claimTalkBonus(subject: string, id: string): Promise<boolean> {
+  const { key } = await talkKey(subject);
+  const r = await getRedis();
+  if (r) {
+    await r.sAdd(key, id);
+    await r.expire(key, 60 * 86400);
+    if ((await r.sCard(key)) <= PRO_TALK_BONUS) return true;
+    await r.sRem(key, id);
+    return false;
+  }
+  const s = memTalk.get(key) ?? new Set<string>();
+  memTalk.set(key, s);
+  if (!s.has(id) && s.size >= PRO_TALK_BONUS) return false;
+  s.add(id);
+  return true;
+}
+
+export async function releaseTalkBonus(subject: string, id: string) {
+  const { key } = await talkKey(subject);
+  const r = await getRedis();
+  if (r) await r.sRem(key, id);
+  else memTalk.get(key)?.delete(id);
+}
+
+/** 予備の残りと、次に戻る時刻 */
+export async function talkBonus(subject: string): Promise<{ left: number; next?: number }> {
+  const { key, next } = await talkKey(subject);
+  const r = await getRedis();
+  const used = r ? await r.sCard(key) : memTalk.get(key)?.size ?? 0;
+  return { left: Math.max(0, PRO_TALK_BONUS - used), next };
+}
+
 export async function creditStatus(subject: string, plan: CreditPlan): Promise<CreditStatus> {
   const { id: m, next } = await periodOf(subject, plan);
   const r = await getRedis();
@@ -106,7 +154,7 @@ export async function creditStatus(subject: string, plan: CreditPlan): Promise<C
     for (const { kind } of CREDIT_KINDS) used[kind] = mem.used.get(`${subject}:${m}:${kind}`) ?? 0;
   }
   const info = plan === "pro" ? await getExtraInfo(subject) : { extra: 0, until: undefined };
-  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: info.extra, extraUntil: info.until, nextReset: next };
+  return { plan, period: m, limits: CREDIT_LIMITS[plan], used, extra: info.extra, extraUntil: info.until, nextReset: next, talkLeft: plan === "pro" ? (await talkBonus(subject)).left : undefined };
 }
 
 /**

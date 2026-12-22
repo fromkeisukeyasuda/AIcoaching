@@ -219,7 +219,7 @@ export default function SessionPage() {
       if (res.status === 429) {
         const { nextAt } = (await res.json()) as { nextAt: number };
         const when = new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
-        const note = `Free の会話練習は、24時間に1回です。次は、${when} から練習できます。`;
+        const note = `次は、${when} から練習できます。`;
         if (msgHistory.length === 1) {   // 始める前なら、相談者を選ぶ画面に戻る
           startedRef.current = false;
           setSelectedScenario(null); setSessionStartTime(null); setMessages([]);
@@ -549,10 +549,14 @@ export default function SessionPage() {
             </div>
           )}
 
-          {limitNote ? (
-            <p role="alert" className="mt-3 text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>
-          ) : plan === "free" && !tutorial && (
-            <p className="mt-3 text-[13px] leading-relaxed text-white/60">Free の会話練習は、24時間に1回です。</p>
+          {/* Free の方へ: 次に練習できる時刻（使い切ったとき）と、Pro への入り口 */}
+          {(limitNote || (plan === "free" && !tutorial)) && (
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+              {limitNote && <p role="alert" className="text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>}
+              <Link href="/mypage" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
+                Proプランにアップグレード →
+              </Link>
+            </div>
           )}
 
           {lockedNote && (

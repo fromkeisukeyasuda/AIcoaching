@@ -3,10 +3,6 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "プランと料金 | RoleMate" };
 
-/* note の販売ページの URL。入れると、ボタンが「noteで申し込む」になる（空の間は「準備中」） */
-const NOTE_PRO_URL: string = "";
-const NOTE_TICKET_URL: string = "";
-
 const PLANS = [
   {
     name: "Free",
@@ -17,8 +13,8 @@ const PLANS = [
   {
     name: "Pro",
     price: "1,980円",
-    unit: "／月",
-    lines: ["面接練習は、会話と採点のセットで4回", "論述評価と逐語録作成も、各4回", "相談者3人と、オリジナルのシナリオ", "回数は、30日ごとに戻ります"],
+    unit: "／30日",
+    lines: ["面接練習は、会話と採点のセットで4回", "論述評価と逐語録作成も、各4回", "相談者3人と、オリジナルのシナリオ", "30日で終了します（自動更新はありません）"],
   },
   {
     name: "クレジット追加",
@@ -30,23 +26,11 @@ const PLANS = [
 
 const button = "block w-full rounded-full px-4 py-3 text-center text-[14px] font-bold";
 
-function NoteButton({ url, label }: { url: string; label: string }) {
-  return url
-    ? <a href={url} target="_blank" rel="noopener noreferrer" className={button} style={{ background: "#FF5A36", color: "#FFFFFF" }}>{label}</a>
-    : <span aria-disabled="true" className={button} style={{ background: "rgba(27,26,31,0.08)", color: "#6B6872" }}>noteの販売ページは準備中</span>;
-}
-
 export default function PlansPage() {
   const actions = [
     <Link key="free" href="/session" className={button} style={{ border: "1px solid rgba(27,26,31,0.24)", color: "#1B1A1F" }}>無料で練習する</Link>,
-    <div key="pro" className="flex flex-col gap-2">
-      <NoteButton url={NOTE_PRO_URL} label="noteで申し込む" />
-      <Link href="/mypage" className="text-center text-[12.5px] font-bold text-[#D9381E]">会員の方は、合言葉を入力 →</Link>
-    </div>,
-    <div key="ticket" className="flex flex-col gap-2">
-      <NoteButton url={NOTE_TICKET_URL} label="noteで購入する" />
-      <Link href="/mypage" className="text-center text-[12.5px] font-bold text-[#D9381E]">購入した方は、キーを入力 →</Link>
-    </div>,
+    <Link key="pro" href="/billing?item=pro" className={button} style={{ background: "#FF5A36", color: "#FFFFFF" }}>Proに申し込む</Link>,
+    <Link key="ticket" href="/billing?item=ticket" className={button} style={{ background: "#FF5A36", color: "#FFFFFF" }}>クレジットを購入する</Link>,
   ];
 
   return (
@@ -67,7 +51,7 @@ export default function PlansPage() {
             </section>
           ))}
         </div>
-        <p className="mt-5 text-[12px] leading-relaxed text-[#6B6872]">お支払いは note で行います。価格は税込です。</p>
+        <p className="mt-5 text-[12px] leading-relaxed text-[#6B6872]">お支払いはPayPayです。申し込むと、支払いリンクがメールで届きます。価格は税込です。</p>
       </div>
     </main>
   );

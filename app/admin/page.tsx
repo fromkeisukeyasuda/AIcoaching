@@ -5,10 +5,6 @@ import { addExtra, getExtra } from "@/lib/credits";
 import { deleteTicket, formatCode, issueTickets, listTickets, TICKET_USES } from "@/lib/tickets";
 import { claimNoteId, deleteAccount, ensureAnchor, isEmail, listAccounts, normalizeEmail, saveNoteId, setAccountPlan } from "@/lib/auth/store";
 import { isNoteId, normalizeNoteId } from "@/lib/noteId";
-import { headers } from "next/headers";
-import { deleteOrder, fulfillOrder, listOrders } from "@/lib/orders";
-import { sendMail } from "@/lib/auth/mail";
-import { ITEMS, yen } from "@/lib/billingDefs";
 import MemberCheck from "./MemberCheck";
 
 export const dynamic = "force-dynamic";
@@ -86,75 +82,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     await deleteTicket(String(formData.get("code")));
     revalidatePath("/admin");
   }
-  // 申し込み。PayPay の入金を確かめてから、反映する
-  async function confirmOrder(formData: FormData) {
-    "use server";
-    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
-    const order = await fulfillOrder(String(formData.get("id")));
-    if (order) {
-      const host = (await headers()).get("host");
-      await sendMail(order.email, "RoleMate 反映のお知らせ", `ご入金を確認し、「${ITEMS[order.item].label}」を反映しました（注文番号 ${order.id}）。\n\nマイページでこのメールアドレスを入力して「ログインリンクを送る」を押すと、ログインできます。\nhttps://${host}/mypage`);
-    }
-    revalidatePath("/admin");
-  }
-  async function cancelOrder(formData: FormData) {
-    "use server";
-    if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
-    await deleteOrder(String(formData.get("id")));
-    revalidatePath("/admin");
-  }
-  const orders = await listOrders();
   const tickets = await listTickets();
   const accounts = await listAccounts();
   const extras = await Promise.all(accounts.map((a) => getExtra(`a:${a.email}`)));
-
-  const small: React.CSSProperties = { fontSize: 11, color: "#1B1A1F", background: "rgba(27,26,31,0.08)", border: "1px solid rgba(27,26,31,0.14)", borderRadius: 999, padding: "4px 10px", cursor: "pointer" };
-  const ordersSection = (
-    <section style={card}>
-      <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>申し込み（PayPay）</h2>
-      <p style={{ fontSize: 12, color: "#8A8691", margin: "0 0 10px", lineHeight: 1.7 }}>
-        PayPayで、金額と注文番号の入金を確かめてから「入金を確認して反映」を押してください。反映すると、購入者にメールが届きます。取り消しはできません。
-      </p>
-      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-        <thead>
-          <tr>
-            <th style={{ ...th, textAlign: "left" }}>注文番号</th>
-            <th style={{ ...th, textAlign: "left" }}>メール</th>
-            <th style={{ ...th, textAlign: "left" }}>商品</th>
-            <th style={th}>金額</th>
-            <th style={th}>申し込み</th>
-            <th style={th}></th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.length === 0 && <tr><td style={{ ...td, textAlign: "left" }} colSpan={6}>まだ、申し込みがありません。</td></tr>}
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td style={{ ...td, textAlign: "left", fontFamily: "monospace" }}>{o.id}</td>
-              <td style={{ ...td, textAlign: "left" }}>{o.email}</td>
-              <td style={{ ...td, textAlign: "left" }}>{ITEMS[o.item]?.label}</td>
-              <td style={td}>{yen(o.price)}</td>
-              <td style={td}>{fmt(o.created)}</td>
-              <td style={td}>
-                {o.paidAt ? `反映済み ${fmt(o.paidAt)}` : (
-                  <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
-                    <form action={confirmOrder}><input type="hidden" name="key" value={key} /><input type="hidden" name="id" value={o.id} /><button type="submit" style={small}>入金を確認して反映</button></form>
-                    <form action={cancelOrder}><input type="hidden" name="key" value={key} /><input type="hidden" name="id" value={o.id} /><button type="submit" style={small}>削除</button></form>
-                  </div>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  );
 
   const accountsSection = (
     <section style={card}>
       <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>Proの利用者（メールでログインする人）</h2>
       <p style={{ fontSize: 12, color: "#8A8691", margin: "0 0 10px", lineHeight: 1.7 }}>
-        ここに登録したメールだけが、ログインして、Proを使えます（申し込みを反映した人も、ここに入ります）。回数は、登録した日から30日ごとに戻ります。登録を削除すると、その人は、Freeに戻ります。
+        ここに登録したメールだけが、ログインして、Proを使えます（合言葉で登録した人も、ここに入ります）。回数は、登録した日から30日ごとに戻ります。登録を削除すると、その人は、Freeに戻ります。
       </p>
       <form action={addAccount} style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
         <input type="hidden" name="key" value={key} />
@@ -265,7 +201,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     return (
       <main style={{ maxWidth: 1000, margin: "0 auto", padding: "32px 20px 80px", display: "flex", flexDirection: "column", gap: 18 }}>
         <p style={{ margin: 0 }}>Redis に接続できません（REDIS_URL を確認してください）。</p>
-        {ordersSection}
         {accountsSection}
         {memberSection}
         {ticketsSection}
@@ -342,8 +277,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </tbody>
         </table>
       </section>
-
-      {ordersSection}
 
       {accountsSection}
 

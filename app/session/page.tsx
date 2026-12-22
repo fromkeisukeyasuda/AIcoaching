@@ -566,8 +566,8 @@ export default function SessionPage() {
           {/* Free の方へ: 次に練習できる時刻（使い切ったとき）と、Pro への入り口 */}
           {(limitNote || (plan === "free" && !tutorial)) && (
             <div className="mt-3 flex flex-col items-start gap-1.5">
-              <Link href="/billing" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
-                {plan === "free" ? "Proプランにアップグレード →" : "追加の回数を購入する →"}
+              <Link href="/mypage" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
+                {plan === "free" ? "Proプランにアップグレード →" : "回数券のキーを入力する →"}
               </Link>
               {limitNote && <p role="alert" className="text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>}
             </div>

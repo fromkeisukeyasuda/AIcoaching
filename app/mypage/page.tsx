@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView, ExamBody, EXAM_BODY_OPTIONS } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remainingMonthly } from "@/lib/creditsClient";
@@ -89,6 +88,8 @@ export default function MyPage() {
     if (r === "error") setLoginMsg({ ok: false, text: "ログイン用のリンクが、無効か、期限切れです。もう一度、リンクを送ってください。" });
     if (r) window.history.replaceState(null, "", "/mypage");
   }, [refresh]);
+  const [code, setCode] = useState("");
+  const [noteId, setNoteId] = useState("");
   // 回数券のキー（Pro でログイン中の人が使う）
   const [ticket, setTicket] = useState("");
   const [ticketMsg, setTicketMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -103,6 +104,15 @@ export default function MyPage() {
     } catch {
       setTicketMsg({ ok: false, text: "通信できませんでした。もう一度、お試しください。" });
     } finally { setTicketBusy(false); }
+  };
+  const redeem = async () => {
+    setSending(true); setLoginMsg(null); setDevLink(null);
+    try {
+      const res = await fetch("/api/pro/redeem", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code, noteId }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
+      else { setCode(""); setLoginMsg({ ok: true, text: "合言葉を確認しました。ログイン用のリンクを、メールで送りました。メールのリンクを開くと、Proで使えます（リンクは15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
+    } finally { setSending(false); }
   };
   const sendLink = async () => {
     setSending(true); setLoginMsg(null); setDevLink(null);
@@ -188,6 +198,38 @@ export default function MyPage() {
                 <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
                   ログインしなくても、使えます。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
                 </p>
+                <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${V.border}` }}>
+                  <div style={{ fontSize: 13, fontWeight: 800, color: V.ink }}>noteの有料会員の方（Proにする）</div>
+                  <p style={{ margin: "4px 0 8px", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
+                    会員限定記事にある「合言葉」、あなたの note ID、上のメールアドレスを入れてください。最初の1回だけで、次からは、ログインリンクで入れます。note ID とメールアドレスは、会員資格の確認とログインにだけ使います。
+                  </p>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      aria-label="note ID"
+                      placeholder="note ID（note.com/ の後ろの部分）"
+                      value={noteId}
+                      onChange={(e) => setNoteId(e.target.value)}
+                      style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                    />
+                    <input
+                      type="text"
+                      autoComplete="off"
+                      placeholder="合言葉"
+                      value={code}
+                      onChange={(e) => setCode(e.target.value)}
+                      style={{ flex: "1 1 200px", minWidth: 0, fontSize: 16, color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px", fontFamily: V.sans }}
+                    />
+                    <button
+                      onClick={redeem}
+                      disabled={sending || !email.trim() || !code.trim() || !noteId.trim()}
+                      style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() || !code.trim() || !noteId.trim() ? "default" : "pointer", opacity: sending || !email.trim() || !code.trim() || !noteId.trim() ? 0.5 : 1, fontFamily: V.sans }}
+                    >
+                      Proにする
+                    </button>
+                  </div>
+                </div>
               </>
             )}
             {loginMsg && <p style={{ margin: "10px 0 0", fontSize: 12.5, color: loginMsg.ok ? V.green : V.coral, lineHeight: 1.7 }}>{loginMsg.text}</p>}
@@ -236,10 +278,6 @@ export default function MyPage() {
             );
           })()}
         </section>
-
-        <Link href="/billing" className="reveal" style={{ display: "block", textAlign: "center", borderRadius: 999, padding: "13px 0", fontSize: 14, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", ["--i" as string]: 1 } as React.CSSProperties}>
-          {effectivePlan === "pro" ? "追加の回数を購入する・プランを延長する →" : "Proプランにアップグレード →"}
-        </Link>
 
         {/* 今月の利用回数（クレジット） */}
         {credits && (

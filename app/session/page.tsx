@@ -12,11 +12,11 @@ import { clients } from "@/lib/coaches";
 import { voiceCredit } from "@/lib/voiceCredit";
 import { geminiVoiceKeyFor } from "@/lib/geminiVoices";
 import { useVoiceInput } from "@/hooks/useVoiceInput";
-import { getSettings, saveSettings, examBodyLabel } from "@/lib/settings";
+import { getSettings, saveSettings, examBodyLabel, planOf } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remaining } from "@/lib/creditsClient";
 import { avatarSrc, avatarVoicePrefs } from "@/lib/avatars";
-import { track } from "@/lib/track";
+import { track, getUid } from "@/lib/track";
 import { useOralExam } from "@/hooks/useOralExam";
 import { INTERVIEWER_IMAGE, INTERVIEWER_NAME } from "@/lib/oral";
 import TutorialCoach from "@/components/TutorialCoach";
@@ -106,6 +106,8 @@ export default function SessionPage() {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const startedRef = useRef(false); // 開始ボタンの二重タップで、セッションを2回始めない
+  const sessionIdRef = useRef("");   // この面接の ID（開始時刻）。回数を数えるために、会話のたびに送る
+  const [limitNote, setLimitNote] = useState<string | null>(null);   // Free の会話練習の回数を使い切ったときの案内
   const tts = useTextToSpeech();
   const sendWithTextRef = useRef<(text: string) => void>(() => {});
   const oralRef = useRef<{ phase: string; submitAnswer: (t: string) => void } | null>(null);
@@ -129,6 +131,7 @@ export default function SessionPage() {
       // チュートリアルとして開いたときは、チュートリアルの面接だけを復元する（別の練習の途中は、使わず、相談者を選ぶところから）
       if (new URLSearchParams(window.location.search).get("tutorial") && saved.startedAt !== getTutorial().session) { sessionStorage.removeItem(IN_PROGRESS_KEY); return; }
       startedRef.current = true;
+      sessionIdRef.current = saved.startedAt;
       setSelectedScenario(saved.scenario);
       setMessages(saved.messages);
       setSessionStartTime(saved.startedAt);
@@ -211,9 +214,20 @@ export default function SessionPage() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: msgHistory, scenario, quiet: getSettings().quiet }),
+        body: JSON.stringify({ messages: msgHistory, scenario, quiet: getSettings().quiet, uid: getUid(), plan: planOf(getSettings().historyView), sessionId: sessionIdRef.current, tutorial: Boolean(new URLSearchParams(window.location.search).get("tutorial")) }),
       });
-      if (!res.body) throw new Error("レスポンスの取得に失敗しました");
+      if (res.status === 429) {
+        const { nextAt } = (await res.json()) as { nextAt: number };
+        const when = new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        const note = `Free の会話練習は、24時間に1回です。次は、${when} から練習できます。`;
+        if (msgHistory.length === 1) {   // 始める前なら、相談者を選ぶ画面に戻る
+          startedRef.current = false;
+          setSelectedScenario(null); setSessionStartTime(null); setMessages([]);
+          setLimitNote(note);
+        } else setMessages([...msgHistory, { role: "assistant", content: note }]);
+        return;
+      }
+      if (!res.ok || !res.body) throw new Error("レスポンスの取得に失敗しました");
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -346,7 +360,9 @@ export default function SessionPage() {
 
       setIsStarting(true);
       setSelectedScenario(scenario);
-      setSessionStartTime(new Date().toISOString());
+      setLimitNote(null);
+      sessionIdRef.current = new Date().toISOString();
+      setSessionStartTime(sessionIdRef.current);
       try {
         const opening: Message[] = [{ role: "user", content: "こんにちは。今日はよろしくお願いします。まず、最近どんなことが気になっていますか？" }];
         await streamResponse(opening, scenario);
@@ -531,6 +547,12 @@ export default function SessionPage() {
                 <button onClick={() => setPickGuided(true)} style={{ fontSize: 14, fontWeight: 700, color: "#FFFFFF", background: "#1B1A1F", border: "none", borderRadius: 999, padding: "10px 32px", cursor: "pointer" }}>次へ</button>
               </div>
             </div>
+          )}
+
+          {limitNote ? (
+            <p role="alert" className="mt-3 text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>
+          ) : plan === "free" && !tutorial && (
+            <p className="mt-3 text-[13px] leading-relaxed text-white/60">Free の会話練習は、24時間に1回です。</p>
           )}
 
           {lockedNote && (

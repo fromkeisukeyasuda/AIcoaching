@@ -1,10 +1,25 @@
 import { streamChat } from "@/lib/llm";
+import { whoAmI } from "@/lib/auth/who";
+import { claimChatPass, releaseChatPass, type ChatBucket } from "@/lib/chatPass";
 import { Message, Scenario } from "@/types";
 
 
 export async function POST(req: Request) {
-  const { messages, scenario, quiet: quietFlag }: { messages: Message[]; scenario: Scenario; quiet?: boolean } =
+  const { messages, scenario, quiet: quietFlag, uid, plan, sessionId, tutorial }: { messages: Message[]; scenario: Scenario; quiet?: boolean; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean } =
     await req.json();
+
+  // Free は、会話練習の回数を確かめる（同じ面接の続きは、数えない）
+  const me = await whoAmI(uid, plan);
+  if (!me) return Response.json({ error: "利用者を確認できませんでした。ページを、再読み込みしてください。" }, { status: 400 });
+  const bucket: ChatBucket = tutorial ? "tutorial" : "practice";
+  let refund: (() => Promise<void>) | null = null;
+  if (me.plan === "free") {
+    const id = typeof sessionId === "string" ? sessionId.slice(0, 64) : "";
+    if (!id) return Response.json({ error: "ページを、再読み込みしてください。" }, { status: 400 });
+    const pass = await claimChatPass(me.subject, bucket, id);
+    if (!pass.ok) return Response.json({ code: "chat_limit", nextAt: pass.nextAt }, { status: 429 });
+    if (pass.fresh) refund = () => releaseChatPass(me.subject, bucket, id);
+  }
   const quiet = Boolean(scenario?.quiet ?? quietFlag);   // 口数少なめモード（練習の始めに、場面へ書き込まれる）
 
   const systemPrompt = `あなたはコーチングセッションのクライアント（コーチングを受ける側）です。コーチ（ユーザー）とのセッションに参加しています。
@@ -66,6 +81,7 @@ ${quiet ? `- 【口数少なめのクライアント】1回の発言は、1〜2�
           controller.enqueue(encoder.encode(fixed && !leaked(fixed) ? fixed : salvage(fixed || all)));
         }
       } catch (error) {
+        await refund?.().catch(() => {});
         const errorMessage =
           error instanceof Error ? error.message : "エラーが発生しました";
         controller.enqueue(encoder.encode(`[ERROR]: ${errorMessage}`));

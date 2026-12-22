@@ -33,6 +33,19 @@ export async function claimChatPass(subject: string, bucket: ChatBucket, id: str
   return { ok: true, fresh: true };
 }
 
+/** 回数を使い切っていれば、回復する時刻。まだ使えるなら null（数えない。画面に出すため） */
+export async function chatPassNextAt(subject: string, bucket: ChatBucket): Promise<number | null> {
+  const key = `chatpass:${subject}:${bucket}`;
+  const r = await getRedis();
+  if (r) {
+    if ((await r.sCard(key)) < FREE_CHAT_LIMITS[bucket]) return null;
+    const ttl = await r.pTTL(key);
+    return ttl > 0 ? Date.now() + ttl : null;
+  }
+  const e = mem.get(key);
+  return e && e.until > Date.now() && e.ids.size >= FREE_CHAT_LIMITS[bucket] ? e.until : null;
+}
+
 /** AI が最初の返事を出せなかったときに、数えた1回を戻す */
 export async function releaseChatPass(subject: string, bucket: ChatBucket, id: string) {
   const key = `chatpass:${subject}:${bucket}`;

@@ -1,8 +1,15 @@
 import { streamChat } from "@/lib/llm";
 import { whoAmI } from "@/lib/auth/who";
-import { claimChatPass, releaseChatPass, type ChatBucket } from "@/lib/chatPass";
+import { chatPassNextAt, claimChatPass, releaseChatPass, type ChatBucket } from "@/lib/chatPass";
 import { Message, Scenario } from "@/types";
 
+
+/** Free の通常の会話練習を、次に始められる時刻（今すぐ始められるなら null） */
+export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  const me = await whoAmI(q.get("uid"), q.get("plan"));
+  return Response.json({ nextAt: me?.plan === "free" ? await chatPassNextAt(me.subject, "practice") : null });
+}
 
 export async function POST(req: Request) {
   const { messages, scenario, quiet: quietFlag, uid, plan, sessionId, tutorial }: { messages: Message[]; scenario: Scenario; quiet?: boolean; uid?: string; plan?: string; sessionId?: string; tutorial?: boolean } =

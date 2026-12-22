@@ -71,6 +71,9 @@ function detectEmotion(text: string): string {
 }
 
 const IN_PROGRESS_KEY = "sessionInProgress";
+/** Free の会話練習の回数を使い切ったときの案内 */
+const limitText = (nextAt: number) => `次は、${new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} から練習できます。`;
+
 const SHORT_OPENING_CHARS = 12;   // これより短い最初の文は、次の声が間に合いにくい
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
 
@@ -208,6 +211,18 @@ export default function SessionPage() {
     if (e !== "neutral" || !isLoading) setEmotion(e);
   }, [messages, isLoading]);
 
+  /* 相談者を選ぶ画面を開いた時点で、次に練習できる時刻を出す（Free で使い切っているとき） */
+  useEffect(() => {
+    if (selectedScenario || new URLSearchParams(window.location.search).get("tutorial")) return;
+    let ignore = false;
+    const q = new URLSearchParams({ uid: getUid(), plan: planOf(getSettings().historyView) });
+    fetch(`/api/chat?${q}`, { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { nextAt: number | null }) => { if (!ignore && d.nextAt) setLimitNote(limitText(d.nextAt)); })
+      .catch(() => { /* 取れなくても、選んだときに分かる */ });
+    return () => { ignore = true; };
+  }, [selectedScenario]);
+
   /* ── Streaming response ── */
   const streamResponse = useCallback(
     async (msgHistory: Message[], scenario: Scenario) => {
@@ -218,8 +233,7 @@ export default function SessionPage() {
       });
       if (res.status === 429) {
         const { nextAt } = (await res.json()) as { nextAt: number };
-        const when = new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
-        const note = `次は、${when} から練習できます。`;
+        const note = limitText(nextAt);
         if (msgHistory.length === 1) {   // 始める前なら、相談者を選ぶ画面に戻る
           startedRef.current = false;
           setSelectedScenario(null); setSessionStartTime(null); setMessages([]);

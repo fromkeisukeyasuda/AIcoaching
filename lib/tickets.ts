@@ -1,5 +1,5 @@
 /* 回数券のキー。管理画面で発行して、購入者へ個別に送る。1枚につき1回だけ使える。
-   期限は、キーも付いた回数も、発行日から6か月（資金決済法の適用除外の範囲に収めるため、使った日からは数えない）。
+   期限は、キーも付いた回数も、発行日から3か月（資金決済法の適用除外の範囲に収めるため、使った日からは数えない）。
    Redis: ticket:{キー}（ハッシュ。uses / created / until / usedBy / usedAt） / tickets（キーの集合）
    Redis がない開発環境では、メモリ（再起動で消える） */
 
@@ -20,10 +20,10 @@ const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // 見間違えやすい 0 
 export const normalizeCode = (v: string) => v.normalize("NFKC").toUpperCase().replace(/[^A-Z0-9]/g, "");
 export const formatCode = (code: string) => code.match(/.{1,4}/g)?.join("-") ?? code;
 
-/** 発行日（日本時間）の6か月後の日の 0 時。その月に同じ日がなければ、月末にする */
+/** 発行日（日本時間）の3か月後の日の 0 時。その月に同じ日がなければ、月末にする */
 function expiryOf(now: number): number {
   const jst = new Date(now + 9 * 3600_000);
-  const y = jst.getUTCFullYear(), m = jst.getUTCMonth() + 6;
+  const y = jst.getUTCFullYear(), m = jst.getUTCMonth() + 3;
   const lastDay = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return Date.UTC(y, m, Math.min(jst.getUTCDate(), lastDay)) - 9 * 3600_000;
 }

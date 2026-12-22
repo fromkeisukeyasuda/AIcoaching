@@ -153,7 +153,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <section style={card}>
       <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>回数券のキー（{TICKET_USES}回分）</h2>
       <p style={{ fontSize: 12, color: "#8A8691", margin: "0 0 10px", lineHeight: 1.7 }}>
-        キーは、1回使うと無効になります。キーも、付いた回数も、発行日から6か月で切れるので、購入のたびに発行してください。同じキーを、2人に送らないでください。
+        キーは、1回使うと無効になります。キーも、付いた回数も、発行日から3か月で切れるので、購入のたびに発行してください。同じキーを、2人に送らないでください。
       </p>
       <form action={issue} style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center" }}>
         <input type="hidden" name="key" value={key} />

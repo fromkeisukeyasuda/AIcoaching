@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { getSettings, saveSettings, VoiceWait, VOICE_WAIT_OPTIONS, HistoryView, ExamBody, EXAM_BODY_OPTIONS } from "@/lib/settings";
 import { usePlan } from "@/lib/usePlan";
 import { fetchCredits, remainingMonthly } from "@/lib/creditsClient";
@@ -244,6 +245,7 @@ export default function MyPage() {
             ログインが使えない環境（設定前）では、お試しとして、ここで切り替えられる */}
         <section className="reveal" style={{ ...card, ["--i" as string]: 1 } as React.CSSProperties}>
           <div style={cardTitle}>料金プラン</div>
+          <Link href="/plans" style={{ display: "inline-block", marginBottom: 12, fontSize: 13, fontWeight: 700, color: "#D9381E" }}>プランと料金を見る →</Link>
           {(() => {
             const managed = !!me?.enabled;                                   // プランが、アカウントで決まる環境
             const shown: HistoryView = managed ? (effectivePlan === "pro" ? "standard" : "basic") : plan;

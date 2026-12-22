@@ -3,9 +3,10 @@ import { revalidatePath } from "next/cache";
 import { deleteUser, readUsage } from "@/lib/usage";
 import { addExtra, getExtra } from "@/lib/credits";
 import { deleteTicket, formatCode, issueTickets, listTickets, TICKET_USES } from "@/lib/tickets";
-import { claimNoteId, deleteAccount, ensureAnchor, isEmail, listAccounts, normalizeEmail, saveNoteId, setAccountPlan } from "@/lib/auth/store";
+import { claimNoteId, deleteAccount, ensureAnchor, isEmail, listAccounts, normalizeEmail, saveLoginToken, saveNoteId, setAccountPlan } from "@/lib/auth/store";
 import { isNoteId, normalizeNoteId } from "@/lib/noteId";
 import { headers } from "next/headers";
+import { randomBytes } from "node:crypto";
 import { deleteOrder, fulfillOrder, listOrders } from "@/lib/orders";
 import { sendMail } from "@/lib/auth/mail";
 import { ITEMS, yen } from "@/lib/billingDefs";
@@ -92,8 +93,23 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     if (String(formData.get("key")) !== process.env.ADMIN_KEY) return;
     const order = await fulfillOrder(String(formData.get("id")));
     if (order) {
-      const host = (await headers()).get("host");
-      await sendMail(order.email, "RoleMate 反映のお知らせ", `ご入金を確認し、「${ITEMS[order.item].label}」を反映しました（注文番号 ${order.id}）。\n\nマイページでこのメールアドレスを入力して「ログインリンクを送る」を押すと、ログインできます。\nhttps://${host}/mypage`);
+      // お知らせから、そのまま入れるように、ログインリンクを付ける（7日間、1回だけ）
+      const h = await headers();
+      const host = h.get("host");
+      const origin = `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
+      const token = randomBytes(32).toString("base64url");
+      await saveLoginToken(token, order.email, 7 * 86400);
+      await sendMail(order.email, "RoleMate 反映のお知らせ", [
+        `ご入金を確認し、「${ITEMS[order.item].label}」を反映しました（注文番号 ${order.id}）。`,
+        "",
+        "次のリンクを開くと、ログインして使えます（7日間、1回だけ有効です）。",
+        `${origin}/api/auth/verify?token=${token}`,
+        "",
+        "期限が切れた場合や、別の端末で使う場合は、マイページでこのメールアドレスを入力して「ログインリンクを送る」を押してください。",
+        `${origin}/mypage`,
+        "",
+        "このメールは、他の人に転送しないでください。",
+      ].join("\n"));
     }
     revalidatePath("/admin");
   }

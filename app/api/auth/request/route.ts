@@ -1,5 +1,5 @@
-import { randomBytes } from "node:crypto";
-import { accountExists, allowSend, isEmail, normalizeEmail, saveLoginToken, touchAccount } from "@/lib/auth/store";
+import { randomBytes, randomInt } from "node:crypto";
+import { accountExists, allowSend, isEmail, normalizeEmail, saveLoginCode, saveLoginToken, touchAccount } from "@/lib/auth/store";
 import { cookies } from "next/headers";
 import { authCookie, authEnabled, createSessionValue, DEVICE_COOKIE, readDeviceValue, SESSION_COOKIE, SESSION_DAYS } from "@/lib/auth/session";
 import { sendLoginLink } from "@/lib/auth/mail";
@@ -25,8 +25,10 @@ export async function POST(req: Request) {
 
   const token = randomBytes(32).toString("base64url");
   await saveLoginToken(token, email);
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  await saveLoginCode(email, code);
   const origin = new URL(req.url).origin;
-  const result = await sendLoginLink(email, `${origin}/api/auth/verify?token=${token}`);
+  const result = await sendLoginLink(email, `${origin}/api/auth/verify?token=${token}`, code);
   if (result.error) return Response.json({ error: result.error }, { status: 503 });
   return Response.json({ ok: true, ...(result.devLink ? { devLink: result.devLink } : {}) });
 }

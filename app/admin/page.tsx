@@ -105,7 +105,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         "次のリンクを開くと、ログインして使えます（7日間、1回だけ有効です）。",
         `${origin}/api/auth/verify?token=${token}`,
         "",
-        "期限が切れた場合や、別の端末で使う場合は、マイページでこのメールアドレスを入力して「ログイン」を押してください。",
+        "ホーム画面のアプリや別の端末で使う場合、期限が切れた場合は、マイページでこのメールアドレスを入力して「ログイン」を押してください。",
         `${origin}/mypage`,
         "",
         "このメールは、他の人に転送しないでください。",

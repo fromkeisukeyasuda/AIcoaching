@@ -104,14 +104,40 @@ export default function MyPage() {
       setTicketMsg({ ok: false, text: "通信できませんでした。もう一度、お試しください。" });
     } finally { setTicketBusy(false); }
   };
+  // コードの入力待ち。メールを見に行く間にアプリが読み込み直されても、入力欄が残るようにする
+  const [waiting, setWaiting] = useState("");   // コードを送ったメール
+  const [loginCode, setLoginCode] = useState("");
+  useEffect(() => {
+    try {
+      const w = JSON.parse(localStorage.getItem("rm_code_wait") ?? "null") as { email: string; at: number } | null;
+      if (w && Date.now() - w.at < 15 * 60_000) { setWaiting(w.email); setEmail(w.email); }
+    } catch { /* noop */ }
+  }, []);
+  const stopWaiting = () => { setWaiting(""); setLoginCode(""); try { localStorage.removeItem("rm_code_wait"); } catch { /* noop */ } };
+  const submitCode = async () => {
+    setSending(true); setLoginMsg(null);
+    try {
+      const res = await fetch("/api/auth/code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: waiting, code: loginCode }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "ログインできませんでした。" });
+      else { stopWaiting(); setDevLink(null); setLoginMsg({ ok: true, text: "ログインしました。" }); await refresh(); }
+    } catch {
+      setLoginMsg({ ok: false, text: "通信できませんでした。もう一度、お試しください。" });
+    } finally { setSending(false); }
+  };
   const sendLink = async () => {
     setSending(true); setLoginMsg(null); setDevLink(null);
     try {
       const res = await fetch("/api/auth/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
-      else if (data.loggedIn) { setLoginMsg({ ok: true, text: "ログインしました。" }); await refresh(); }
-      else { setLoginMsg({ ok: true, text: "ログイン用のリンクを、メールで送りました。メールのリンクを開いてください（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
+      else if (data.loggedIn) { stopWaiting(); setLoginMsg({ ok: true, text: "ログインしました。" }); await refresh(); }
+      else {
+        const to = email.trim();
+        setWaiting(to); setLoginCode("");
+        try { localStorage.setItem("rm_code_wait", JSON.stringify({ email: to, at: Date.now() })); } catch { /* noop */ }
+        setLoginMsg({ ok: true, text: "メールを送りました。6桁のコードを入力するか、メールのリンクを開いてください（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink);
+      }
     } finally { setSending(false); }
   };
   const logout = async () => {
@@ -186,8 +212,17 @@ export default function MyPage() {
                     {sending ? "確認中…" : "ログイン"}
                   </button>
                 </div>
+                {waiting && (
+                  <form onSubmit={(e) => { e.preventDefault(); void submitCode(); }} style={{ marginTop: 12 }}>
+                    <label htmlFor="login-code" style={{ display: "block", fontSize: 12, fontWeight: 700, color: V.ink3, marginBottom: 6 }}>メールに届いた6桁のコード</label>
+                    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                      <input id="login-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={loginCode} onChange={(e) => setLoginCode(e.target.value)} style={{ flex: "1 1 140px", minWidth: 0, fontSize: 18, letterSpacing: "0.2em", color: V.ink, background: "rgba(27,26,31,0.06)", border: `1px solid ${V.border}`, borderRadius: 12, padding: "10px 14px" }} />
+                      <button type="submit" disabled={sending || loginCode.trim().length < 6} style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "#FF5A36", border: "none", borderRadius: 999, padding: "10px 18px", opacity: sending || loginCode.trim().length < 6 ? 0.5 : 1 }}>コードでログイン</button>
+                    </div>
+                  </form>
+                )}
                 <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
-                  ログインしなくても、使えます。初めての端末では、ログイン用のリンクをメールで送ります（2回目からは、メールなしでログインできます）。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
+                  ログインしなくても、使えます。初めての端末では、ログイン用のコードをメールで送ります（2回目からは、メールなしでログインできます）。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
                 </p>
               </>
             )}

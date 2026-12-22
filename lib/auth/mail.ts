@@ -7,13 +7,13 @@ import nodemailer from "nodemailer";
 
 export interface SendResult { sent: boolean; devLink?: string; error?: string }
 
-const SUBJECT = "RoleMate のログインリンク";
-const body = (link: string) =>
-  `RoleMate にログインするには、次のリンクを開いてください（15分間、1回だけ有効です）。\n\n${link}\n\n心当たりがない場合は、このメールを無視してください。`;
+const SUBJECT = "RoleMate のログインコードとリンク";
+const body = (link: string, code: string) =>
+  `RoleMate のログイン用コード: ${code}\n\nホーム画面のアプリで使う場合は、アプリの画面にこのコードを入力してください。\n\nブラウザで使う場合は、次のリンクを開いてもログインできます。\n${link}\n\nコードもリンクも、15分間、1回だけ有効です。コードは、他の人に教えないでください。\n心当たりがない場合は、このメールを無視してください。`;
 const FAILED = "メールを送れませんでした。しばらくして、もう一度、お試しください。";
 
-export async function sendLoginLink(email: string, link: string): Promise<SendResult> {
-  return sendMail(email, SUBJECT, body(link), link);
+export async function sendLoginLink(email: string, link: string, code: string): Promise<SendResult> {
+  return sendMail(email, SUBJECT, body(link, code), link);
 }
 
 /** メールを送る。メールの設定がない開発環境では、内容をログに出す（devLink は、そのとき返す） */

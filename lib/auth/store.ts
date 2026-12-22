@@ -48,6 +48,45 @@ export async function saveLoginToken(token: string, email: string, ttlSec = 900)
   mem.tokens.set(token, { email, exp: Date.now() + ttlSec * 1000 });
 }
 
+/* ログイン用の6桁のコード。ホーム画面のアプリのように、メールのリンクが別のブラウザで開く場合に、入力して使う。
+   15分で消え、1回だけ使える。間違いは、1つのコードで5回、1つのメールで1日10回まで（総当たりを防ぐ） */
+const CODE_TTL = 900, CODE_TRIES = 5, DAY_FAILS = 10;
+const gc = globalThis as unknown as { __rmCodes?: { codes: Map<string, { code: string; exp: number; tries: number }>; fails: Map<string, { n: number; exp: number }> } };
+const codeMem = (gc.__rmCodes ??= { codes: new Map(), fails: new Map() });
+
+export async function saveLoginCode(email: string, code: string) {
+  const r = await getRedis();
+  if (r) { await r.multi().del(`code:${email}`).hSet(`code:${email}`, { code, tries: "0" }).expire(`code:${email}`, CODE_TTL).exec(); return; }
+  codeMem.codes.set(email, { code, exp: Date.now() + CODE_TTL * 1000, tries: 0 });
+}
+
+export async function consumeLoginCode(email: string, code: string): Promise<"ok" | "wrong" | "expired" | "locked"> {
+  const r = await getRedis();
+  if (r) {
+    if (Number(await r.get(`codefail:${email}`)) >= DAY_FAILS) return "locked";
+    const saved = await r.hGet(`code:${email}`, "code");
+    if (!saved) return "expired";
+    if ((await r.hIncrBy(`code:${email}`, "tries", 1)) > CODE_TRIES) { await r.del(`code:${email}`); return "expired"; }
+    if (saved !== code) {
+      if ((await r.incr(`codefail:${email}`)) === 1) await r.expire(`codefail:${email}`, 86400);
+      return "wrong";
+    }
+    return (await r.del(`code:${email}`)) ? "ok" : "expired";
+  }
+  const now = Date.now();
+  const f = codeMem.fails.get(email);
+  if (f && f.exp > now && f.n >= DAY_FAILS) return "locked";
+  const c = codeMem.codes.get(email);
+  if (!c || c.exp < now) return "expired";
+  if (++c.tries > CODE_TRIES) { codeMem.codes.delete(email); return "expired"; }
+  if (c.code !== code) {
+    codeMem.fails.set(email, f && f.exp > now ? { n: f.n + 1, exp: f.exp } : { n: 1, exp: now + 86400_000 });
+    return "wrong";
+  }
+  codeMem.codes.delete(email);
+  return "ok";
+}
+
 /** トークンを1回だけ使う。使えたら、メールを返す */
 export async function consumeLoginToken(token: string): Promise<string | null> {
   const r = await getRedis();

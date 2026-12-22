@@ -71,8 +71,8 @@ function detectEmotion(text: string): string {
 }
 
 const IN_PROGRESS_KEY = "sessionInProgress";
-/** Free の会話練習の回数を使い切ったときの案内 */
-const limitText = (nextAt: number) => `次は、${new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} から練習できます。`;
+/** 会話練習の回数を使い切ったときの案内 */
+const limitText = (nextAt: number | null) => !nextAt ? "面接の回数を使い切りました。" : `次は、${new Date(nextAt).toLocaleString("ja-JP", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })} から練習できます。`;
 
 const SHORT_OPENING_CHARS = 12;   // これより短い最初の文は、次の声が間に合いにくい
 const IN_PROGRESS_MAX_IDLE_MS = 30 * 60 * 1000;   // 最後の返答から30分以上、たっていたら、途中状態は使わず、最初から
@@ -232,7 +232,7 @@ export default function SessionPage() {
         body: JSON.stringify({ messages: msgHistory, scenario, quiet: getSettings().quiet, uid: getUid(), plan: planOf(getSettings().historyView), sessionId: sessionIdRef.current, tutorial: Boolean(new URLSearchParams(window.location.search).get("tutorial")) }),
       });
       if (res.status === 429) {
-        const { nextAt } = (await res.json()) as { nextAt: number };
+        const { nextAt } = (await res.json()) as { nextAt: number | null };
         const note = limitText(nextAt);
         if (msgHistory.length === 1) {   // 始める前なら、相談者を選ぶ画面に戻る
           startedRef.current = false;
@@ -480,7 +480,7 @@ export default function SessionPage() {
     if (userMsgCount < MIN_EVAL_USER_MESSAGES) { endWithoutOral(); return; }
     // 面接採点は、クレジットを1回使う。残りがなければ、採点せずに終えるかを、たずねる
     const c = await fetchCredits();
-    if (c && remaining(c, "interview") === 0) { setNoCredit({ limit: c.limits.interview, once: c.period === "once" }); return; }
+    if (c && c.plan === "free" && remaining(c, "interview") === 0) { setNoCredit({ limit: c.limits.interview, once: c.period === "once" }); return; }
     oral.openConfirm();
   };
 
@@ -566,8 +566,8 @@ export default function SessionPage() {
           {/* Free の方へ: 次に練習できる時刻（使い切ったとき）と、Pro への入り口 */}
           {(limitNote || (plan === "free" && !tutorial)) && (
             <div className="mt-3 flex flex-col items-start gap-1.5">
-              <Link href="/mypage" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
-                Proプランにアップグレード →
+              <Link href="/billing" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
+                {plan === "free" ? "Proプランにアップグレード →" : "追加の回数を購入する →"}
               </Link>
               {limitNote && <p role="alert" className="text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>}
             </div>

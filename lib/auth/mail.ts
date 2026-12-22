@@ -13,6 +13,11 @@ const body = (link: string) =>
 const FAILED = "メールを送れませんでした。しばらくして、もう一度、お試しください。";
 
 export async function sendLoginLink(email: string, link: string): Promise<SendResult> {
+  return sendMail(email, SUBJECT, body(link), link);
+}
+
+/** メールを送る。メールの設定がない開発環境では、内容をログに出す（devLink は、そのとき返す） */
+export async function sendMail(email: string, subject: string, text: string, devLink?: string): Promise<SendResult> {
   const gmailUser = process.env.GMAIL_USER?.trim();
   const gmailPass = process.env.GMAIL_APP_PASSWORD?.replace(/\s/g, "");   // Google の画面では4文字ごとに空白が入る
   if (gmailUser && gmailPass) {
@@ -22,7 +27,7 @@ export async function sendLoginLink(email: string, link: string): Promise<SendRe
         auth: { user: gmailUser, pass: gmailPass },
         connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
       });
-      await transport.sendMail({ from: { name: "RoleMate", address: gmailUser }, to: email, subject: SUBJECT, text: body(link) });
+      await transport.sendMail({ from: { name: "RoleMate", address: gmailUser }, to: email, subject, text });
       return { sent: true };
     } catch (e) {
       console.error("[mail] Gmail で送れませんでした:", e instanceof Error ? e.message : e);
@@ -34,8 +39,8 @@ export async function sendLoginLink(email: string, link: string): Promise<SendRe
   const from = process.env.MAIL_FROM?.trim();
   if (!key || !from) {
     if (process.env.NODE_ENV !== "production") {
-      console.log(`[dev] ログイン用リンク（${email}）: ${link}`);
-      return { sent: false, devLink: link };
+      console.log(`[dev] メール（${email}）${subject}\n${text}`);
+      return { sent: false, devLink };
     }
     return { sent: false, error: "メールの送信が、まだ、設定されていません。" };
   }
@@ -43,7 +48,7 @@ export async function sendLoginLink(email: string, link: string): Promise<SendRe
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [email], subject: SUBJECT, text: body(link) }),
+      body: JSON.stringify({ from, to: [email], subject, text }),
     });
     if (!res.ok) return { sent: false, error: FAILED };
     return { sent: true };

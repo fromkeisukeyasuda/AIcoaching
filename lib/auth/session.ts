@@ -40,4 +40,37 @@ export function readSessionValue(value: string | undefined | null): string | nul
   }
 }
 
+/* 端末の記憶。一度ログインした端末には、そのメールを署名つきで覚えておき、次からはメールなしでログインする。
+   ログアウトしても残る。署名に "device." を混ぜるので、ログインの Cookie としては使えない */
+export const DEVICE_COOKIE = "rm_device";
+export const DEVICE_DAYS = 365;
+
+export function createDeviceValue(email: string): string | null {
+  const key = secret();
+  if (!key) return null;
+  const body = b64(JSON.stringify({ email, exp: Date.now() + DEVICE_DAYS * 86400_000 }));
+  return `${body}.${sign(`device.${body}`, key)}`;
+}
+
+export function readDeviceValue(value: string | undefined | null): string | null {
+  const key = secret();
+  if (!key || !value) return null;
+  const [body, sig] = value.split(".");
+  if (!body || !sig) return null;
+  const a = Buffer.from(sig), b = Buffer.from(sign(`device.${body}`, key));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  try {
+    const { email, exp } = JSON.parse(Buffer.from(body, "base64url").toString("utf-8")) as { email?: string; exp?: number };
+    return typeof email === "string" && typeof exp === "number" && exp > Date.now() ? email : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Set-Cookie の値 */
+export function authCookie(req: Request, name: string, value: string, days: number): string {
+  const secure = new URL(req.url).protocol === "https:" ? "; Secure" : "";
+  return `${name}=${value}; Path=/; Max-Age=${days * 86400}; HttpOnly; SameSite=Lax${secure}`;
+}
+
 export const authEnabled = () => secret() !== null;

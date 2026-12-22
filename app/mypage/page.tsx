@@ -110,6 +110,7 @@ export default function MyPage() {
       const res = await fetch("/api/auth/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) setLoginMsg({ ok: false, text: data.error ?? "送れませんでした。" });
+      else if (data.loggedIn) { setLoginMsg({ ok: true, text: "ログインしました。" }); await refresh(); }
       else { setLoginMsg({ ok: true, text: "ログイン用のリンクを、メールで送りました。メールのリンクを開いてください（15分間、有効です）。" }); if (data.devLink) setDevLink(data.devLink); }
     } finally { setSending(false); }
   };
@@ -182,11 +183,11 @@ export default function MyPage() {
                     disabled={sending || !email.trim()}
                     style={{ fontSize: 13, fontWeight: 700, color: "#FFFFFF", background: "rgba(27,26,31,0.92)", border: "none", borderRadius: 999, padding: "10px 18px", cursor: sending || !email.trim() ? "default" : "pointer", opacity: sending || !email.trim() ? 0.5 : 1, fontFamily: V.sans }}
                   >
-                    {sending ? "送信中…" : "ログインリンクを送る"}
+                    {sending ? "確認中…" : "ログイン"}
                   </button>
                 </div>
                 <p style={{ margin: "10px 0 0", fontSize: 12, color: V.ink3, lineHeight: 1.7 }}>
-                  ログインしなくても、使えます。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
+                  ログインしなくても、使えます。初めての端末では、ログイン用のリンクをメールで送ります（2回目からは、メールなしでログインできます）。ログインすると、プランがメールアドレスに結びつき、別の端末でも、同じプランで使えます。記録や成績は、これまでどおり、この端末にだけ保存されます。
                 </p>
               </>
             )}

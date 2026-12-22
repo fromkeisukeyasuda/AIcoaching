@@ -1,5 +1,5 @@
 import { accountExists, consumeLoginToken, touchAccount } from "@/lib/auth/store";
-import { createSessionValue, SESSION_COOKIE, SESSION_DAYS } from "@/lib/auth/session";
+import { authCookie, createDeviceValue, createSessionValue, DEVICE_COOKIE, DEVICE_DAYS, SESSION_COOKIE, SESSION_DAYS } from "@/lib/auth/session";
 
 /** メールのリンクを開いたとき。トークンが有効なら、ログインして、マイページへ戻す */
 export async function GET(req: Request) {
@@ -10,12 +10,8 @@ export async function GET(req: Request) {
   if (!email || !value) return Response.redirect(new URL("/mypage?login=error", url.origin), 302);
 
   await touchAccount(email);
-  const secure = url.protocol === "https:" ? "; Secure" : "";
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: new URL("/mypage?login=ok", url.origin).toString(),
-      "Set-Cookie": `${SESSION_COOKIE}=${value}; Path=/; Max-Age=${SESSION_DAYS * 86400}; HttpOnly; SameSite=Lax${secure}`,
-    },
-  });
+  const headers = new Headers({ Location: new URL("/mypage?login=ok", url.origin).toString() });
+  headers.append("Set-Cookie", authCookie(req, SESSION_COOKIE, value, SESSION_DAYS));
+  headers.append("Set-Cookie", authCookie(req, DEVICE_COOKIE, createDeviceValue(email)!, DEVICE_DAYS));
+  return new Response(null, { status: 302, headers });
 }

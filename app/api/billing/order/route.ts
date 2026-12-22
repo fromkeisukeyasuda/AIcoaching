@@ -62,5 +62,5 @@ export async function POST(req: Request) {
 
   const owner = process.env.ADMIN_EMAIL?.trim() || process.env.GMAIL_USER?.trim();
   if (owner) await sendMail(owner, `RoleMate 申し込み ${order.id}`, `注文番号: ${order.id}\n商品: ${label}\n金額: ${yen(price)}\nメール: ${email}\n\n入金を確認したら、管理画面の「申し込み」で反映してください。`);
-  return Response.json({ ok: true, orderId: order.id });
+  return Response.json({ ok: true, orderId: order.id, sent: result.sent });
 }

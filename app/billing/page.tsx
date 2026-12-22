@@ -20,7 +20,9 @@ export default function BillingPage() {
     try {
       const res = await fetch("/api/billing/order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, item }) });
       const data = await res.json().catch(() => ({}));
-      setMsg(res.ok
+      setMsg(res.ok && data.sent === false
+        ? { ok: false, text: `開発環境のため、メールは送っていません（注文番号 ${data.orderId}）。内容はサーバーのログに出ています。` }
+        : res.ok
         ? { ok: true, text: `お支払いのご案内をメールで送りました（注文番号 ${data.orderId}）。届かない場合は、迷惑メールのフォルダを確認してください。` }
         : { ok: false, text: data.error ?? "申し込めませんでした。" });
     } catch {

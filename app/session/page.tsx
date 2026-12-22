@@ -551,11 +551,11 @@ export default function SessionPage() {
 
           {/* Free の方へ: 次に練習できる時刻（使い切ったとき）と、Pro への入り口 */}
           {(limitNote || (plan === "free" && !tutorial)) && (
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
-              {limitNote && <p role="alert" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>{limitNote}</p>}
+            <div className="mt-3 flex flex-col items-start gap-1.5">
               <Link href="/mypage" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
                 Proプランにアップグレード →
               </Link>
+              {limitNote && <p role="alert" className="text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>}
             </div>
           )}
 

@@ -1,12 +1,12 @@
 import { getRedis } from "@/lib/usage";
 
-/* Free の会話練習の回数制限。面接を1つ始めると1回。最初の1回を始めてから24時間で、回復する。
+/* 会話練習の回数制限（Free も Pro も同じ）。面接を1つ始めると1回。最初の1回を始めてから24時間で、回復する。
    同じ面接（sessionId）の続きは、数えない。チュートリアルは、通常の練習とは別に数える
    （途中でやめた人が、やり直せるように、3回まで。無制限にはしない）。
    Redis: chatpass:{相手}:{区分}（集合。この24時間に始めた面接の ID）。Redis がない開発環境では、メモリ */
 
 export type ChatBucket = "practice" | "tutorial";
-export const FREE_CHAT_LIMITS: Record<ChatBucket, number> = { practice: 1, tutorial: 3 };
+export const CHAT_LIMITS: Record<ChatBucket, number> = { practice: 1, tutorial: 3 };
 const WINDOW_MS = 24 * 3600_000;
 
 const g = globalThis as unknown as { __rmChatPass?: Map<string, { ids: Set<string>; until: number }> };
@@ -15,7 +15,7 @@ const mem = (g.__rmChatPass ??= new Map());
 /** この面接で会話してよいか。fresh は、今回が1回として数えられたこと。だめなら、nextAt は回復する時刻 */
 export async function claimChatPass(subject: string, bucket: ChatBucket, id: string): Promise<{ ok: true; fresh: boolean } | { ok: false; nextAt: number }> {
   const key = `chatpass:${subject}:${bucket}`;
-  const limit = FREE_CHAT_LIMITS[bucket];
+  const limit = CHAT_LIMITS[bucket];
   const r = await getRedis();
   if (r) {
     if (!(await r.sAdd(key, id))) return { ok: true, fresh: false };
@@ -38,12 +38,12 @@ export async function chatPassNextAt(subject: string, bucket: ChatBucket): Promi
   const key = `chatpass:${subject}:${bucket}`;
   const r = await getRedis();
   if (r) {
-    if ((await r.sCard(key)) < FREE_CHAT_LIMITS[bucket]) return null;
+    if ((await r.sCard(key)) < CHAT_LIMITS[bucket]) return null;
     const ttl = await r.pTTL(key);
     return ttl > 0 ? Date.now() + ttl : null;
   }
   const e = mem.get(key);
-  return e && e.until > Date.now() && e.ids.size >= FREE_CHAT_LIMITS[bucket] ? e.until : null;
+  return e && e.until > Date.now() && e.ids.size >= CHAT_LIMITS[bucket] ? e.until : null;
 }
 
 /** AI が最初の返事を出せなかったときに、数えた1回を戻す */

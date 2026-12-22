@@ -300,11 +300,11 @@ export default function MyPage() {
                 : credits.nextReset
                   ? `${new Date(credits.nextReset).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}に、元に戻ります（30日ごと。使い残しは、持ち越しません）。`
                   : "毎月1日（日本時間）に、元に戻ります。"}
-              Proの面接は、会話を始めると1回です（同じ面接の採点は、追加で数えません）。
+              面接練習の会話は、ここの回数とは別で、24時間に1回です。
             </p>
             {(credits.extra ?? 0) > 0 && (
               <p style={{ margin: "8px 0 0", fontSize: 13, fontWeight: 700, color: V.ink, lineHeight: 1.7 }}>
-                追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接・論述・逐語録のどれにも使えます。30日ごとの回数を使い切ると、使われます）</span>
+                追加の回数：あと {credits.extra}回<span style={{ fontWeight: 500, color: V.ink3 }}>（面接採点・論述・逐語録のどれにも使えます。30日ごとの回数を使い切ると、使われます）</span>
                 {credits.extraUntil && <span style={{ display: "block", fontWeight: 500, fontSize: 12, color: V.ink3 }}>いちばん近い期限：{new Date(credits.extraUntil - 60_000).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo" })}まで</span>}
               </p>
             )}

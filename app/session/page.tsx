@@ -110,7 +110,7 @@ export default function SessionPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const startedRef = useRef(false); // 開始ボタンの二重タップで、セッションを2回始めない
   const sessionIdRef = useRef("");   // この面接の ID（開始時刻）。回数を数えるために、会話のたびに送る
-  const [limitNote, setLimitNote] = useState<string | null>(null);   // Free の会話練習の回数を使い切ったときの案内
+  const [limitNote, setLimitNote] = useState<string | null>(null);   // 会話練習の回数を使い切ったときの案内
   const tts = useTextToSpeech();
   const sendWithTextRef = useRef<(text: string) => void>(() => {});
   const oralRef = useRef<{ phase: string; submitAnswer: (t: string) => void } | null>(null);
@@ -480,7 +480,7 @@ export default function SessionPage() {
     if (userMsgCount < MIN_EVAL_USER_MESSAGES) { endWithoutOral(); return; }
     // 面接採点は、クレジットを1回使う。残りがなければ、採点せずに終えるかを、たずねる
     const c = await fetchCredits();
-    if (c && c.plan === "free" && remaining(c, "interview") === 0) { setNoCredit({ limit: c.limits.interview, once: c.period === "once" }); return; }
+    if (c && remaining(c, "interview") === 0) { setNoCredit({ limit: c.limits.interview, once: c.period === "once" }); return; }
     oral.openConfirm();
   };
 
@@ -563,12 +563,14 @@ export default function SessionPage() {
             </div>
           )}
 
-          {/* Free の方へ: 次に練習できる時刻（使い切ったとき）と、Pro への入り口 */}
+          {/* 次に練習できる時刻（使い切ったとき）と、Free の方には Pro への入り口 */}
           {(limitNote || (plan === "free" && !tutorial)) && (
             <div className="mt-3 flex flex-col items-start gap-1.5">
-              <Link href="/plans" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
-                {plan === "free" ? "Proプランにアップグレード →" : "クレジットを追加する →"}
-              </Link>
+              {plan === "free" && (
+                <Link href="/plans" className="inline-flex items-center rounded-full px-5 py-2 text-[13px] font-bold" style={{ background: "#FF5A36", color: "#FFFFFF" }}>
+                  Proプランにアップグレード →
+                </Link>
+              )}
               {limitNote && <p role="alert" className="text-[13px] font-bold leading-relaxed text-[#D9381E]">{limitNote}</p>}
             </div>
           )}

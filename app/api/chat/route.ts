@@ -1,21 +1,14 @@
 import { streamChat } from "@/lib/llm";
 import { whoAmI } from "@/lib/auth/who";
-import { creditStatus, refundCredit, useCredit } from "@/lib/credits";
 import { chatPassNextAt, claimChatPass, releaseChatPass, type ChatBucket } from "@/lib/chatPass";
 import { Message, Scenario } from "@/types";
 
-
-/** Pro の面接の回数（会話と採点のセット）が残っていなければ、戻る時刻。残っていれば null */
-async function proNextAt(subject: string): Promise<number | null> {
-  const s = await creditStatus(subject, "pro");
-  return s.used.interview >= s.limits.interview && !s.extra ? s.nextReset ?? null : null;
-}
 
 /** 通常の会話練習を、次に始められる時刻（今すぐ始められるなら null） */
 export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const me = await whoAmI(q.get("uid"), q.get("plan"));
-  return Response.json({ nextAt: !me ? null : me.plan === "free" ? await chatPassNextAt(me.subject, "practice") : await proNextAt(me.subject) });
+  return Response.json({ nextAt: me ? await chatPassNextAt(me.subject, "practice") : null });
 }
 
 export async function POST(req: Request) {
@@ -28,15 +21,12 @@ export async function POST(req: Request) {
   const bucket: ChatBucket = tutorial ? "tutorial" : "practice";
   let refund: (() => Promise<void>) | null = null;
   const id = typeof sessionId === "string" ? sessionId.slice(0, 64) : "";
-  if (!id && (me.plan === "free" || !tutorial)) return Response.json({ error: "ページを、再読み込みしてください。" }, { status: 400 });
-  if (me.plan === "free") {
+  // 会話練習は、Free も Pro も24時間に1回（採点の回数とは別）。Pro のチュートリアルは数えない
+  if (me.plan === "free" || !tutorial) {
+    if (!id) return Response.json({ error: "ページを、再読み込みしてください。" }, { status: 400 });
     const pass = await claimChatPass(me.subject, bucket, id);
     if (!pass.ok) return Response.json({ code: "chat_limit", nextAt: pass.nextAt }, { status: 429 });
     if (pass.fresh) refund = () => releaseChatPass(me.subject, bucket, id);
-  } else if (!tutorial) {
-    // Pro は、会話と採点のセットで1回。始めるときに数え、同じ面接の採点では数えない（採点の ref と同じ ID）
-    if (!(await useCredit(me.subject, "pro", "interview", id))) return Response.json({ code: "chat_limit", nextAt: await proNextAt(me.subject) }, { status: 429 });
-    if (messages.length === 1) refund = () => refundCredit(me.subject, "pro", "interview", id);
   }
   const quiet = Boolean(scenario?.quiet ?? quietFlag);   // 口数少なめモード（練習の始めに、場面へ書き込まれる）
 
